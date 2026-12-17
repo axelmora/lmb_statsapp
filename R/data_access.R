@@ -21,13 +21,17 @@
 
 # ---- Configuration ----------------------------------------------------
 
+# All paths are relative to the app root (option "lmb.root", default: the
+# working directory, which is the app folder when Shiny runs it).
+lmb_path <- function(...) file.path(getOption("lmb.root", "."), ...)
+
 lmb_db_path <- function() {
-  Sys.getenv("LMB_GOLD_PATH", "data/lmb_gold.duckdb")
+  Sys.getenv("LMB_GOLD_PATH", lmb_path("data", "lmb_gold.duckdb"))
 }
 
 # Legacy v3 files kept by decision (D7 transactions, D8 rosters) and static
 # assets that are not ETL data (logos, team colors, venue capacity: D9).
-lmb_legacy_paths <- list(
+lmb_legacy_files <- list(
   rosters      = "data/cache/rosters.rds",
   trans        = "data/cache/trans.rds",
   logos        = "data/cache/logos.rds",
@@ -35,6 +39,7 @@ lmb_legacy_paths <- list(
   colors_sur   = "data/cache/team_colors_sur.rds",
   capacity     = "data/static/venue_capacity.csv"
 )
+legacy_path <- function(name) lmb_path(lmb_legacy_files[[name]])
 
 PYTHAG_EXPONENT <- 1.83   # decision D4
 
@@ -161,9 +166,9 @@ validate_gold <- function(path = lmb_db_path()) {
     }
   }
 
-  for (nm in names(lmb_legacy_paths)) {
-    if (!file.exists(lmb_legacy_paths[[nm]])) {
-      problems <- c(problems, sprintf("No se encontró el archivo '%s'.", lmb_legacy_paths[[nm]]))
+  for (nm in names(lmb_legacy_files)) {
+    if (!file.exists(legacy_path(nm))) {
+      problems <- c(problems, sprintf("No se encontró el archivo '%s'.", lmb_legacy_files[[nm]]))
     }
   }
   problems
@@ -481,7 +486,7 @@ get_league_pace <- function(season) {
 # ---- Attendance (decision D9: capacity from a static, hand-kept file) --------
 
 get_venue_capacity <- function() {
-  cap <- utils::read.csv(lmb_legacy_paths$capacity, stringsAsFactors = FALSE)
+  cap <- utils::read.csv(legacy_path("capacity"), stringsAsFactors = FALSE)
   cap[, c("venue_id", "capacity")]
 }
 
@@ -557,14 +562,14 @@ legacy_team_ids <- function(full_names) {
 }
 
 get_rosters <- function(team_id = NULL) {
-  r <- as.data.frame(readRDS(lmb_legacy_paths$rosters))
+  r <- as.data.frame(readRDS(legacy_path("rosters")))
   r$team_id <- legacy_team_ids(r$Team)
   if (is_active_filter(team_id)) r <- r[r$team_id %in% as.integer(team_id), ]
   r
 }
 
 get_transactions <- function(team_id = NULL) {
-  tr <- as.data.frame(readRDS(lmb_legacy_paths$trans))
+  tr <- as.data.frame(readRDS(legacy_path("trans")))
   tr$team_id <- legacy_team_ids(tr$Team)
   if (is_active_filter(team_id)) tr <- tr[tr$team_id %in% as.integer(team_id), ]
   tr[order(tr$Date, decreasing = TRUE), ]
@@ -667,14 +672,14 @@ get_pitcher_career <- function(player_id) {
 # ---- Static assets -------------------------------------------------------
 
 get_logos <- function() {
-  l <- as.data.frame(readRDS(lmb_legacy_paths$logos))
+  l <- as.data.frame(readRDS(legacy_path("logos")))
   l$team_id <- as.integer(l$team_id)
   l[, c("team_id", "logo")]
 }
 
 get_team_colors <- function(zone = c("nte", "sur")) {
   zone <- match.arg(zone)
-  readRDS(lmb_legacy_paths[[paste0("colors_", zone)]])
+  readRDS(legacy_path(paste0("colors_", zone)))
 }
 
 # ---- Assistant -------------------------------------------------------------

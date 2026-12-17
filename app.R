@@ -60,6 +60,7 @@ pitching_cp_cum <- readRDS("data/cache/pitching_cp_cum.rds")
 
 # ---- Source Helpers & Modules ----
 source("R/helpers/theme.R")          # primero: paleta, tema y componentes UI
+source("R/helpers/format.R")
 source("R/helpers/data_cleaning.R")
 source("R/helpers/plotting.R")
 source("R/helpers/utils.R")
@@ -266,14 +267,7 @@ server <- function(input, output, session) {
   filters        <- teamFiltersServer("team_filters")
 
   # Jugadores
-  server_player_stats("ui_player_stats_1",
-                      datasets = list(
-                        hit = hitting,
-                        pit = pitching,
-                        fie = fielding
-                      ),
-                      filters_player
-  )
+  server_player_stats("ui_player_stats_1", filters_player)
 
   # Equipos
   server_team_stats("ui_team_stats_1", team_hitting, team_pitching, team_fielding, filters)

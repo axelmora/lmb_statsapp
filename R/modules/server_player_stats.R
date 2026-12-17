@@ -1,42 +1,36 @@
 # ======================================================
 # Player Stats - Server
 # ======================================================
-server_player_stats <- function(id, datasets, filters) {
+server_player_stats <- function(id, filters) {
   moduleServer(id, function(input, output, session) {
-    
-    # --- Generic filter helper ---
-    filter_data <- function(df, sf, tf, qf) {
-      # Season filter
-      if (!is.null(sf) && length(sf) == 1 && sf != "All") {
-        if (is.numeric(df$Year)) {
-          df <- df[df$Year == as.numeric(sf), ]
-        } else {
-          df <- df[df$Year == as.character(sf), ]
-        }
-      }
-      # Team filter
-      if (!is.null(tf) && length(tf) >= 1 && !("All" %in% tf)) {
-        df <- df[df$Team %in% tf, ]
-      }
-      # Qualified filter
-      if (!is.null(qf) && length(qf) == 1 && qf != "All") {
-        if ("Qualified" %in% names(df)) {
-          df <- df[df$Qualified == qf, ]
-        }
-      }
-      df
-    }
-    
-    # --- Generic reactable helper ---
+
+    fetchers <- list(
+      hit = get_player_hitting,
+      pit = get_player_pitching,
+      fie = get_player_fielding
+    )
+
+    # Columns kept for joins/formatting but never shown
+    hidden_cols <- c("PlayerId", "team_id", "dRPW", "rpL", "Qualified", "cFIP", "PosAdj",
+                     "Replacement", "DRS_proxy", "IP_display", "Outs")
+
+    sticky_border <- list(borderRight = "1px solid var(--rt-border-color, #eee)")
+
     render_stats_table <- function(data, sort_col = NULL) {
-      # Build defaultSorted if the column exists
-      # reactable expects a named list: list(colName = "desc") or a character vector
       default_sorted <- if (!is.null(sort_col) && sort_col %in% names(data)) {
         setNames(list("desc"), sort_col)
       } else {
         list()
       }
-      
+
+      columns <- stat_col_defs(data)
+      columns$Name <- colDef(sticky = "left", width = 200,
+                             style = sticky_border, headerStyle = sticky_border)
+      columns$Team <- colDef(sticky = "left",
+                             style = sticky_border, headerStyle = sticky_border)
+      if (all(c("IP", "Outs") %in% names(data))) columns$IP <- ip_col_def(data)
+      for (col in intersect(hidden_cols, names(data))) columns[[col]] <- colDef(show = FALSE)
+
       reactable(
         data,
         sortable       = TRUE,
@@ -55,50 +49,30 @@ server_player_stats <- function(id, datasets, filters) {
             htmltools::div(name, style = list(fontWeight = 600))
           }
         ),
-        columns = list(
-          Name = colDef(
-            sticky = "left",
-            style = function(value) list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            headerStyle = list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            width = 200
-          ),
-          Team = colDef(
-            sticky = "left",
-            style = function(value) list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            headerStyle = list(borderRight = "1px solid var(--rt-border-color, #eee)")
-          ),
-          PlayerId = colDef(show = FALSE),
-          dRPW = colDef(show = FALSE),
-          rpL = colDef(show = FALSE),
-          Qualified = colDef(show = FALSE), 
-          cFIP = colDef(show = FALSE),
-          PosAdj = colDef(show = FALSE),
-          Replacement = colDef(show = FALSE),
-          DRS_proxy = colDef(show = FALSE)
-        )
+        columns = columns
       )
     }
-    
-    # --- Loop through datasets and build outputs dynamically ---
-    lapply(names(datasets), function(name) {
+
+    lapply(names(fetchers), function(name) {
       output_id <- paste0("player_", name, "_table")
-      
+
       filtered_data <- reactive({
-        filter_data(
-          df = datasets[[name]],
-          sf = filters$season(),
-          tf = filters$team_player(),
-          qf = filters$qualified_filter()
+        req(filters$season(), filters$team_player(), filters$qualified_filter())
+        fetchers[[name]](
+          season    = filters$season(),
+          team_id   = filters$team_player(),
+          qualified = filters$qualified_filter()
         )
-      })
-      
-      # Use OPS as default sort column for hitting; NULL for others
+      }) |>
+        bindCache(snapshot_key(), name, filters$season(), filters$team_player(),
+                  filters$qualified_filter())
+
+      # OPS as default sort for hitting
       sort_col <- if (name == "hit") "OPS" else NULL
-      
+
       output[[output_id]] <- renderReactable({
         render_stats_table(filtered_data(), sort_col = sort_col)
       })
     })
-    
   })
 }
