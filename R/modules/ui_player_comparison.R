@@ -1,22 +1,23 @@
 # ======================================================
-# Player Comparison - UI Module
+# Player Comparison - UI Module (2 to 4 players)
 # ======================================================
 
-# Bloque reutilizable: dos jugadores lado a lado + modo de comparación
-.cmp_block <- function(ns, kind, mode_id, p1, p2, s1, s2, table_id, label) {
+CMP_SLOTS <- 4
+
+# One comparison block (hitters or pitchers): mode, up to four player slots
+# (the last two optional) and the table.
+.cmp_block <- function(ns, prefix, label) {
+  mode_id <- paste0(prefix, "_mode")
   mode_cond <- sprintf("input['%s'] == 'season'", ns(mode_id))
 
-  col_for <- function(num, p_id, s_id) {
+  slot <- function(i) {
     div(
       class = "lmb-vs-col",
-      h6(paste(label, num)),
-      selectizeInput(
-        ns(p_id), NULL, choices = NULL, width = "100%",
-        options = list(placeholder = "Escribe un nombre...")
-      ),
+      h6(if (i <= 2) paste(label, i) else paste(label, i, "(opcional)")),
+      player_search_input(ns(paste0(prefix, "_p", i))),
       conditionalPanel(
         condition = mode_cond,
-        selectInput(ns(s_id), "Temporada", choices = NULL, width = "100%")
+        selectInput(ns(paste0(prefix, "_s", i)), "Temporada", choices = NULL, width = "100%")
       )
     )
   }
@@ -31,13 +32,13 @@
         )
       )
     ),
-    bslib::layout_columns(
-      col_widths = c(6, 6),
-      col_for(1, p1, s1),
-      col_for(2, p2, s2)
-    ),
+    bslib::layout_column_wrap(width = "220px", fill = FALSE, !!!lapply(seq_len(CMP_SLOTS), slot)),
     div(class = "lmb-gap"),
-    lmb_card(NULL, reactableOutput(ns(table_id)))
+    lmb_card(NULL,
+             p(class = "lmb-note mb-2",
+               "▲ mejor valor de la fila (en ERA, WHIP, FIP y BB% menos es mejor). ",
+               "En carrera, las tasas se recalculan con los componentes de todas sus temporadas."),
+             reactableOutput(ns(paste0(prefix, "_table"))))
   )
 }
 
@@ -46,18 +47,7 @@ playerComparisonUI <- function(id) {
 
   bslib::navset_pill(
     id = ns("comparison_tabs"),
-
-    bslib::nav_panel(
-      "Bateadores",
-      .cmp_block(ns, "hit", "hitter_mode", "player1", "player2",
-                 "season1", "season2", "hitter_comparison_table", "Bateador")
-    ),
-
-    bslib::nav_panel(
-      "Pitchers",
-      .cmp_block(ns, "pit", "pitcher_mode", "pitcher1", "pitcher2",
-                 "pitcher_season1", "pitcher_season2",
-                 "pitcher_comparison_table", "Pitcher")
-    )
+    bslib::nav_panel("Bateadores", value = "hit", .cmp_block(ns, "hit", "Bateador")),
+    bslib::nav_panel("Pitchers",   value = "pit", .cmp_block(ns, "pit", "Pitcher"))
   )
 }

@@ -30,7 +30,11 @@ onStop(db_close)
 # ---- Source Helpers & Modules ----
 source("R/helpers/theme.R")          # primero: paleta, tema y componentes UI
 source("R/helpers/format.R")
+source("R/helpers/glossary.R")        # header tooltips
 source("R/helpers/tables.R")          # lmb_table(): every table in the app
+source("R/helpers/views.R")           # column views and CSV export
+source("R/helpers/inputs.R")          # accent-insensitive player search box
+source("R/helpers/url_state.R")       # shareable URL
 source("R/helpers/data_cleaning.R")
 source("R/helpers/plotting.R")
 source("R/helpers/utils.R")
@@ -38,6 +42,8 @@ source("R/modules/mod_team_filters.R")
 source("R/modules/mod_player_filters.R")
 source("R/modules/ui_player_stats.R")
 source("R/modules/server_player_stats.R")
+source("R/modules/module_leaders.R")
+source("R/modules/module_profile.R")
 source("R/modules/ui_team_stats.R")
 source("R/modules/server_team_stats.R")
 source("R/modules/ui_player_comparison.R")
@@ -107,6 +113,24 @@ home_ui <- tagList(
   )
 )
 
+# ---- Footer: snapshot the app is reading ----
+lmb_footer <- function() {
+  info <- tryCatch(snapshot_info(), error = function(e) NULL)
+  tags$footer(
+    class = "lmb-footer",
+    if (!is.null(info)) tagList(
+      span(icon("database"), " Datos al ", tags$b(format(info$data_through, "%d/%m/%Y"))),
+      span(" · modelo ", info$model_version),
+      span(" · calculado ", format(info$calculated_at, "%d/%m/%Y %H:%M"))
+    ),
+    tags$button(
+      type = "button", class = "btn btn-link btn-sm lmb-copy-link",
+      onclick = "navigator.clipboard.writeText(window.location.href).then(() => { this.textContent = 'Enlace copiado'; setTimeout(() => this.textContent = 'Copiar enlace a esta vista', 2000); });",
+      "Copiar enlace a esta vista"
+    )
+  )
+}
+
 # ---- App UI ----
 ui <- bslib::page_navbar(
   id           = "tabs",
@@ -115,11 +139,13 @@ ui <- bslib::page_navbar(
     "LMB Analytics"
   ),
   window_title = "LMB Analytics",
+  footer       = lmb_footer(),
   theme        = lmb_theme(),
   fillable     = FALSE,
   lang         = "es",
   header       = tags$head(
     lmb_css_vars(),
+    shiny::useBusyIndicators(spinners = TRUE, pulse = TRUE),
     tags$link(rel = "stylesheet", href = paste0("lmb.css?v=", as.integer(Sys.time()))),
     tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")
   ),
@@ -133,9 +159,14 @@ ui <- bslib::page_navbar(
   # ---- Jugadores ----
   bslib::nav_panel(
     title = tagList(icon("user"), "Jugadores"), value = "players",
-    lmb_page_header("Jugadores", "Estadísticas individuales por temporada"),
-    playerFiltersUI("player_filters"),
-    ui_player_stats("ui_player_stats_1")
+    lmb_page_header("Jugadores", "Estadísticas, líderes y perfil de cada jugador"),
+    conditionalPanel("input.player_sub != 'profile'", playerFiltersUI("player_filters")),
+    bslib::navset_pill(
+      id = "player_sub",
+      bslib::nav_panel("Estadísticas", value = "stats", ui_player_stats("ui_player_stats_1")),
+      bslib::nav_panel("Líderes", value = "leaders", ui_leaders("leaders")),
+      bslib::nav_panel("Perfil", value = "profile", ui_profile("profile"))
+    )
   ),
 
   # ---- Equipos ----
@@ -155,11 +186,11 @@ ui <- bslib::page_navbar(
   # ---- Comparar ----
   bslib::nav_panel(
     title = tagList(icon("code-compare"), "Comparar"), value = "compare",
-    lmb_page_header("Comparar", "Dos jugadores cara a cara, o equipos según bateo y pitcheo"),
+    lmb_page_header("Comparar", "De dos a cuatro jugadores, o equipos según bateo y pitcheo"),
     bslib::navset_pill(
       id = "compare_sub",
-      bslib::nav_panel("Jugadores", playerComparisonUI("comparison")),
-      bslib::nav_panel("Equipos: bateo vs pitcheo", teamComparisonUI("team_comp"))
+      bslib::nav_panel("Jugadores", value = "players", playerComparisonUI("comparison")),
+      bslib::nav_panel("Equipos: bateo vs pitcheo", value = "teams", teamComparisonUI("team_comp"))
     )
   ),
 
@@ -169,10 +200,10 @@ ui <- bslib::page_navbar(
     lmb_page_header("Posiciones", "Tabla por zona, liga y cabeza a cabeza"),
     bslib::navset_pill(
       id = "standings_sub",
-      bslib::nav_panel("Zonas", ui_zone_std("ui_zone_std_1")),
-      bslib::nav_panel("Liga", ui_lg_std("ui_lg_std_1")),
-      bslib::nav_panel("Cabeza a cabeza", ui_h2h("ui_h2h_1")),
-      bslib::nav_panel("Evolución", ui_std_evol("ui_std_evol_1"))
+      bslib::nav_panel("Zonas", value = "zones", ui_zone_std("ui_zone_std_1")),
+      bslib::nav_panel("Liga", value = "league", ui_lg_std("ui_lg_std_1")),
+      bslib::nav_panel("Cabeza a cabeza", value = "h2h", ui_h2h("ui_h2h_1")),
+      bslib::nav_panel("Evolución", value = "evolution", ui_std_evol("ui_std_evol_1"))
     )
   ),
 
@@ -227,12 +258,23 @@ server <- function(input, output, session) {
     })
   })
 
-  # Filtros (ahora viven dentro de cada página)
-  filters_player <- playerFiltersServer("player_filters")
-  filters        <- teamFiltersServer("team_filters")
+  # Filtros: un solo estado por sesión, compartido entre páginas
+  state          <- new_filter_state()
+  filters_player <- playerFiltersServer("player_filters", state)
+  filters        <- teamFiltersServer("team_filters", state)
 
-  # Jugadores
+  # Jugadores: estadísticas, líderes y perfil
   server_player_stats("ui_player_stats_1", filters_player)
+  profile_request <- reactiveVal(NULL)
+  leader_pick <- server_leaders("leaders", filters_player)
+  observeEvent(leader_pick(), {
+    profile_request(leader_pick())
+    bslib::nav_select("player_sub", "profile")
+  })
+  profile <- server_profile("profile", request = profile_request)
+
+  # URL compartible (pestaña, filtros y jugador del perfil)
+  url_state_server(input, session, state, profile_request, profile)
 
   # Equipos
   server_team_stats("ui_team_stats_1", filters)

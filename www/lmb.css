@@ -198,6 +198,60 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
 .lmb-vs-col { background: var(--lmb-surface); border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius); padding: 0.6rem 0.8rem; }
 .lmb-vs-col h6 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--lmb-accent); font-weight: 800; margin-bottom: 0.3rem; }
 
+/* ---------- Table toolbar (view, search, CSV) ---------- */
+.lmb-table-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.5rem;
+}
+.lmb-table-tools .form-group, .lmb-table-tools .shiny-input-container { margin-bottom: 0 !important; width: auto; }
+.lmb-table-tools .shiny-options-group { display: flex; gap: 0.2rem; }
+.lmb-table-tools .form-check-inline { margin-right: 0.4rem; }
+.lmb-search { flex: 1 1 220px; max-width: 340px; }
+.lmb-search .form-control { min-height: 2rem; padding: 0.25rem 0.6rem; font-size: 0.86rem; }
+.lmb-toolbar-actions { margin-left: auto; }
+.lmb-field-wide { min-width: 240px; flex: 1 1 320px; }
+
+/* Glossary tooltip marker on headers */
+.lmb-gloss { text-decoration: underline dotted var(--lmb-line); text-underline-offset: 3px; cursor: help; }
+
+/* ---------- Leaders ---------- */
+.lmb-leader-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.7rem; }
+.lmb-leader-card .card-body { padding: 0.35rem 0.6rem 0.5rem; }
+.lmb-leaders { list-style: none; margin: 0; padding: 0; }
+.lmb-leaders li {
+  display: grid; grid-template-columns: 1.6rem 1fr auto auto; gap: 0.4rem; align-items: baseline;
+  padding: 0.28rem 0; border-bottom: 1px solid var(--lmb-border); font-size: 0.84rem;
+}
+.lmb-leaders li:last-child { border-bottom: none; }
+.lmb-leader-rank { color: var(--lmb-muted); font-family: var(--lmb-mono); font-size: 0.75rem; }
+.lmb-leader-name { color: var(--lmb-fg); font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lmb-leader-name:hover { color: var(--lmb-accent-dark); text-decoration: underline; }
+.lmb-leader-team { color: var(--lmb-muted); font-size: 0.75rem; }
+.lmb-leader-value { font-weight: 700; text-align: right; min-width: 3.2rem; }
+
+/* ---------- Profile ---------- */
+.lmb-bio { margin-bottom: 0.7rem; }
+.lmb-bio h3 { font-size: 1.3rem; font-weight: 800; margin: 0 0 0.5rem; }
+.lmb-bio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.4rem 1rem; }
+.lmb-bio-item { display: flex; flex-direction: column; font-size: 0.86rem; }
+.lmb-bio-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--lmb-muted); font-weight: 700; }
+.lmb-pct-row {
+  display: grid; grid-template-columns: 3.6rem 1fr 2.2rem 3.6rem; gap: 0.5rem; align-items: center;
+  padding: 0.22rem 0; font-size: 0.84rem;
+}
+.lmb-pct-metric { font-weight: 600; }
+.lmb-pct-track { height: 0.7rem; background: var(--lmb-header-bg); border-radius: 999px; overflow: hidden; }
+.lmb-pct-fill { height: 100%; border-radius: 999px; border-right: 2px solid var(--lmb-primary); }
+.lmb-pct-num { font-weight: 700; text-align: right; }
+.lmb-pct-value { color: var(--lmb-muted); text-align: right; }
+
+/* ---------- Footer ---------- */
+.lmb-footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem;
+  margin: 1.5rem 1rem 1rem; padding-top: 0.7rem; border-top: 1px solid var(--lmb-border);
+  color: var(--lmb-muted); font-size: 0.78rem;
+}
+.lmb-copy-link { margin-left: auto; color: var(--lmb-accent-dark); font-weight: 600; padding: 0; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
   .bslib-page-navbar > .tab-content, .navbar ~ .tab-content { padding-left: 0.6rem; padding-right: 0.6rem; }
@@ -218,3 +272,5 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
   }
   .lmb-table .rt-td.lmb-sticky-edge { overflow: hidden; text-overflow: ellipsis; }
 }
+
+.lmb-leaders .lmb-leader-more { display: block; color: var(--lmb-muted); font-size: 0.75rem; font-style: italic; }

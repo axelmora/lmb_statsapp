@@ -26,7 +26,11 @@ src <- function(...) withr::with_dir(project_root, source(file.path(...), local 
 src("R/data_access.R")
 src("R/helpers/theme.R")
 src("R/helpers/format.R")
+src("R/helpers/glossary.R")
 src("R/helpers/tables.R")
+src("R/helpers/views.R")
+src("R/helpers/inputs.R")
+src("R/helpers/url_state.R")
 src("R/helpers/plotting.R")
 for (f in list.files(file.path(project_root, "R/modules"), pattern = "\\.R$")) {
   src("R/modules", f)

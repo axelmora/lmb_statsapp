@@ -28,38 +28,50 @@ cmp_stat_values <- function(df, stat) {
   }
 }
 
-# Two-player comparison table: player 1 | stat | player 2, with the better
-# value highlighted (lower is better for ERA, WHIP, FIP, BB%).
+# Comparison table: one row per stat, one column per player, with the best
+# value of each row marked (lower is better for ERA, WHIP, FIP, BB%).
 cmp_table <- function(df, stats, labels) {
   vals <- lapply(stats, function(s) cmp_stat_values(df, s))
   num  <- do.call(rbind, lapply(vals, `[[`, "num"))
   txt  <- do.call(rbind, lapply(vals, `[[`, "txt"))
-  tbl  <- data.frame(p1 = txt[, 1], Stats = stats, p2 = txt[, 2], stringsAsFactors = FALSE)
+  num  <- matrix(num, nrow = length(stats))
+  txt  <- matrix(txt, nrow = length(stats))
+  k <- ncol(txt)
 
-  player_col <- function(col, mine, other, header) {
+  best <- vapply(seq_along(stats), function(i) {
+    x <- num[i, ]
+    if (all(is.na(x)) || length(unique(x[!is.na(x)])) < 2) return(NA_real_)
+    if (stats[i] %in% cmp_lower_is_better) min(x, na.rm = TRUE) else max(x, na.rm = TRUE)
+  }, numeric(1))
+
+  tbl <- data.frame(Stats = stats, txt, stringsAsFactors = FALSE)
+  names(tbl) <- c("Stats", paste0("p", seq_len(k)))
+
+  player_col <- function(j) {
     colDef(
-      name = header, align = "center",
+      name = labels[j], align = "center", minWidth = 150,
       class = function(value, index) {
-        a <- num[index, mine]; b <- num[index, other]
-        if (is.na(a) || is.na(b) || a == b) return("lmb-num")
-        better <- if (stats[index] %in% cmp_lower_is_better) a < b else a > b
-        if (better) "lmb-num lmb-better" else "lmb-num"
+        a <- num[index, j]
+        if (!is.na(best[index]) && !is.na(a) && a == best[index]) "lmb-num lmb-better" else "lmb-num"
       }
     )
   }
 
+  columns <- c(
+    list(Stats = colDef(name = "Estadística", align = "left", minWidth = 110, sticky = "left",
+                        header = function(value) value,
+                        cell = function(value) glossary_header(value, value),
+                        style = list(fontWeight = 600, color = lmb_pal$muted))),
+    stats::setNames(lapply(seq_len(k), player_col), paste0("p", seq_len(k)))
+  )
+
   reactable(
     tbl,
-    columns = list(
-      p1    = player_col("p1", 1, 2, labels[1]),
-      Stats = colDef(name = "Estadística", align = "center",
-                     style = list(fontWeight = 600, color = lmb_pal$muted)),
-      p2    = player_col("p2", 2, 1, labels[2])
-    ),
+    columns = columns,
     pagination = FALSE,
-    defaultColDef = colDef(align = "center"),
     bordered = TRUE,
     highlight = TRUE,
+    sortable = FALSE,
     class = "lmb-table"
   )
 }
@@ -67,12 +79,6 @@ cmp_table <- function(df, stats, labels) {
 playerComparisonServer <- function(id) {
 
   moduleServer(id, function(input, output, session) {
-
-    player_choices <- function(kind) {
-      idx <- get_player_index(kind)
-      stats::setNames(as.character(idx$player_id),
-                      sprintf("%s (%s-%s)", idx$name, idx$first_year, idx$last_year))
-    }
 
     season_choices <- function(player_id, kind) {
       if (!is_active_filter(player_id)) return(character(0))
@@ -82,15 +88,17 @@ playerComparisonServer <- function(id) {
 
     split_season <- function(x) strsplit(x, "|", fixed = TRUE)[[1]]
 
-    # One comparison side (hitters or pitchers)
-    setup_side <- function(kind, p_ids, s_ids, mode_id, table_id, season_fn, career_fn,
-                           same_msg) {
-      choices <- player_choices(kind)
-      for (p in p_ids) {
-        updateSelectizeInput(session, p, choices = choices, selected = "", server = TRUE)
-      }
+    # One comparison side (hitters or pitchers) with CMP_SLOTS player slots
+    setup_side <- function(kind, prefix, season_fn, career_fn) {
+      idx <- get_player_index(kind)
+      labels <- sprintf("%s (%s-%s)", idx$name, idx$first_year, idx$last_year)
+      p_ids <- paste0(prefix, "_p", seq_len(CMP_SLOTS))
+      s_ids <- paste0(prefix, "_s", seq_len(CMP_SLOTS))
+      mode_id <- paste0(prefix, "_mode")
 
-      for (i in 1:2) local({
+      for (p in p_ids) update_player_search(session, p, labels, idx$player_id)
+
+      for (i in seq_len(CMP_SLOTS)) local({
         p <- p_ids[i]; s <- s_ids[i]
         observeEvent(input[[p]], {
           ch <- season_choices(input[[p]], kind)
@@ -99,47 +107,53 @@ playerComparisonServer <- function(id) {
         }, ignoreInit = TRUE)
       })
 
-      rows <- reactive({
-        req(input[[p_ids[1]]], input[[p_ids[2]]], input[[mode_id]])
-        if (identical(input[[mode_id]], "career")) {
-          df <- rbind(career_fn(input[[p_ids[1]]]), career_fn(input[[p_ids[2]]]))
-          labels <- df$Name
-        } else {
-          req(input[[s_ids[1]]], input[[s_ids[2]]])
-          a <- split_season(input[[s_ids[1]]]); b <- split_season(input[[s_ids[2]]])
-          df <- rbind(season_fn(input[[p_ids[1]]], a[1], a[2]),
-                      season_fn(input[[p_ids[2]]], b[1], b[2]))
-          labels <- sprintf("%s (%s · %s)", df$Name, df$Year, df$Team)
-        }
-        list(df = df, labels = make.unique(labels, sep = " #"))
-      }) |>
-        bindCache(snapshot_key(), kind, input[[mode_id]], input[[p_ids[1]]], input[[p_ids[2]]],
-                  input[[s_ids[1]]], input[[s_ids[2]]])
+      # Filled slots: player id and, in season mode, "season|team"
+      picks <- reactive({
+        career <- identical(input[[mode_id]], "career")
+        out <- lapply(seq_len(CMP_SLOTS), function(i) {
+          pid <- input[[p_ids[i]]]
+          if (!is_active_filter(pid)) return(NULL)
+          if (career) return(list(id = pid, season = NULL))
+          st <- input[[s_ids[i]]]
+          if (!is_active_filter(st)) return(NULL)
+          list(id = pid, season = st)
+        })
+        Filter(Negate(is.null), out)
+      })
 
-      output[[table_id]] <- renderReactable({
-        req(input[[p_ids[1]]], input[[p_ids[2]]], input[[mode_id]])
-        same_player <- identical(input[[p_ids[1]]], input[[p_ids[2]]])
-        if (same_player && identical(input[[mode_id]], "career")) {
-          showNotification(same_msg, type = "warning", duration = 5)
-          return(NULL)
+      rows <- reactive({
+        pk <- picks()
+        career <- identical(input[[mode_id]], "career")
+        if (career) {
+          df <- do.call(rbind, lapply(pk, function(x) career_fn(x$id)))
+          lab <- df$Name
+        } else {
+          df <- do.call(rbind, lapply(pk, function(x) {
+            st <- split_season(x$season)
+            season_fn(x$id, st[1], st[2])
+          }))
+          lab <- sprintf("%s (%s · %s)", df$Name, df$Year, df$Team)
         }
+        list(df = df, labels = make.unique(lab, sep = " #"))
+      })
+
+      output[[paste0(prefix, "_table")]] <- renderReactable({
+        pk <- picks()
+        validate(need(length(pk) >= 2, "Elige al menos dos jugadores (hasta cuatro)."))
+        career <- identical(input[[mode_id]], "career")
+        ids <- vapply(pk, `[[`, "", "id")
+        keys <- if (career) ids else vapply(pk, `[[`, "", "season")
+        validate(need(!anyDuplicated(paste(ids, keys)),
+                      if (career) "Hay un jugador repetido: elige jugadores distintos."
+                      else "Hay una temporada repetida: elige otra temporada o jugador."))
         r <- rows()
-        req(nrow(r$df) == 2)
-        stats <- cmp_stats[[paste(if (kind == "hitting") "hit" else "pit",
-                                  if (identical(input[[mode_id]], "career")) "career" else "season",
-                                  sep = "_")]]
+        req(nrow(r$df) == length(pk))
+        stats <- cmp_stats[[paste(prefix, if (career) "career" else "season", sep = "_")]]
         cmp_table(r$df, stats, r$labels)
       })
     }
 
-    setup_side("hitting", c("player1", "player2"), c("season1", "season2"),
-               "hitter_mode", "hitter_comparison_table",
-               get_hitter_season_line, get_hitter_career,
-               "Selecciona dos jugadores distintos para comparar.")
-
-    setup_side("pitching", c("pitcher1", "pitcher2"), c("pitcher_season1", "pitcher_season2"),
-               "pitcher_mode", "pitcher_comparison_table",
-               get_pitcher_season_line, get_pitcher_career,
-               "Selecciona dos pitchers distintos para comparar.")
+    setup_side("hitting",  "hit", get_hitter_season_line,  get_hitter_career)
+    setup_side("pitching", "pit", get_pitcher_season_line, get_pitcher_career)
   })
 }

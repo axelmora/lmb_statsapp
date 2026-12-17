@@ -1,10 +1,10 @@
 # ======================================================
-# Filtros de equipos (barra compacta)
-# Data comes from the access layer; team values are team_id.
+# Team filter bar: season and team, shared with the player filters
+# through the same state (see mod_player_filters.R).
 # ======================================================
 
-# season_condition: expresión JS opcional (p. ej. "input.team_sub == 'stats'")
-# para mostrar el selector de temporada solo en las pestañas donde aplica.
+# season_condition: optional JS expression (e.g. "input.team_sub == 'stats'")
+# to show the season selector only in the sub-pages where it applies.
 teamFiltersUI <- function(id, season_condition = NULL) {
   ns <- NS(id)
 
@@ -16,27 +16,24 @@ teamFiltersUI <- function(id, season_condition = NULL) {
     } else {
       conditionalPanel(condition = season_condition, lmb_field(season_input))
     },
-    lmb_field(selectInput(ns("team"), "Equipo", choices = NULL))
+    lmb_field(selectInput(ns("team"), "Equipo", choices = NULL)),
+    div(class = "lmb-toolbar-actions", reset_button(ns("reset")))
   )
 }
 
-teamFiltersServer <- function(id) {
+teamFiltersServer <- function(id, state) {
   moduleServer(id, function(input, output, session) {
+    setup_season_team(input, session, state, "team")
 
-    seasons <- get_seasons("team")
-    updateSelectInput(session, "season",
-                      choices = c("Todas" = "All", seasons), selected = seasons[1])
-
-    observeEvent(input$season, {
-      season <- if (identical(input$season, "All")) NULL else input$season
-      updateSelectInput(session, "team",
-                        choices = c("Todos" = "All", team_choices(season)),
-                        selected = "All")
+    observeEvent(input$reset, {
+      d <- filter_defaults()
+      state$season <- d$season
+      state$team <- d$team
     })
 
     list(
-      season = reactive(input$season),
-      team   = reactive(input$team)
+      season = reactive(state$season),
+      team   = reactive(state$team)
     )
   })
 }

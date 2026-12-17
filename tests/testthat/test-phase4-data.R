@@ -68,3 +68,12 @@ test_that("trend accumulates across the season", {
   expect_gt(nrow(tr), 50)
   expect_false(is.unsorted(tr$cum_g))
 })
+
+test_that("column views only name columns Gold has", {
+  dfs <- list(player_hitting = get_player_hitting("2026"), player_pitching = get_player_pitching("2026"),
+              player_fielding = get_player_fielding("2026"), team_hitting = get_team_hitting("2026"),
+              team_pitching = get_team_pitching("2026"), team_fielding = get_team_fielding("2026"))
+  for (k in names(COLUMN_VIEWS)) for (v in names(COLUMN_VIEWS[[k]])) {
+    expect_length(setdiff(COLUMN_VIEWS[[k]][[v]], names(dfs[[k]])), 0)
+  }
+})

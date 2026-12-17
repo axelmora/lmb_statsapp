@@ -3,27 +3,58 @@
 # Static filter stub: list of reactives, as the filter modules return.
 stub_filters <- function(...) lapply(list(...), function(v) reactive(v))
 
-test_that("player stats renders hitting, pitching and fielding", {
-  f <- stub_filters(season = "2026", team_player = "All", qualified_filter = "YES")
-  testServer(server_player_stats, args = list(filters = f), {
+player_stub <- function(...) {
+  d <- list(season = "2026", team = "All", position = "All", min_level = "qual")
+  do.call(stub_filters, utils::modifyList(d, list(...)))
+}
+
+test_that("player stats renders hitting, pitching and fielding in every view", {
+  testServer(server_player_stats, args = list(filters = player_stub()), {
+    session$setInputs(view = "basic", search = "")
     expect_s3_class(output$player_hit_table, "json")
     expect_s3_class(output$player_pit_table, "json")
     expect_s3_class(output$player_fie_table, "json")
+    for (v in c("advanced", "value")) {
+      session$setInputs(view = v)
+      expect_s3_class(output$player_hit_table, "json")
+      expect_s3_class(output$player_fie_table, "json")  # falls back to its advanced view
+    }
+  })
+})
+
+test_that("player stats search ignores accents and the CSV keeps the view", {
+  testServer(server_player_stats, args = list(filters = player_stub(min_level = "all")), {
+    session$setInputs(view = "basic", search = "jose", player_tabs = "hit")
+    session$elapse(400)
+    rows <- shown$hit()
+    expect_gt(nrow(rows), 0)
+    expect_true(all(grepl("jose", normalize_text(rows$Name))))
+    expect_true(any(grepl("José", rows$Name)))
+    f <- output$download
+    csv <- utils::read.csv(f, check.names = FALSE, fileEncoding = "UTF-8-BOM")
+    expect_equal(names(csv)[1:3], c("Temporada", "Jugador", "Equipo"))
+    expect_equal(nrow(csv), nrow(rows))
   })
 })
 
 test_that("player stats handles a team filter and an empty result", {
-  f <- stub_filters(season = "2005", team_player = "6304", qualified_filter = "YES")
-  testServer(server_player_stats, args = list(filters = f), {
+  testServer(server_player_stats, args = list(filters = player_stub(season = "2005", team = "6304")), {
+    session$setInputs(view = "basic", search = "")
     expect_silent(output$player_hit_table)
   })
 })
 
-test_that("player filters offer Gold seasons and team ids", {
-  testServer(playerFiltersServer, {
-    session$setInputs(season = "2026", team_player = "All", players_qualified = "YES")
-    expect_equal(session$returned$season(), "2026")
-    expect_equal(session$returned$qualified_filter(), "YES")
+test_that("filters share season and team, and reset restores the defaults", {
+  state <- shiny::isolate(new_filter_state())
+  testServer(playerFiltersServer, args = list(state = state), {
+    session$setInputs(season = "2025", team = "502", position = "SS", min_level = "mid")
+    expect_equal(session$returned$season(), "2025")
+    expect_equal(session$returned$team(), "502")
+    expect_equal(session$returned$min_level(), "mid")
+    session$setInputs(reset = 1)
+    expect_equal(session$returned$season(), filter_defaults()$season)
+    expect_equal(session$returned$team(), "All")
+    expect_equal(session$returned$min_level(), "qual")
   })
 })
 
@@ -50,31 +81,71 @@ test_that("rosters, players used and transactions render for a team", {
 })
 
 test_that("team filters return team ids", {
-  testServer(teamFiltersServer, {
+  state <- shiny::isolate(new_filter_state())
+  testServer(teamFiltersServer, args = list(state = state), {
     session$setInputs(season = "2026", team = "5010")
     expect_equal(session$returned$team(), "5010")
+    expect_equal(shiny::isolate(state$team), "5010")
+  })
+})
+
+test_that("team stats switch views and export CSV", {
+  testServer(server_team_stats, args = list(filters = stub_filters(season = "2026", team = "All")), {
+    session$setInputs(view = "rank", team_stat_tabs = "pitching")
+    expect_s3_class(output$pitching_table, "json")
+    csv <- utils::read.csv(output$download, check.names = FALSE, fileEncoding = "UTF-8-BOM")
+    expect_true("Rk_ERA" %in% names(csv))
+    expect_equal(nrow(csv), 20)
+  })
+})
+
+test_that("leaders render every category and pass a player to the profile", {
+  testServer(server_leaders, args = list(filters = player_stub()), {
+    session$setInputs(group = "hitting", n = "5")
+    expect_length(boards(), length(LEADER_STATS$hitting))
+    expect_true(all(vapply(boards(), nrow, 1L) >= 5))
+    session$setInputs(group = "pitching")
+    expect_true(nrow(boards()$SV) >= 5)
+    session$setInputs(open_profile = list(id = 477399, kind = "hitting"))
+    expect_equal(session$returned()$id, 477399)
+  })
+})
+
+test_that("profile shows bio, percentiles, trend and seasons", {
+  req <- reactiveVal(NULL)
+  testServer(server_profile, args = list(request = req), {
+    session$setInputs(player = "477399", kind = "hitting", season = "2026|CAM")
+    expect_match(as.character(output$bio$html), "Jesus Castillo")
+    expect_match(as.character(output$percentiles$html), "calificados")
+    expect_s3_class(output$seasons, "json")
+    expect_type(output$trend, "character")
   })
 })
 
 test_that("player comparison renders season and career for hitters and pitchers", {
   testServer(playerComparisonServer, {
     # Abraham Almonte (501659) played for two teams in 2026
-    session$setInputs(hitter_mode = "season", player1 = "501659", player2 = "477399",
-                      season1 = "2026|CAM", season2 = "2026|LAR")
-    expect_s3_class(output$hitter_comparison_table, "json")
-    session$setInputs(hitter_mode = "career")
-    expect_s3_class(output$hitter_comparison_table, "json")
+    session$setInputs(hit_mode = "season", hit_p1 = "501659", hit_p2 = "477399",
+                      hit_s1 = "2026|CAM", hit_s2 = "2026|LAR")
+    expect_s3_class(output$hit_table, "json")
+    # Third and fourth players are optional
+    session$setInputs(hit_p3 = "477399", hit_s3 = "2026|CAM")
+    expect_match(as.character(output$hit_table), '"p3"')
+    session$setInputs(hit_mode = "career", hit_p3 = "")
+    expect_s3_class(output$hit_table, "json")
 
-    p <- get_player_index("pitching")$player_id[1:2]
-    s1 <- get_player_seasons(p[1], "pitching")[1, ]
-    s2 <- get_player_seasons(p[2], "pitching")[1, ]
-    session$setInputs(pitcher_mode = "season", pitcher1 = as.character(p[1]),
-                      pitcher2 = as.character(p[2]),
-                      pitcher_season1 = paste(s1$season, s1$team, sep = "|"),
-                      pitcher_season2 = paste(s2$season, s2$team, sep = "|"))
-    expect_s3_class(output$pitcher_comparison_table, "json")
-    session$setInputs(pitcher_mode = "career")
-    expect_s3_class(output$pitcher_comparison_table, "json")
+    p <- get_player_index("pitching")$player_id[1:4]
+    s <- lapply(p, function(id) get_player_seasons(id, "pitching")[1, ])
+    session$setInputs(pit_mode = "season",
+                      pit_p1 = as.character(p[1]), pit_p2 = as.character(p[2]),
+                      pit_p3 = as.character(p[3]), pit_p4 = as.character(p[4]),
+                      pit_s1 = paste(s[[1]]$season, s[[1]]$team, sep = "|"),
+                      pit_s2 = paste(s[[2]]$season, s[[2]]$team, sep = "|"),
+                      pit_s3 = paste(s[[3]]$season, s[[3]]$team, sep = "|"),
+                      pit_s4 = paste(s[[4]]$season, s[[4]]$team, sep = "|"))
+    expect_s3_class(output$pit_table, "json")
+    session$setInputs(pit_mode = "career")
+    expect_s3_class(output$pit_table, "json")
   })
 })
 

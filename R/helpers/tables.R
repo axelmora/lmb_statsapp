@@ -10,6 +10,7 @@
 
 # Identifier columns shown with a Spanish header in every table.
 col_labels <- c(
+  TZR_final = "TZR", mWAR_bat = "mWAR Bat.", mWAR_pit = "mWAR Pit.", PosAdj = "Aj. Pos.",
   Year = "Temp.", Season = "Temp.", Name = "Jugador", Team = "Equipo",
   POS = "Pos", Position = "Posición", Number = "#", `Player Name` = "Jugador",
   `Birth date` = "Nacimiento", `Birth Country` = "País", Bats = "Batea",
@@ -82,6 +83,19 @@ percentile <- function(x) {
   out
 }
 
+# Table search that ignores accents and case, and needs every word to match.
+search_no_accents_js <- reactable::JS(
+  "function(rows, columnIds, searchValue) {
+     var norm = function(s) { return String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); };
+     var words = norm(searchValue).split(/\\s+/).filter(Boolean);
+     return rows.filter(function(row) {
+       var text = columnIds.map(function(id) { return row.values[id]; })
+         .filter(function(v) { return v !== null && v !== undefined; }).map(norm).join(' ');
+       return words.every(function(w) { return text.indexOf(w) >= 0; });
+     });
+   }"
+)
+
 # Build a reactable with the app's conventions.
 #   columns     colDef overrides by column name (merged over the defaults)
 #   sticky      columns pinned to the left (default: first identifier column)
@@ -147,6 +161,9 @@ lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(
         def$headerClass <- "lmb-sticky-edge"
       }
     }
+    if (nm %in% names(glossary)) {
+      def$header <- local({ key <- nm; function(value) glossary_header(value, key) })
+    }
     if (nm %in% hidden) def <- list(show = FALSE)
     defs[[nm]] <- def
   }
@@ -171,6 +188,7 @@ lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(
     compact         = TRUE,
     wrap            = FALSE,
     searchable      = searchable,
+    searchMethod    = if (searchable) search_no_accents_js,
     pagination      = many || !is.null(group_by),
     defaultPageSize = page_size,
     showPageSizeOptions = many,
