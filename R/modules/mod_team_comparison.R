@@ -35,7 +35,7 @@ hitting_higher_is_better <- c(
   "PA", "AB", "H", "1B", "2B", "3B", "HR", "R", "RBI",
   "BB", "SB", "TB", "GO",          # counting stats — more is generally better
   "AVG", "OBP", "SLG", "OPS", "BABIP", "ISO",
-  "K%", "BB%", "wOBA", "wRAA", "wRC", "wRC+",
+  "BB%", "wOBA", "wRAA", "wRC", "wRC+",           # K%: lower is better for hitters
   "BaseRuns", "BaseRuns_diff", "SB%", "K/BB"
 )
 
@@ -47,6 +47,7 @@ teamComparisonUI <- function(id) {
 
   tagList(
     lmb_toolbar(
+      lmb_field(selectInput(ns("season"), "Temporada", choices = NULL)),
       lmb_field(selectInput(
         ns("hit_var"), "Bateo (eje Y)",
         choices = hitting_vars, selected = "OPS"
@@ -67,54 +68,41 @@ teamComparisonUI <- function(id) {
 # =============================================================================
 #  Server
 # =============================================================================
-teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, logos, lmb_std, current_season) {
-  # current_season: a reactive returning the season integer to filter on
-  
+teamComparisonServer <- function(id) {
+
   moduleServer(id, function(input, output, session) {
-    
+
+    seasons <- get_seasons("team")
+    updateSelectInput(session, "season", choices = seasons, selected = seasons[1])
+    logos <- get_logos()
+
     # -------------------------------------------------------------------------
     # Build the analysis data frame for the selected season
     # -------------------------------------------------------------------------
     team_analyze <- reactive({
-      req(current_season())
-      season <- current_season()
-      
+      season  <- input$season
       hit_col <- input$hit_var
       pit_col <- input$pit_var
-      req(hit_col, pit_col)
-      
-      # Filter to season
-      hit <- team_hitting  |> filter(Season == season)
-      pit <- team_pitching |> filter(Season == season)
-      ref <- teams_ref     |> filter(Season == season)
-      
-      # Select only the columns we need (handle backtick-needed names safely)
-      hit_sel <- hit |> select(Team, all_of(hit_col))
-      pit_sel <- pit |> select(Team, all_of(pit_col))
-      
-      # Rename to generic names so downstream code stays simple
-      names(hit_sel)[2] <- "hit_stat"
+      req(season, hit_col, pit_col)
+
+      hit <- get_team_hitting(season)
+      pit <- get_team_pitching(season)
+      std <- get_standings(season, scope = "league")
+
+      hit_sel <- hit[, c("team_id", "abbreviation", hit_col)]
+      pit_sel <- pit[, c("team_id", pit_col)]
+      names(hit_sel)[3] <- "hit_stat"
       names(pit_sel)[2] <- "pit_stat"
-      
-      df <- hit_sel |>
-        inner_join(pit_sel, by = "Team") |>
-        left_join(ref |> select(Team_full, Team_short, Abbr, TeamId),
-                  by = c("Team" = "Team_full")) |>
-        left_join(lmb_std |> select(Team, wPct),
-                  by = c("Team_short" = "Team")) |>
-        mutate(
-          wPct    = as.numeric(wPct),
-          hit_stat = as.numeric(hit_stat),
-          pit_stat = as.numeric(pit_stat)
-        ) |>
-        # Attach logo path via logos dataset (logos$team_id == ref$TeamId)
-        left_join(logos |> select(team_id, logo),
-                  by = c("TeamId" = "team_id")) |>
-        rename(Team_label = Abbr) |>
+
+      hit_sel |>
+        inner_join(pit_sel, by = "team_id") |>
+        left_join(std[, c("team_id", "pct")], by = "team_id") |>
+        left_join(logos, by = "team_id") |>
+        rename(Team_label = abbreviation, wPct = pct) |>
+        mutate(hit_stat = as.numeric(hit_stat), pit_stat = as.numeric(pit_stat)) |>
         filter(!is.na(hit_stat), !is.na(pit_stat))
-      
-      df
-    })
+    }) |>
+      bindCache(snapshot_key(), input$season, input$hit_var, input$pit_var)
     
     # -------------------------------------------------------------------------
     # Quadrant label helpers
@@ -202,14 +190,10 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       p <- ggplot(df, aes(x = pit_stat, y = hit_stat, label = Team_label)) +
         
         # Colored quadrants
-        geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf),
-                  fill = "#BBF7D0", alpha = 0.28, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf),
-                  fill = "#FDE68A", alpha = 0.28, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y),
-                  fill = "#FDE68A", alpha = 0.28, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y),
-                  fill = "#FECACA", alpha = 0.28, inherit.aes = FALSE) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf, fill = "#BBF7D0", alpha = 0.28) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf, fill = "#FDE68A", alpha = 0.28) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y, fill = "#FDE68A", alpha = 0.28) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y, fill = "#FECACA", alpha = 0.28) +
         
         # Team abbreviation colored by winning % (drawn first, at the data point)
         geom_text(aes(color = wPct),

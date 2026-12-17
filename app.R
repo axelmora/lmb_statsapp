@@ -278,8 +278,7 @@ server <- function(input, output, session) {
 
   # Comparar
   playerComparisonServer("comparison")
-  teamComparisonServer("team_comp", team_hitting, team_pitching, teams_ref, logos,
-                       lmb_std, current_season = reactive(2026L))
+  teamComparisonServer("team_comp")
 
   # Game logs
   server_game_logs("ui_game_logs_1", game_logs)

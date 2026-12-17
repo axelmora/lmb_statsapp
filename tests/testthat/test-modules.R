@@ -77,3 +77,15 @@ test_that("player comparison renders season and career for hitters and pitchers"
     expect_s3_class(output$pitcher_comparison_table, "json")
   })
 })
+
+test_that("team comparison builds one point per team with logo and wPct", {
+  testServer(teamComparisonServer, {
+    session$setInputs(season = "2026", hit_var = "OPS", pit_var = "ERA", logo_size = 0.06)
+    df <- team_analyze()
+    expect_equal(nrow(df), 20)
+    expect_false(anyNA(df$wPct))
+    expect_false(anyNA(df$logo))
+    session$setInputs(season = "2010")
+    expect_gt(nrow(team_analyze()), 0)
+  })
+})
