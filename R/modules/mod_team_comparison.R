@@ -68,6 +68,28 @@ teamComparisonUI <- function(id) {
 # =============================================================================
 #  Server
 # =============================================================================
+# Push apart labels whose boxes overlap (in units relative to the axes).
+# Only the y position moves, so the label stays under its team's logo.
+dodge_labels <- function(x, y, x_range, y_range, w = 0.05, h = 0.045, iter = 60) {
+  if (!length(y) || x_range <= 0 || y_range <= 0) return(y)
+  nx <- x / x_range
+  ny <- y / y_range
+  for (k in seq_len(iter)) {
+    moved <- FALSE
+    for (i in seq_along(ny)) for (j in seq_along(ny)) {
+      if (j <= i) next
+      if (abs(nx[i] - nx[j]) < w && abs(ny[i] - ny[j]) < h) {
+        push <- (h - abs(ny[i] - ny[j])) / 2 + 1e-4
+        if (ny[i] >= ny[j]) { ny[i] <- ny[i] + push; ny[j] <- ny[j] - push }
+        else                { ny[i] <- ny[i] - push; ny[j] <- ny[j] + push }
+        moved <- TRUE
+      }
+    }
+    if (!moved) break
+  }
+  ny * y_range
+}
+
 teamComparisonServer <- function(id) {
 
   moduleServer(id, function(input, output, session) {
@@ -116,31 +138,31 @@ teamComparisonServer <- function(id) {
       
       if (pit_low && hit_high) {
         list(
-          top_left     = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
-          top_right    = list(label = "Gran ofensiva,\npitcheo débil", color = "#B45309", face = "italic"),
-          bot_left     = list(label = "Gran pitcheo,\nofensiva débil", color = "#B45309", face = "italic"),
-          bot_right    = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold")
+          top_left     = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          top_right    = list(label = "Gran ofensiva,\npitcheo débil", color = lmb_pal$accent_dark, face = "italic"),
+          bot_left     = list(label = "Gran pitcheo,\nofensiva débil", color = lmb_pal$accent_dark, face = "italic"),
+          bot_right    = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold")
         )
       } else if (!pit_low && hit_high) {
         list(
-          top_left     = list(label = "Buena ofensiva,\npitcheo bajo", color = "#B45309", face = "italic"),
-          top_right    = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
-          bot_left     = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
-          bot_right    = list(label = "Pitcheo alto,\nofensiva débil", color = "#B45309", face = "italic")
+          top_left     = list(label = "Buena ofensiva,\npitcheo bajo", color = lmb_pal$accent_dark, face = "italic"),
+          top_right    = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          bot_left     = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          bot_right    = list(label = "Pitcheo alto,\nofensiva débil", color = lmb_pal$accent_dark, face = "italic")
         )
       } else if (pit_low && !hit_high) {
         list(
-          top_left     = list(label = "Gran pitcheo,\nbateo alto",   color = "#B45309", face = "italic"),
-          top_right    = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
-          bot_left     = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
-          bot_right    = list(label = "Gran ofensiva,\npitcheo débil",     color = "#B45309", face = "italic")
+          top_left     = list(label = "Gran pitcheo,\nbateo alto",   color = lmb_pal$accent_dark, face = "italic"),
+          top_right    = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          bot_left     = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          bot_right    = list(label = "Gran ofensiva,\npitcheo débil",     color = lmb_pal$accent_dark, face = "italic")
         )
       } else {
         list(
-          top_left     = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
-          top_right    = list(label = "Stat alta,\npitcheo débil",color = "#B45309", face = "italic"),
-          bot_left     = list(label = "Buen pitcheo,\nbateo bajo", color = "#B45309", face = "italic"),
-          bot_right    = list(label = "Equipos fuertes",             color = "#15803D", face = "bold")
+          top_left     = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          top_right    = list(label = "Stat alta,\npitcheo débil",color = lmb_pal$accent_dark, face = "italic"),
+          bot_left     = list(label = "Buen pitcheo,\nbateo bajo", color = lmb_pal$accent_dark, face = "italic"),
+          bot_right    = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold")
         )
       }
     })
@@ -167,6 +189,10 @@ teamComparisonServer <- function(id) {
     output$scatter_plot <- renderPlot({
       df   <- team_analyze()
       req(nrow(df) > 0)
+
+      # Scale text down on narrow screens (phones) so labels stay legible
+      plot_width <- session$clientData[[paste0("output_", session$ns("scatter_plot"), "_width")]]
+      k <- if (!is.null(plot_width) && plot_width < 600) 0.7 else 1
       
       ql   <- quadrant_labels()
       al   <- axis_labels()
@@ -187,19 +213,22 @@ teamComparisonServer <- function(id) {
       # logo height in data units (approximate: assume square logo, width ~ logo_sz * x_range)
       logo_offset <- logo_sz * x_range * 0.05   # shifts logo centre above the text baseline
       
+      # Labels sit under each logo; labels that would overlap are pushed apart
+      # vertically (simple dodge, no extra package).
+      df$label_y <- dodge_labels(df$pit_stat, df$hit_stat - y_range * 0.025,
+                                 x_range, y_range)
+
       p <- ggplot(df, aes(x = pit_stat, y = hit_stat, label = Team_label)) +
         
         # Colored quadrants
-        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf, fill = "#BBF7D0", alpha = 0.28) +
-        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf, fill = "#FDE68A", alpha = 0.28) +
-        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y, fill = "#FDE68A", alpha = 0.28) +
-        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y, fill = "#FECACA", alpha = 0.28) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf, fill = lmb_pal$good_soft, alpha = 0.6) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf, fill = lmb_pal$warn_soft, alpha = 0.6) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y, fill = lmb_pal$warn_soft, alpha = 0.6) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y, fill = lmb_pal$bad_soft, alpha = 0.6) +
         
-        # Team abbreviation colored by winning % (drawn first, at the data point)
-        geom_text(aes(color = wPct),
-                  size = 4.2, fontface = "bold",
-                  nudge_y = -(y_range * 0.025),   # push label slightly below logo
-                  check_overlap = FALSE) +
+        # Team abbreviation under its logo (drawn first, at the data point)
+        geom_text(aes(y = label_y), color = lmb_pal$fg,
+                  size = 3.3 * k, fontface = "bold", check_overlap = FALSE) +
         
         # Team logos in original colors, centred above the abbreviation
         # (teams without a logo, e.g. defunct franchises, keep only their label)
@@ -208,8 +237,8 @@ teamComparisonServer <- function(id) {
                             size = logo_sz, by = "width", inherit.aes = TRUE) +
         
         # Reference lines
-        geom_vline(xintercept = mean_x, linetype = "dashed", color = "#94A3B8") +
-        geom_hline(yintercept = mean_y, linetype = "dashed", color = "#94A3B8") +
+        geom_vline(xintercept = mean_x, linetype = "dashed", color = lmb_pal$line) +
+        geom_hline(yintercept = mean_y, linetype = "dashed", color = lmb_pal$line) +
         
         # Quadrant annotations
         annotate("text",
@@ -218,42 +247,38 @@ teamComparisonServer <- function(id) {
                  hjust = 0, vjust = 1.5,
                  fontface = ql$top_left$face,
                  color    = ql$top_left$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_max, y = y_max,
                  label    = ql$top_right$label,
                  hjust = 1, vjust = 1.5,
                  fontface = ql$top_right$face,
                  color    = ql$top_right$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_min, y = y_min,
                  label    = ql$bot_left$label,
                  hjust = 0, vjust = -0.5,
                  fontface = ql$bot_left$face,
                  color    = ql$bot_left$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_max, y = y_min,
                  label    = ql$bot_right$label,
                  hjust = 1, vjust = -0.5,
                  fontface = ql$bot_right$face,
                  color    = ql$bot_right$color,
-                 size = 3.5) +
-        
-        # Color scale by winning %
-        scale_color_gradient(low = lmb_pal$bad, high = lmb_pal$good, na.value = "#94A3B8") +
+                 size = 3.5 * k) +
         
         # Labels
         labs(
-          title    = paste0("Equipos LMB: ", input$pit_var, " vs ", input$hit_var),
-          subtitle = "Color = % de victorias  |  Líneas punteadas = promedio de la liga",
+          title    = if (k < 1) paste0(input$pit_var, " vs ", input$hit_var)
+                     else paste0("Equipos LMB: ", input$pit_var, " vs ", input$hit_var),
+          subtitle = "Líneas punteadas = promedio de la liga",
           x        = al$x,
-          y        = al$y,
-          color    = "% victorias"
+          y        = al$y
         ) +
-        theme_lmb(base_size = 13) +
-        theme(legend.position = "right")
+        theme_lmb(base_size = 13 * k)
       
       p
     }, bg = "transparent", res = 110)
