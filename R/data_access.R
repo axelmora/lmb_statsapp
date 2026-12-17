@@ -548,7 +548,7 @@ get_park_factors <- function(season, n_seasons = 6) {
     x <- pf[pf$team_id == id, ]
     x <- x[order(as.numeric(x$season_key), decreasing = TRUE), ]
     mean(head(x$PF, 5))
-  }, numeric(1))
+  }, numeric(1), USE.NAMES = FALSE)
   wide$avg_5 <- round(avg5, 1)
   rownames(wide) <- NULL
   wide[order(wide$full_name), ]
