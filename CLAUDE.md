@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**LMB Analytics**: a Shiny app (R) for exploring Liga Mexicana de Béisbol stats from 2005 on: players (stats, leaders, profile), teams, comparisons, standings, game logs, pace, attendance, guts/park factors, PDF reports, and an LLM assistant. The UI text is in **Spanish**, so new labels should be Spanish too; code and comments are in English. It is deployed to shinyapps.io (account `axelmora`, see `rsconnect/`).
+**LMB Analytics**: a Shiny app (R) for exploring Liga Mexicana de Béisbol stats from 2005 on: players (stats, leaders, profile), teams, comparisons, standings, game logs, pace, attendance, guts/park factors, PDF reports, and an LLM assistant. The UI text is in **Spanish**, so new labels should be Spanish too; code and comments are in English. It is deployed to Posit Cloud from the GitHub repo (via `manifest.json`) and to shinyapps.io (account `axelmora`, see `rsconnect/`), which is being discontinued.
 
 Although it has a `DESCRIPTION` file, this is **not** an R package. `app.R` is the entry point and `source()`s everything. renv reads `DESCRIPTION` to decide which packages to keep, so keep its `Imports` in step with what the code uses.
 
@@ -26,7 +26,7 @@ Rscript scripts/benchmark.R              # startup, memory and query times (docs
 Rscript scripts/parity_v3_vs_gold.R      # v3 .rds vs Gold comparison (docs/parity_report.md)
 ```
 
-Tests need `data/lmb_gold.duckdb` (not in git). `OPENAI_API_KEY` in `.Renviron` is needed only for the Asistente tab. There is no lint configuration.
+`data/lmb_gold.duckdb` (~65 MB) is committed to git because Posit Cloud deploys from the repo; GitHub rejects files over 100 MB. `OPENAI_API_KEY` in `.Renviron` is needed only for the Asistente tab. There is no lint configuration.
 
 ## Architecture
 
@@ -58,6 +58,6 @@ A few non-Gold files are still read: `data/cache/{rosters,trans,logos,team_color
 
 **Tests** (`tests/testthat/`): `setup.R` sources the app files; module servers are tested with `shiny::testServer`. `testServer` doesn't catch reactive reads outside a reactive context at module start-up, so also boot the app and open the tab after changing a module.
 
-**Deploy.** `.rscignore` keeps `docs/`, `scripts/`, `tests/`, `.secrets`, `.RData` and other non-runtime files out of the bundle. Check with `rsconnect::listDeploymentFiles(".")`. The snapshot is not in git; deploy from a folder that has it.
+**Deploy.** Posit Cloud builds from the repo using `manifest.json`: regenerate it with `rsconnect::writeManifest(appPrimaryDoc = "app.R")` and commit it after changing packages or the snapshot (it stores the snapshot's checksum). For shinyapps.io, `.rscignore` keeps `docs/`, `scripts/`, `tests/`, `.secrets`, `.RData` and other non-runtime files out of the bundle; check with `rsconnect::listDeploymentFiles(".")`.
 
 **ETL.** `daily_etl.R` is the old v3 pipeline (baseballr → Google Sheets → `.rds` in the working directory); the app no longer depends on it. Gold comes from `lmb_etl_v4`, which is not in this repo.

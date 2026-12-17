@@ -18,7 +18,7 @@ siguiente lo reemplaza por el hash.
 | 3. Paleta única y tablas homogéneas | Hecha | `6a09308`, `d990973` |
 | 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
 | 5. Verificación, limpieza y documentación | Hecha | `a3e6cd2` … `f3a481a` |
-| 6. Publicación | Hecha | merge `c2d45f9` |
+| 6. Publicación | Hecha | `c2d45f9` … |
 
 ---
 
@@ -146,11 +146,18 @@ siguiente lo reemplaza por el hash.
 - `migrate-duckdb-gold` subida a GitHub y fusionada en `master` con `--no-ff`. `master` no había avanzado en el remoto, así que no hubo conflictos.
 - Antes del push se revisó que ningún commit de la rama agregara secretos ni el `.duckdb`.
 
-**6.2 Despliegue en shinyapps.io** (este commit)
+**6.2 Despliegue en shinyapps.io** (`76fd254`)
 - `rsconnect::deployApp(appName = "lmb_stats", appPrimaryDoc = "app.R")` → <https://axelmora.shinyapps.io/lmb_stats/> (appId 192190, bundle 12961050).
 - Incluye `data/lmb_gold.duckdb` (64.5 MB) de forma provisional, hasta decidir dónde se aloja. El paquete: 135 archivos, unos 70 MB, sin `.secrets`.
 - Verificado en la app publicada: el pie muestra "Datos al 06/08/2026 · modelo v4.2" y no aparece la pantalla de error; los líderes cargan con datos de Gold.
 - Archivos: `rsconnect/documents/app.R/shinyapps.io/axelmora/lmb_stats.dcf` (nuevo registro de despliegue), `PROGRESO.md`
+
+
+**6.3 Snapshot en git para Posit Cloud** (`a5f51d4`, hecho por el dueño; documentado en este commit)
+- `data/lmb_gold.duckdb` (67.6 MB, archivo normal, sin Git LFS) se agregó a git porque Posit Cloud publica desde el repositorio. shinyapps.io se va a descontinuar.
+- `manifest.json` ya coincide con ese archivo (misma suma MD5), así que no hubo que regenerarlo.
+- Documentación actualizada: cómo publicar un snapshot nuevo (regenerar `manifest.json`, commit y push), límite de 100 MB por archivo en GitHub, y `OPENAI_API_KEY` en Posit Cloud.
+- Archivos: `README.md`, `CLAUDE.md`, `PROGRESO.md`
 
 ---
 
@@ -159,7 +166,8 @@ siguiente lo reemplaza por el hash.
 Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 
 - **URGENTE: `.secrets/` está en git y el repositorio es público.** Contiene un token OAuth de Google del ETL, en `master` desde el commit `71a0803`. Hay que revocarlo en la cuenta de Google y después sacarlo del historial. Ya no se sube a shinyapps.io (`.rscignore`).
-- **Dónde alojar `data/lmb_gold.duckdb`**: hoy viaja dentro del despliegue (cada snapshot nuevo exige volver a desplegar) y no está en git ni en `.gitignore`. `LMB_GOLD_PATH` permite apuntar a otra ruta.
+- **Crecimiento del repositorio**: cada snapshot nuevo suma unos 65 MB al historial de git, y GitHub rechaza archivos de más de 100 MB. Si el snapshot crece o se actualiza seguido, conviene Git LFS o alojarlo fuera (`LMB_GOLD_PATH` permite apuntar a otra ruta).
+- **`OPENAI_API_KEY` en Posit Cloud**: hay que definirla en la configuración del contenido, porque `.Renviron` no está en git.
 - **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
 - **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): GO de 2019 inconsistente entre tablas; 110 W, 110 L y 44 SV acreditados a filas cuyo `PlayerId` es un ID de equipo; 4,431 filas de fildeo como DH que solo están en v3; muy pocos pitchers calificados por temporada (5 en 2026).
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.

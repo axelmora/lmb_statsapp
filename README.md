@@ -7,7 +7,8 @@ asistencia, guts y park factors, reportes y un asistente conversacional.
 Lee la capa **Gold** del ETL v4, un archivo DuckDB (`data/lmb_gold.duckdb`)
 que se abre **solo en modo lectura**. La app no modifica los datos.
 
-Publicada en <https://axelmora.shinyapps.io/lmb_stats/>.
+Publicada en Posit Cloud (desde este repositorio) y en <https://axelmora.shinyapps.io/lmb_stats/>
+(shinyapps.io se va a descontinuar).
 
 ## Qué incluye
 
@@ -31,8 +32,8 @@ y los filtros, así que se puede compartir un enlace a una vista concreta.
 
 - R 4.4 (probado con 4.4.1).
 - Paquetes: se instalan con renv desde `renv.lock` (incluye `duckdb` 1.5.0).
-- `data/lmb_gold.duckdb`: el snapshot Gold. **No está en git**; hay que copiarlo
-  a esa ruta (ver "Reemplazar el snapshot").
+- `data/lmb_gold.duckdb`: el snapshot Gold. Está en git (unos 65 MB), así que
+  un clon del repositorio ya lo trae.
 - Para la pestaña Asistente: `OPENAI_API_KEY` en `.Renviron`.
 - Para descargar reportes en PDF: Quarto instalado en el sistema.
 
@@ -72,6 +73,9 @@ cuándo se calculó el snapshot.
 1. Detén la app.
 2. Copia el nuevo archivo sobre `data/lmb_gold.duckdb` (o apunta `LMB_GOLD_PATH` a él).
 3. Vuelve a arrancar la app.
+4. Para publicarlo: corre `rsconnect::writeManifest(appPrimaryDoc = "app.R")`
+   (el manifest guarda una suma de verificación del archivo), haz commit de
+   `data/lmb_gold.duckdb` y `manifest.json`, y haz push.
 
 **Hay que reiniciar** por dos razones: cada proceso de R abre una sola
 conexión al archivo y la mantiene abierta, y la fecha y versión del snapshot
@@ -79,8 +83,14 @@ se leen una sola vez. Después del reinicio, la caché de las tablas se renueva
 sola, porque su clave incluye la versión del modelo y la hora de cálculo.
 
 Si al nuevo snapshot le falta alguna tabla o columna que la app necesita, se
-verá la pantalla de error con el detalle. En shinyapps.io, reemplazar el
-snapshot significa volver a desplegar (ver abajo).
+verá la pantalla de error con el detalle. En los servidores, reemplazar el
+snapshot significa publicar de nuevo (ver abajo).
+
+**Tamaño en git.** Cada snapshot que se sube agrega su tamaño completo al
+historial del repositorio, porque git no guarda diferencias útiles de un
+archivo binario. GitHub avisa con archivos de más de 50 MB y **rechaza los
+de más de 100 MB**: si el snapshot llega a ese tamaño, habrá que pasarlo a
+Git LFS o alojarlo fuera del repositorio.
 
 ## Estructura
 
@@ -113,23 +123,31 @@ Rscript scripts/parity_v3_vs_gold.R    # compara los .rds de v3 con Gold
 La última medición está en `docs/benchmark.md`: arranque de 1.05 s y 6.3 MB
 de datos en memoria (antes 24.8 MB). Todas las consultas tardan menos de 25 ms.
 
-## Despliegue (shinyapps.io)
+## Despliegue
+
+**Posit Cloud** publica desde este repositorio de GitHub. Usa `manifest.json`
+para saber qué paquetes instalar, así que regenéralo y súbelo después de
+cambiar paquetes o el snapshot:
 
 ```r
-rsconnect::writeManifest()                       # después de cambiar paquetes
-rsconnect::deployApp(appName = "lmb_stats")
+rsconnect::writeManifest(appPrimaryDoc = "app.R")
 ```
 
-- **Despliega desde una carpeta que tenga `data/lmb_gold.duckdb`.** Como el
-  archivo no está en git, un clon limpio no lo trae y la app mostraría la
-  pantalla de error.
-- **Tamaño**: el snapshot pesa 64.5 MB. El paquete completo que se sube pesa
-  unos 70 MB en 135 archivos.
-- **`.rscignore`** deja fuera del despliegue lo que la app no usa: `docs/`,
+**shinyapps.io** (mientras siga disponible) se publica desde esta carpeta:
+
+```r
+rsconnect::deployApp(appName = "lmb_stats", appPrimaryDoc = "app.R")
+```
+
+- **Tamaño**: el snapshot pesa 64.5 MB. El paquete completo que se sube a
+  shinyapps.io pesa unos 70 MB en 135 archivos.
+- **`.rscignore`** deja fuera del despliegue a shinyapps.io lo que la app no usa: `docs/`,
   `scripts/`, `tests/`, la carpeta `cache/` de la raíz, `.RData`, los CSV
   sueltos de la raíz y **`.secrets`** (credenciales del ETL de Google Sheets).
   Revisa la lista con `rsconnect::listDeploymentFiles(".")` antes de desplegar.
-- **`.Renviron` sí se sube**: así llega `OPENAI_API_KEY` al servidor.
+- **`OPENAI_API_KEY`**: a shinyapps.io llega porque `.Renviron` se sube con la
+  app. `.Renviron` no está en git, así que en Posit Cloud hay que definir la
+  variable en la configuración del contenido; sin ella, la pestaña Asistente no responde.
 - **Versión de DuckDB**: la app usa el paquete `duckdb` 1.5.0 (fijado en
   `renv.lock`). El snapshot actual usa el formato de almacenamiento `v1.0.0+`,
   que esa versión lee. Una versión nueva de DuckDB lee archivos viejos, pero
