@@ -3,9 +3,11 @@ ui_guts <- function(id) {
   bslib::navset_pill(
     id = ns("guts_tabs"),
     bslib::nav_panel("Guts (constantes)",
-                     lmb_card(NULL, DTOutput(ns("woba_fip_dt")))),
+                     lmb_card(NULL, reactableOutput(ns("woba_fip_dt")))),
     bslib::nav_panel("Park Factors",
-                     lmb_card(NULL, DTOutput(ns("pf_dt"))))
+                     lmb_card(NULL, reactableOutput(ns("pf_dt")),
+                              p(class = "lmb-note mt-2",
+                                "100 = neutral. Promedio simple de las últimas 5 temporadas con dato.")))
   )
 }
 
@@ -16,18 +18,27 @@ server_guts <- function(id) {
     guts <- reactive(get_guts()) |> bindCache(snapshot_key())
     pf   <- reactive(get_park_factors(season)) |> bindCache(snapshot_key(), season)
 
-    output$pf_dt <- renderDT({
+    output$pf_dt <- renderReactable({
       p <- pf()
-      p$team_id <- NULL
-      names(p)[names(p) == "abbreviation"] <- "Team"
-      names(p)[names(p) == "full_name"]    <- "Team Full Name"
-      names(p)[names(p) == "avg_5"]        <- "Prom. simple 5 temporadas"
-      lmb_dt(p, page_length = 20, escape = FALSE)
+      lmb_table(
+        p,
+        sticky = c("abbreviation"),
+        hidden = "team_id",
+        labels = c(abbreviation = "Equipo", full_name = "Nombre",
+                   avg_5 = "Prom. 5 temporadas"),
+        digits = c(avg_5 = 1),
+        default_sorted = list(avg_5 = "desc"),
+        columns = list(abbreviation = list(minWidth = 80), full_name = list(minWidth = 220))
+      )
     })
 
-    output$woba_fip_dt <- renderDT({
-      lmb_dt(guts()) %>%
-        formatRound(columns = 2:11, digits = 3)
+    # League constants: weights with 3 decimals
+    output$woba_fip_dt <- renderReactable({
+      g <- guts()
+      num <- names(g)[vapply(g, is.numeric, logical(1))]
+      lmb_table(g, sticky = "Season", page_size = 30,
+                digits = stats::setNames(rep(3, length(num)), num),
+                columns = list(Season = list(minWidth = 90)))
     })
   })
 }

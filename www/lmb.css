@@ -1,19 +1,8 @@
 /* ======================================================
    LMB Analytics — interfaz compacta
-   bg #F4F6F9 | fg #0F172A | primary #1E293B | secondary #D97706
+   Colors come from lmb_pal (R/helpers/theme.R) as --lmb-* variables,
+   injected by lmb_css_vars(). No hard-coded colors in this file.
    ====================================================== */
-
-:root {
-  --lmb-bg: #F4F6F9;
-  --lmb-fg: #0F172A;
-  --lmb-primary: #1E293B;
-  --lmb-accent: #D97706;
-  --lmb-muted: #64748B;
-  --lmb-border: #E2E8F0;
-  --lmb-surface: #FFFFFF;
-  --lmb-radius: 0.7rem;
-  --lmb-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
 
 body { background: var(--lmb-bg); color: var(--lmb-fg); }
 h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; }
@@ -26,24 +15,24 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
 }
 .navbar .navbar-brand {
-  color: #fff !important;
+  color: var(--lmb-surface) !important;
   font-family: "Chivo", sans-serif; font-weight: 800; font-size: 1.05rem;
   display: flex; align-items: center; gap: 0.5rem;
 }
 .lmb-brand-mark {
   width: 1.6rem; height: 1.6rem; border-radius: 0.45rem;
-  background: var(--lmb-accent); color: #fff;
+  background: var(--lmb-accent); color: var(--lmb-surface);
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.8rem; font-weight: 800;
 }
 .navbar .nav-link {
-  color: #CBD5E1 !important; font-weight: 500; font-size: 0.86rem;
+  color: var(--lmb-nav-text) !important; font-weight: 500; font-size: 0.86rem;
   padding: 0.5rem 0.8rem !important; border-radius: 0.5rem; margin: 0 1px;
   transition: background 0.15s, color 0.15s;
 }
-.navbar .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff !important; }
+.navbar .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: var(--lmb-surface) !important; }
 .navbar .nav-link.active, .navbar .show > .nav-link {
-  background: rgba(217, 119, 6, 0.18); color: #fff !important;
+  background: rgba(217, 119, 6, 0.18); color: var(--lmb-surface) !important;
 }
 .navbar .navbar-toggler { border-color: rgba(255, 255, 255, 0.3); }
 .navbar .navbar-toggler-icon { filter: invert(1); }
@@ -53,10 +42,10 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
 }
 .navbar .dropdown-item { border-radius: 0.4rem; font-size: 0.86rem; color: var(--lmb-fg) !important; }
 .navbar .dropdown-item:hover, .navbar .dropdown-item.active {
-  background: #FEF3C7; color: var(--lmb-fg) !important;
+  background: var(--lmb-hover); color: var(--lmb-fg) !important;
 }
 
-/* ---------- Contenedor de página ---------- */
+/* ---------- Page container ---------- */
 .tab-content > .tab-pane { padding-top: 0.25rem; }
 .bslib-page-navbar > .tab-content, .navbar + .container-fluid, .navbar ~ .tab-content {
   padding-left: 1rem; padding-right: 1rem;
@@ -68,9 +57,10 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
 }
 .lmb-page-header h2 { font-size: 1.35rem; font-weight: 800; margin: 0; }
 .lmb-page-header p  { margin: 0.1rem 0 0; color: var(--lmb-muted); font-size: 0.85rem; }
+.lmb-gap { height: 0.7rem; }
 
-/* ---------- Tarjetas ---------- */
-.card.lmb-card, .card {
+/* ---------- Cards ---------- */
+.card {
   border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); background: var(--lmb-surface);
 }
@@ -80,8 +70,18 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
   background: transparent;
 }
 .card-body { padding: 0.75rem 0.9rem; }
+.lmb-note { color: var(--lmb-muted); font-size: 0.8rem; margin-bottom: 0.5rem; }
 
-/* ---------- Toolbar de filtros ---------- */
+/* Cards grow with their content (no inner scroll, no fixed height) */
+.card.lmb-card { height: auto !important; max-height: none !important; }
+.card.lmb-card > .card-body { overflow: visible; flex: 0 0 auto; }
+.lmb-card-plain { display: block; height: auto; }
+/* ...except plots, which need their explicit height (else the device is 0 px tall) */
+.lmb-card-plain .html-fill-item:not(.shiny-plot-output), .lmb-card-plain .html-fill-container,
+.lmb-card-plain .shiny-html-output { height: auto !important; flex: none !important; }
+.lmb-card-plain .shiny-plot-output { flex: none !important; }
+
+/* ---------- Filter toolbar ---------- */
 .lmb-toolbar {
   display: flex; flex-wrap: wrap; gap: 0.6rem 0.9rem; align-items: flex-end;
   background: var(--lmb-surface); border: 1px solid var(--lmb-border);
@@ -99,73 +99,74 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
 .selectize-input { border-radius: 0.5rem !important; border-color: var(--lmb-border) !important; box-shadow: none !important; }
 .selectize-input.focus { border-color: var(--lmb-accent) !important; }
 .selectize-dropdown { border-radius: 0.5rem; border-color: var(--lmb-border); }
-.selectize-dropdown .active { background: #FEF3C7 !important; color: var(--lmb-fg) !important; }
+.selectize-dropdown .active { background: var(--lmb-hover) !important; color: var(--lmb-fg) !important; }
 
-/* ---------- Sub-navegación (pills) ---------- */
-.nav-pills { gap: 0.25rem; margin-bottom: 0.6rem; }
+/* ---------- Sub-navigation (pills) ---------- */
+.nav-pills { gap: 0.25rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
 .nav-pills .nav-link {
   padding: 0.3rem 0.85rem; font-size: 0.84rem; font-weight: 600;
   color: var(--lmb-muted); border-radius: 999px; background: transparent;
 }
-.nav-pills .nav-link:hover { color: var(--lmb-fg); background: #E2E8F0; }
-.nav-pills .nav-link.active { background: var(--lmb-primary); color: #fff; }
+.nav-pills .nav-link:hover { color: var(--lmb-fg); background: var(--lmb-border); }
+.nav-pills .nav-link.active { background: var(--lmb-primary); color: var(--lmb-surface); }
 
-/* ---------- Botones ---------- */
+/* ---------- Buttons ---------- */
 .btn { border-radius: 0.5rem; font-weight: 600; font-size: 0.85rem; }
 .btn-primary { background: var(--lmb-primary); border-color: var(--lmb-primary); }
-.btn-primary:hover { background: #0F172A; border-color: #0F172A; }
-.btn-success { background: var(--lmb-accent); border-color: var(--lmb-accent); color: #fff; }
-.btn-success:hover { background: #B45309; border-color: #B45309; color: #fff; }
+.btn-primary:hover { background: var(--lmb-fg); border-color: var(--lmb-fg); }
+.btn-success { background: var(--lmb-accent); border-color: var(--lmb-accent); color: var(--lmb-surface); }
+.btn-success:hover { background: var(--lmb-accent-dark); border-color: var(--lmb-accent-dark); color: var(--lmb-surface); }
 .btn-outline-primary { color: var(--lmb-primary); border-color: var(--lmb-border); background: var(--lmb-surface); }
-.btn-outline-primary:hover { background: #FEF3C7; border-color: var(--lmb-accent); color: var(--lmb-fg); }
+.btn-outline-primary:hover { background: var(--lmb-hover); border-color: var(--lmb-accent); color: var(--lmb-fg); }
 
 /* ---------- KPIs ---------- */
-.lmb-kpi.bslib-value-box { border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius); }
+.lmb-kpi.bslib-value-box {
+  border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius);
+  background: var(--lmb-primary) !important; color: var(--lmb-surface) !important;
+}
 .lmb-kpi .value-box-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.85; }
 .lmb-kpi .value-box-value { font-family: var(--lmb-mono); font-size: 1.5rem; font-weight: 700; }
-.lmb-kpi.bslib-value-box { background: var(--lmb-primary) !important; color: #fff !important; }
 .lmb-kpi .value-box-showcase { color: var(--lmb-accent) !important; }
 
-/* ---------- Tablas reactable ---------- */
+/* ---------- Tables (lmb_table / reactable) ---------- */
 .reactable { border-radius: 0.5rem; width: 100% !important; }
 .reactable .rt-table { min-width: 100%; }
-.dataTables_wrapper, .dataTables_wrapper .dataTables_scroll { width: 100% !important; }
-.card-body > .html-widget, .card-body > .datatables { width: 100% !important; }
+.card-body > .html-widget { width: 100% !important; }
 .rt-search { margin-bottom: 0.5rem; }
-
-/* ---------- Tablas DT ---------- */
-.dataTables_wrapper { font-size: 0.82rem; }
-table.dataTable { border-collapse: collapse !important; width: 100% !important; }
-table.dataTable thead th {
-  background: #F1F5F9; color: var(--lmb-primary); font-family: "Chivo", sans-serif;
-  font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em;
-  border-bottom: 2px solid var(--lmb-accent) !important; padding: 6px 10px;
+/* Headers wrap to two lines instead of being cut with an ellipsis */
+.lmb-table .rt-th-inner, .lmb-table .rt-th .rt-text-content {
+  white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.15; overflow-wrap: normal;
 }
-table.dataTable tbody td { padding: 5px 10px; border-top: 1px solid var(--lmb-border); font-variant-numeric: tabular-nums; }
-table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background: #F8FAFC; }
-table.dataTable.hover tbody tr:hover, table.dataTable.display tbody tr:hover { background: #FEF3C7 !important; }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current,
-.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-  background: var(--lmb-primary) !important; color: #fff !important; border: 1px solid var(--lmb-primary) !important; border-radius: 0.4rem;
+.lmb-table .rt-th { display: flex; align-items: flex-end; }
+.lmb-table .rt-th-inner { width: 100%; }
+.lmb-table .rt-th.rt-align-right .rt-th-content, .lmb-table .rt-align-right { text-align: right; }
+.lmb-table .lmb-num { font-family: var(--lmb-mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.lmb-table .lmb-sticky-edge { border-right: 1px solid var(--lmb-border); }
+.lmb-table a { color: var(--lmb-accent-dark); font-weight: 600; text-decoration: none; }
+.lmb-table a:hover { text-decoration: underline; }
+.lmb-table .rt-tr-group:hover .rt-td { box-shadow: none; }
+.lmb-cell-center { text-align: center; }
+
+.lmb-pct-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem;
+  font-size: 0.75rem; margin-top: 0.5rem;
 }
-.dataTables_wrapper .dataTables_info { color: var(--lmb-muted); }
+.lmb-pct-swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.2rem; border: 1px solid var(--lmb-border); }
+.lmb-pct-swatch.low  { background: var(--lmb-pct-low); }
+.lmb-pct-swatch.high { background: var(--lmb-pct-high); }
 
-/* ---------- gt (matriz head-to-head) ---------- */
-.lmb-gt { overflow-x: auto; }
-.lmb-gt .gt_table { background: transparent !important; color: var(--lmb-fg) !important; width: 100% !important; font-family: inherit !important; }
-.lmb-gt .gt_heading { background: transparent !important; }
-.lmb-gt .gt_title { font-family: "Chivo", sans-serif !important; font-weight: 800 !important; }
-.lmb-gt .gt_col_heading, .lmb-gt .gt_stub { background: #F1F5F9 !important; color: var(--lmb-primary) !important; font-weight: 700 !important; }
-.lmb-gt .gt_row { background: var(--lmb-surface) !important; font-variant-numeric: tabular-nums; }
+/* Better value in the player comparison */
+.lmb-better { background: var(--lmb-good-soft); color: var(--lmb-good); font-weight: 700; }
+.lmb-better::after { content: " \25B2"; font-size: 0.65em; }
 
-/* ---------- Inicio ---------- */
+/* ---------- Home ---------- */
 .lmb-hero {
-  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-  color: #fff; border-radius: 1rem; padding: 1.6rem 1.8rem; margin: 0.9rem 0;
+  background: linear-gradient(135deg, var(--lmb-primary) 0%, var(--lmb-fg) 100%);
+  color: var(--lmb-surface); border-radius: 1rem; padding: 1.6rem 1.8rem; margin: 0.9rem 0;
   border-left: 6px solid var(--lmb-accent);
 }
-.lmb-hero h1 { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.3rem; color: #fff; }
-.lmb-hero p  { margin: 0; color: #CBD5E1; font-size: 0.95rem; }
+.lmb-hero h1 { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.3rem; color: var(--lmb-surface); }
+.lmb-hero p  { margin: 0; color: var(--lmb-nav-text); font-size: 0.95rem; }
 .lmb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.7rem; margin-top: 0.8rem; }
 a.lmb-tile {
   display: block; text-decoration: none; color: var(--lmb-fg);
@@ -178,7 +179,7 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
 .lmb-tile .t-title { font-family: "Chivo", sans-serif; font-weight: 700; font-size: 0.98rem; margin-top: 0.3rem; }
 .lmb-tile .t-sub { color: var(--lmb-muted); font-size: 0.8rem; margin-top: 0.1rem; }
 
-/* ---------- Chatbot ---------- */
+/* ---------- Assistant ---------- */
 .lmb-chat-box {
   height: 440px; overflow-y: auto; padding: 0.8rem;
   background: var(--lmb-surface); border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius);
@@ -187,30 +188,33 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
   margin: 0.4rem 0; padding: 0.55rem 0.85rem; border-radius: 1rem; max-width: 82%;
   font-size: 0.9rem; white-space: pre-wrap; line-height: 1.4;
 }
-.lmb-bubble.user { background: var(--lmb-primary); color: #fff; margin-left: auto; border-bottom-right-radius: 0.3rem; }
-.lmb-bubble.assistant { background: #F1F5F9; border: 1px solid var(--lmb-border); margin-right: auto; border-bottom-left-radius: 0.3rem; }
+.lmb-bubble.user { background: var(--lmb-primary); color: var(--lmb-surface); margin-left: auto; border-bottom-right-radius: 0.3rem; }
+.lmb-bubble.assistant { background: var(--lmb-header-bg); border: 1px solid var(--lmb-border); margin-right: auto; border-bottom-left-radius: 0.3rem; }
 .lmb-chat-suggest { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
 .lmb-chat-input { display: flex; gap: 0.6rem; align-items: flex-end; }
 .lmb-chat-input .form-group { flex: 1; margin-bottom: 0; }
 
-/* ---------- Comparación de jugadores ---------- */
+/* ---------- Player comparison ---------- */
 .lmb-vs-col { background: var(--lmb-surface); border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius); padding: 0.6rem 0.8rem; }
 .lmb-vs-col h6 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--lmb-accent); font-weight: 800; margin-bottom: 0.3rem; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
-  .lmb-field { flex: 1 1 100%; }
+  .bslib-page-navbar > .tab-content, .navbar ~ .tab-content { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .lmb-page-header { margin: 0.6rem 0 0.5rem; }
+  .lmb-page-header h2 { font-size: 1.15rem; }
+  .lmb-toolbar { padding: 0.5rem 0.6rem; gap: 0.5rem; }
+  .lmb-field { flex: 1 1 calc(50% - 0.5rem); min-width: 0; }
+  .card-body { padding: 0.5rem 0.55rem; }
   .lmb-hero { padding: 1.1rem; }
+  .lmb-hero h1 { font-size: 1.35rem; }
   .lmb-bubble { max-width: 94%; }
+  .lmb-kpi .value-box-value { font-size: 1.2rem; }
+  .lmb-table .rt-pagination { flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+  .lmb-table .rt-page-size { display: none; }
+  /* Narrow screens: cap the pinned name column so stats stay visible */
+  .lmb-table .rt-th.lmb-sticky-edge, .lmb-table .rt-td.lmb-sticky-edge {
+    min-width: 0 !important; max-width: 132px !important;
+  }
+  .lmb-table .rt-td.lmb-sticky-edge { overflow: hidden; text-overflow: ellipsis; }
 }
-
-/* Las tarjetas crecen con su contenido (sin scroll interno ni altura fija) */
-.card.lmb-card { height: auto !important; max-height: none !important; }
-.card.lmb-card > .card-body { overflow: visible; flex: 0 0 auto; }
-.card.lmb-card .datatables, .card.lmb-card .dataTables_wrapper { height: auto !important; }
-
-/* Sin alturas "fill": los widgets dentro de tarjetas simples toman su altura natural */
-.lmb-card-plain { display: block; height: auto; }
-.lmb-card-plain .html-fill-item, .lmb-card-plain .html-fill-container,
-.lmb-card-plain .datatables, .lmb-card-plain .shiny-html-output { height: auto !important; flex: none !important; }
-.lmb-card-plain .dataTables_wrapper { margin-bottom: 0.25rem; }

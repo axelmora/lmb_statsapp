@@ -16,7 +16,7 @@ ui_reports <- function(id) {
         lmb_card(
           "Configuración del reporte",
           selectInput(ns("data_source"), "Fuente de datos:",
-                      choices = c("Player Stats", "Team Stats")),
+                      choices = c("Jugadores (bateo)" = "Player Stats", "Equipos (bateo)" = "Team Stats")),
           uiOutput(ns("field_selector")),
           uiOutput(ns("filters_ui")),
           selectInput(ns("sort_field"), "Ordenar por:", choices = NULL),
@@ -95,8 +95,8 @@ server_reports <- function(id) {
     output$filters_ui <- renderUI({
       seasons <- get_seasons(if (is_player()) "player" else "team")
       tagList(
-        selectInput(ns("filter_year"), "Temporada:", choices = c("All", seasons)),
-        selectInput(ns("filter_team"), "Equipo:", choices = c("All" = "All", team_choices()))
+        selectInput(ns("filter_year"), "Temporada:", choices = c("Todas" = "All", seasons)),
+        selectInput(ns("filter_team"), "Equipo:", choices = c("Todos" = "All", team_choices()))
       )
     })
 
@@ -129,17 +129,7 @@ server_reports <- function(id) {
     # Preview table
     output$preview_table <- renderReactable({
       df <- filtered_data()
-      reactable(df,
-                sortable = TRUE,
-                highlight = TRUE,
-                striped = TRUE,
-                compact = TRUE,
-                height = 760,
-                defaultPageSize = 25,
-                showPageSizeOptions = TRUE,
-                pageSizeOptions = c(25, 50, 100, 200, 500),
-                resizable = TRUE
-      )
+      lmb_table(df, metrics = if (is_player()) "hitting" else "team_hitting")
     })
     
     # Preview chart
@@ -150,10 +140,10 @@ server_reports <- function(id) {
       req(ncol(num_cols) >= 2)
       
       ggplot(df, aes(x = num_cols[[1]], y = num_cols[[2]])) +
-        geom_point(color = "darkred", size = 3) +
-        theme_minimal(base_size = 14) +
-        labs(title = "Report Visualization",
-             subtitle = paste("Sorted by", input$sort_field),
+        geom_point(color = lmb_pal$secondary, size = 3) +
+        theme_lmb(base_size = 14) +
+        labs(title = "Vista previa del reporte",
+             subtitle = paste("Ordenado por", input$sort_field),
              x = names(num_cols)[1], y = names(num_cols)[2])
     })
     
@@ -181,13 +171,13 @@ server_reports <- function(id) {
             num_cols <- df_to_render %>% dplyr::select(where(is.numeric))
             if (ncol(num_cols) >= 2) {
               p <- ggplot(df_to_render, aes(x = num_cols[[1]], y = num_cols[[2]])) +
-                geom_point(color = "#BA0C2F", size = 3) +
-                theme_minimal(base_size = 14) +
+                geom_point(color = lmb_pal$secondary, size = 3) +
+                theme_lmb(base_size = 14) +
                 labs(
-                  title = "Data Visualization",
+                  title = "Visualización de datos",
                   x = names(num_cols)[1],
                   y = names(num_cols)[2],
-                  caption = paste("Source:", input$data_source)
+                  caption = paste("Fuente:", input$data_source)
                 )
               ggsave(chart_path, plot = p, width = 6, height = 4, dpi = 300)
             }
@@ -274,14 +264,14 @@ server_reports <- function(id) {
       
       ggplot(df, aes(x = .data[[input$x_var]], y = .data[[input$y_var]], label = Team,
                      color = .data[[input$color_var]])) +
-        geom_point(size=4) +
-        geom_text(nudge_y = 0.002, check_overlap = TRUE) +
-        geom_vline(xintercept = mean_x, linetype="dashed", color="gray50") +
-        geom_hline(yintercept = mean_y, linetype="dashed", color="gray50") +
-        scale_color_gradient(low="red", high="darkgreen") +
+        geom_point(size = 4) +
+        geom_text(nudge_y = 0.002, check_overlap = TRUE, color = lmb_pal$fg, size = 3.4) +
+        geom_vline(xintercept = mean_x, linetype = "dashed", color = lmb_pal$line) +
+        geom_hline(yintercept = mean_y, linetype = "dashed", color = lmb_pal$line) +
+        scale_color_gradient(low = lmb_pal$pct_low, high = lmb_pal$accent_dark) +
         labs(
-          title = paste("LMB Teams:", input$y_var, "vs", input$x_var),
-          subtitle = "Dashed lines = league averages",
+          title = paste("Equipos LMB:", input$y_var, "vs", input$x_var),
+          subtitle = "Líneas punteadas = promedio de la liga",
           x = input$x_var,
           y = input$y_var,
           color = input$color_var

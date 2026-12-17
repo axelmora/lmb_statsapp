@@ -9,25 +9,18 @@ server_team_stats <- function(id, filters) {
     )
 
     hidden_cols <- c("team_id", "abbreviation", "IP_display", "Year")
+    metrics_for <- c(hitting = "team_hitting", pitching = "team_pitching", fielding = NA)
 
-    render_team_table <- function(df) {
-      columns <- stat_col_defs(df)
-      columns$Team <- colDef(sticky = "left",
-                             style = list(borderRight = "1px solid #eee"),
-                             headerStyle = list(borderRight = "1px solid #eee"),
-                             width = 230)
-      # Team pitching publishes outs as "O"
-      if (all(c("IP", "O") %in% names(df))) columns$IP <- ip_col_def(df, outs_col = "O")
-      for (col in intersect(hidden_cols, names(df))) columns[[col]] <- colDef(show = FALSE)
-
-      reactable(df,
-                sortable = TRUE,
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 20,
-                defaultColDef  = colDef(minWidth = 65),
-                columns = columns
+    # Team pitching publishes outs as "O"
+    render_team_table <- function(df, name) {
+      lmb_table(
+        df,
+        sticky   = c("Season", "Team"),
+        hidden   = hidden_cols,
+        metrics  = if (is.na(metrics_for[[name]])) NULL else metrics_for[[name]],
+        outs_col = "O",
+        page_size = 50,
+        columns  = list(Team = list(minWidth = 210), Season = list(minWidth = 64))
       )
     }
 
@@ -38,7 +31,7 @@ server_team_stats <- function(id, filters) {
       }) |>
         bindCache(snapshot_key(), name, filters$season(), filters$team())
 
-      output[[paste0(name, "_table")]] <- renderReactable(render_team_table(data()))
+      output[[paste0(name, "_table")]] <- renderReactable(render_team_table(data(), name))
     })
   })
 }

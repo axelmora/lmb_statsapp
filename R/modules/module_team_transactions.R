@@ -4,7 +4,7 @@ ui_transactions <- function(id) {
   ns <- NS(id)
   lmb_card(
     NULL,
-    p(class = "text-muted small mb-2",
+    p(class = "lmb-note",
       "Fuente: transacciones del ETL anterior (v3). El ETL nuevo aún no las publica."),
     reactableOutput(ns("transactions_table"))
   )
@@ -19,20 +19,14 @@ server_transactions <- function(id, filters) {
       bindCache(snapshot_key(), filters$team())
 
     output$transactions_table <- renderReactable({
-      reactable(data(), searchable = TRUE,
-                sortable       = TRUE,
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 25,
-                columns = list(
-                  Date = colDef(minWidth = 90),
-                  Type = colDef(minWidth = 130),
-                  Team = colDef(minWidth = 190),
-                  `Player Name` = colDef(minWidth = 170),
-                  Description = colDef(minWidth = 400),
-                  team_id = colDef(show = FALSE)
-                )
+      lmb_table(
+        data(),
+        sticky = "Date", hidden = "team_id", searchable = TRUE,
+        default_sorted = list(Date = "desc"),
+        columns = list(
+          Team = list(minWidth = 190), `Player Name` = list(minWidth = 170),
+          Description = list(minWidth = 420)
+        )
       )
     })
   })

@@ -25,12 +25,12 @@ teamFiltersServer <- function(id) {
 
     seasons <- get_seasons("team")
     updateSelectInput(session, "season",
-                      choices = c("All", seasons), selected = seasons[1])
+                      choices = c("Todas" = "All", seasons), selected = seasons[1])
 
     observeEvent(input$season, {
       season <- if (identical(input$season, "All")) NULL else input$season
       updateSelectInput(session, "team",
-                        choices = c("All" = "All", team_choices(season)),
+                        choices = c("Todos" = "All", team_choices(season)),
                         selected = "All")
     })
 

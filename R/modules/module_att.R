@@ -10,8 +10,11 @@ ui_att <- function(id) {
       lmb_kpi("% promedio de capacidad", textOutput(ns("lmb_cap_pct")),  "percent"),
       lmb_kpi("Asistencia máxima",       textOutput(ns("lmb_max_att")),  "ranking-star")
     ),
-    div(style = "height: 0.7rem;"),
-    lmb_card("Asistencia por equipo", DTOutput(ns("game_att_table")))
+    div(class = "lmb-gap"),
+    lmb_card("Asistencia por equipo", reactableOutput(ns("game_att_table")),
+             p(class = "lmb-note mt-2",
+               "Juegos con asistencia: juegos en casa con dato de asistencia. ",
+               "Capacidad: archivo estático por estadio (data/static/venue_capacity.csv)."))
   )
 }
 
@@ -21,46 +24,46 @@ server_att <- function(id) {
     season <- get_current_season()
     att <- reactive(get_attendance(season)) |> bindCache(snapshot_key(), season)
 
-    output$game_att_table <- renderDT({
+    output$game_att_table <- renderReactable({
       a <- att()
-      lmb_dt(
+      lmb_table(
         data.frame(
-          Team                    = a$full_name,
-          `Home Openings`         = a$games_with_att,
-          `Avg Away Attendance`   = round(a$avg_away_attendance),
-          `High Home Attendance`  = a$high_attendance,
-          `Low Home Attendance`   = a$low_attendance,
-          `Avg Home Attendance`   = round(a$avg_attendance),
-          `Total Home Attendance` = a$total_attendance,
-          Capacity                = a$capacity,
-          `Avg Capacity%`         = a$capacity_pct,
+          Team         = a$full_name,
+          games        = a$games_with_att,
+          avg_home     = round(a$avg_attendance),
+          total_home   = a$total_attendance,
+          high_home    = a$high_attendance,
+          low_home     = a$low_attendance,
+          avg_away     = round(a$avg_away_attendance),
+          capacity     = a$capacity,
+          `capacity %` = a$capacity_pct,
           check.names = FALSE
         ),
-        page_length = 20,
-        scroll_x = FALSE,
-        escape = FALSE,
-        column_defs = list(
-          list(targets = 0, width = "150px"),
-          list(targets = 1, width = "200px"),
-          list(targets = c(2:7), width = "5px"),
-          list(targets = "_all", className = "dt-left")
-        )
+        sticky = "Team",
+        labels = c(games = "Juegos con asistencia", avg_home = "Promedio en casa",
+                   total_home = "Total en casa", high_home = "Máxima", low_home = "Mínima",
+                   avg_away = "Promedio de visita", capacity = "Capacidad",
+                   `capacity %` = "% de capacidad"),
+        default_sorted = list(avg_home = "desc"),
+        columns = list(Team = list(minWidth = 220), games = list(minWidth = 90),
+                       avg_home = list(minWidth = 90), avg_away = list(minWidth = 90),
+                       `capacity %` = list(minWidth = 90))
       )
     })
 
     output$lmb_att_avg <- renderText({
       a <- att()
-      round(sum(a$total_attendance) / sum(a$games_with_att), 1)
+      fmt_int(sum(a$total_attendance) / sum(a$games_with_att))
     })
 
     output$lmb_cap_pct <- renderText({
       a <- att()
-      round((sum(a$total_attendance) / sum(a$games_with_att)) * 100 /
-              mean(a$capacity, na.rm = TRUE), 1)
+      paste0(formatC((sum(a$total_attendance) / sum(a$games_with_att)) * 100 /
+                       mean(a$capacity, na.rm = TRUE), format = "f", digits = 1), "%")
     })
 
     output$lmb_max_att <- renderText({
-      max(att()$high_attendance, na.rm = TRUE)
+      fmt_int(max(att()$high_attendance, na.rm = TRUE))
     })
   })
 }

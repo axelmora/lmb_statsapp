@@ -100,7 +100,7 @@ test_that("standings, head-to-head and evolution render for the current season",
   })
   testServer(server_h2h, {
     expect_equal(nrow(nte()), 10)
-    expect_type(output$h2h_nte_matrix, "list")
+    expect_type(output$h2h_nte_matrix, "character")
   })
   testServer(server_std_evol, {
     expect_gt(nrow(nte()), 0)

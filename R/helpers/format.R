@@ -54,3 +54,6 @@ ip_col_def <- function(df, outs_col = "Outs", name = "IP") {
     cell = function(value, index) format_ip(outs[index])
   )
 }
+
+# Whole number with thousands separator, for KPIs and labels.
+fmt_int <- function(x) formatC(round(x), format = "d", big.mark = ",")

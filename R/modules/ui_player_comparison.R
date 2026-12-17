@@ -36,7 +36,7 @@
       col_for(1, p1, s1),
       col_for(2, p2, s2)
     ),
-    div(style = "height: 0.7rem;"),
+    div(class = "lmb-gap"),
     lmb_card(NULL, reactableOutput(ns(table_id)))
   )
 }

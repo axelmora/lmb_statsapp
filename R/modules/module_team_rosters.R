@@ -6,7 +6,7 @@ ui_rosters <- function(id) {
   ns <- NS(id)
   lmb_card(
     NULL,
-    p(class = "text-muted small mb-2",
+    p(class = "lmb-note",
       "Fuente: roster vigente del ETL anterior (v3). El ETL nuevo aún no publica rosters."),
     reactableOutput(ns("rosters_table"))
   )
@@ -21,21 +21,17 @@ server_rosters <- function(id, filters) {
       bindCache(snapshot_key(), filters$team())
 
     output$rosters_table <- renderReactable({
-      reactable(data(),
-                searchable = TRUE,
-                sortable = TRUE,
-                groupBy = "position_group",
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 25,
-                columns = list(
-                  Number = colDef(minWidth = 70),
-                  Name = colDef(minWidth = 180),
-                  Team = colDef(minWidth = 190),
-                  `Birth Country` = colDef(minWidth = 160),
-                  team_id = colDef(show = FALSE)
-                )
+      df <- data()
+      groups <- c(Pitchers = "Pitchers", Catchers = "Receptores", Infield = "Cuadro",
+                  Outfield = "Jardineros")
+      known <- df$position_group %in% names(groups)
+      df$position_group[known] <- unname(groups[df$position_group[known]])
+      lmb_table(
+        df,
+        sticky = "Name", hidden = "team_id", searchable = TRUE, page_size = 50,
+        group_by = "position_group",
+        labels = c(position_group = "Grupo"),
+        columns = list(Team = list(minWidth = 190))
       )
     })
   })
@@ -57,28 +53,13 @@ server_players_used <- function(id, filters) {
       bindCache(snapshot_key(), filters$season(), filters$team())
 
     output$players_used_table <- renderReactable({
-      df <- data()
-      reactable(
-        df,
-        searchable = TRUE,
-        sortable = TRUE,
-        highlight = TRUE,
-        striped = TRUE,
-        compact = TRUE,
-        defaultPageSize = 25,
-        columns = list(
-          player_id          = colDef(show = FALSE),
-          team_id            = colDef(show = FALSE),
-          full_name          = colDef(name = "Jugador", minWidth = 180),
-          team               = colDef(name = "Equipo", minWidth = 190),
-          primary_position   = colDef(name = "Posición"),
-          bat_side           = colDef(name = "Batea"),
-          pitch_hand         = colDef(name = "Lanza"),
-          age_jun30          = colDef(name = "Edad (30 jun)"),
-          birth_date         = colDef(name = "Nacimiento", format = colFormat(date = TRUE)),
-          birth_country_norm = colDef(name = "País", minWidth = 140),
-          origen             = colDef(name = "Origen")
-        )
+      lmb_table(
+        data(),
+        sticky = "full_name", hidden = c("player_id", "team_id"), searchable = TRUE,
+        labels = c(full_name = "Jugador", team = "Equipo", primary_position = "Posición",
+                   bat_side = "Batea", pitch_hand = "Lanza", age_jun30 = "Edad (30 jun)",
+                   birth_date = "Nacimiento", birth_country_norm = "País", origen = "Origen"),
+        columns = list(full_name = list(minWidth = 180), team = list(minWidth = 190))
       )
     })
   })

@@ -9,7 +9,7 @@ playerFiltersUI <- function(id) {
     lmb_field(selectInput(ns("season"), "Temporada", choices = NULL)),
     lmb_field(selectInput(ns("team_player"), "Equipo", choices = NULL)),
     lmb_field(selectInput(ns("players_qualified"), "Calificados",
-                          choices = c("All", "YES", "NO"),
+                          choices = c("Todos" = "All", "Sí" = "YES", "No" = "NO"),
                           selected = "YES"))
   )
 }
@@ -19,13 +19,13 @@ playerFiltersServer <- function(id) {
 
     seasons <- get_seasons("player")
     updateSelectInput(session, "season",
-                      choices = c("All", seasons), selected = seasons[1])
+                      choices = c("Todas" = "All", seasons), selected = seasons[1])
 
     # Teams available for the selected season
     observeEvent(input$season, {
       season <- if (identical(input$season, "All")) NULL else input$season
       updateSelectInput(session, "team_player",
-                        choices = c("All" = "All", team_choices(season)),
+                        choices = c("Todos" = "All", team_choices(season)),
                         selected = "All")
     })
 

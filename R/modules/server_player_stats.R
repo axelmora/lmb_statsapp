@@ -14,42 +14,19 @@ server_player_stats <- function(id, filters) {
     hidden_cols <- c("PlayerId", "team_id", "dRPW", "rpL", "Qualified", "cFIP", "PosAdj",
                      "Replacement", "DRS_proxy", "IP_display", "Outs")
 
-    sticky_border <- list(borderRight = "1px solid var(--rt-border-color, #eee)")
+    metrics_for <- c(hit = "hitting", pit = "pitching", fie = NA)
+    sort_for    <- c(hit = "OPS", pit = "mWAR", fie = "mWAR")
 
-    render_stats_table <- function(data, sort_col = NULL) {
-      default_sorted <- if (!is.null(sort_col) && sort_col %in% names(data)) {
-        setNames(list("desc"), sort_col)
-      } else {
-        list()
-      }
-
-      columns <- stat_col_defs(data)
-      columns$Name <- colDef(sticky = "left", width = 200,
-                             style = sticky_border, headerStyle = sticky_border)
-      columns$Team <- colDef(sticky = "left",
-                             style = sticky_border, headerStyle = sticky_border)
-      if (all(c("IP", "Outs") %in% names(data))) columns$IP <- ip_col_def(data)
-      for (col in intersect(hidden_cols, names(data))) columns[[col]] <- colDef(show = FALSE)
-
-      reactable(
+    render_stats_table <- function(data, name) {
+      sort_col <- sort_for[[name]]
+      lmb_table(
         data,
-        sortable       = TRUE,
-        highlight      = TRUE,
-        striped        = TRUE,
-        compact        = TRUE,
-        height         = 640,
-        defaultPageSize = 25,
-        showPageSizeOptions = TRUE,
-        pageSizeOptions = c(25, 50, 100, 200, 500),
-        resizable      = TRUE,
-        defaultSorted  = default_sorted,
-        defaultColDef  = colDef(
-          minWidth = 60,
-          footer = function(values, name) {
-            htmltools::div(name, style = list(fontWeight = 600))
-          }
-        ),
-        columns = columns
+        sticky   = c("Year", "Name"),
+        hidden   = hidden_cols,
+        metrics  = if (is.na(metrics_for[[name]])) NULL else metrics_for[[name]],
+        outs_col = "Outs",
+        default_sorted = if (sort_col %in% names(data)) stats::setNames(list("desc"), sort_col),
+        columns  = list(Year = list(minWidth = 64), Team = list(minWidth = 62))
       )
     }
 
@@ -67,11 +44,8 @@ server_player_stats <- function(id, filters) {
         bindCache(snapshot_key(), name, filters$season(), filters$team_player(),
                   filters$qualified_filter())
 
-      # OPS as default sort for hitting
-      sort_col <- if (name == "hit") "OPS" else NULL
-
       output[[output_id]] <- renderReactable({
-        render_stats_table(filtered_data(), sort_col = sort_col)
+        render_stats_table(filtered_data(), name)
       })
     })
   })

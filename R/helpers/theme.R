@@ -5,18 +5,42 @@
 #   Public Sans (texto) / Chivo (títulos) / JetBrains Mono (cifras)
 # ======================================================
 
+# Single source for every colour in the app: the bslib theme, the CSS
+# variables (lmb_css_vars), tables and plots all read from here.
 lmb_pal <- list(
-  bg        = "#F4F6F9",
-  fg        = "#0F172A",
-  primary   = "#1E293B",
-  secondary = "#D97706",
-  muted     = "#64748B",
-  border    = "#E2E8F0",
-  surface   = "#FFFFFF",
-  stripe    = "#F8FAFC",
-  good      = "#15803D",
-  bad       = "#DC2626"
+  bg          = "#F4F6F9",
+  fg          = "#0F172A",
+  primary     = "#1E293B",
+  secondary   = "#D97706",
+  accent_dark = "#B45309",
+  muted       = "#64748B",
+  line        = "#94A3B8",
+  nav_text    = "#CBD5E1",
+  border      = "#E2E8F0",
+  header_bg   = "#F1F5F9",
+  surface     = "#FFFFFF",
+  stripe      = "#F8FAFC",
+  hover       = "#FEF3C7",
+  good        = "#15803D",
+  good_soft   = "#DCFCE7",
+  bad         = "#DC2626",
+  bad_soft    = "#FEE2E2",
+  warn_soft   = "#FEF3C7",
+  pct_low     = "#93C5FD",
+  pct_high    = "#FDBA74"
 )
+
+# The palette as CSS custom properties (--lmb-<name>), used by www/lmb.css.
+lmb_css_vars <- function() {
+  vars <- paste0("  --lmb-", gsub("_", "-", names(lmb_pal)), ": ", unlist(lmb_pal), ";",
+                 collapse = "\n")
+  htmltools::tags$style(paste0(
+    ":root {\n", vars, "\n",
+    "  --lmb-accent: ", lmb_pal$secondary, ";\n",
+    "  --lmb-radius: 0.7rem;\n",
+    "  --lmb-mono: \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace;\n}"
+  ))
+}
 
 # ---- bslib theme (Bootstrap 5) ----------------------------------------
 lmb_theme <- function() {
@@ -49,11 +73,11 @@ lmb_reactable_theme <- function() {
     backgroundColor   = lmb_pal$surface,
     borderColor       = lmb_pal$border,
     stripedColor      = lmb_pal$stripe,
-    highlightColor    = "#FEF3C7",
+    highlightColor    = lmb_pal$hover,
     cellPadding       = "5px 10px",
     style             = list(fontSize = "0.82rem"),
     headerStyle       = list(
-      background    = "#F1F5F9",
+      background    = lmb_pal$header_bg,
       color         = lmb_pal$primary,
       fontFamily    = "Chivo, sans-serif",
       fontWeight    = 700,
@@ -61,9 +85,9 @@ lmb_reactable_theme <- function() {
       textTransform = "uppercase",
       letterSpacing = "0.03em",
       borderBottom  = paste0("2px solid ", lmb_pal$secondary),
-      "&:hover[aria-sort]"  = list(background = "#E2E8F0"),
+      "&:hover[aria-sort]"  = list(background = lmb_pal$border),
       "&[aria-sort='ascending'], &[aria-sort='descending']" =
-        list(background = "#E2E8F0")
+        list(background = lmb_pal$border)
     ),
     cellStyle         = list(fontVariantNumeric = "tabular-nums"),
     searchInputStyle  = list(
@@ -71,9 +95,9 @@ lmb_reactable_theme <- function() {
       border = paste0("1px solid ", lmb_pal$border)
     ),
     pageButtonStyle        = list(borderRadius = "0.4rem"),
-    pageButtonActiveStyle  = list(backgroundColor = lmb_pal$primary, color = "#fff"),
-    pageButtonHoverStyle   = list(backgroundColor = "#E2E8F0"),
-    pageButtonCurrentStyle = list(backgroundColor = lmb_pal$primary, color = "#fff")
+    pageButtonActiveStyle  = list(backgroundColor = lmb_pal$primary, color = lmb_pal$surface),
+    pageButtonHoverStyle   = list(backgroundColor = lmb_pal$border),
+    pageButtonCurrentStyle = list(backgroundColor = lmb_pal$primary, color = lmb_pal$surface)
   )
 }
 
@@ -128,22 +152,3 @@ lmb_kpi <- function(title, value_output, icon_name = NULL) {
     height     = "auto"
   )
 }
-
-# Tabla DT con el estilo de la app (dom 't', compacta, sin bordes pesados)
-lmb_dt <- function(data, page_length = 20, scroll_x = TRUE, dom = "t",
-                   column_defs = NULL, ...) {
-  opts <- list(dom = dom, pageLength = page_length, scrollX = scroll_x,
-               autoWidth = FALSE)
-  if (!is.null(column_defs)) opts$columnDefs <- column_defs
-  DT::datatable(
-    data,
-    rownames = FALSE,
-    class    = "compact stripe hover lmb-dt",
-    fillContainer = FALSE,
-    options  = opts,
-    ...
-  )
-}
-
-# Capa para gt: la envoltura .lmb-gt (ver www/lmb.css) neutraliza el fondo
-lmb_gt_wrap <- function(...) htmltools::div(class = "lmb-gt", ...)

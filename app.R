@@ -30,6 +30,7 @@ onStop(db_close)
 # ---- Source Helpers & Modules ----
 source("R/helpers/theme.R")          # primero: paleta, tema y componentes UI
 source("R/helpers/format.R")
+source("R/helpers/tables.R")          # lmb_table(): every table in the app
 source("R/helpers/data_cleaning.R")
 source("R/helpers/plotting.R")
 source("R/helpers/utils.R")
@@ -53,7 +54,7 @@ source("R/modules/mod_chatbot.R")
 source("R/modules/mod_team_comparison.R")
 
 # Todas las tablas reactable heredan el estilo de la app
-options(reactable.theme = lmb_reactable_theme())
+options(reactable.theme = lmb_reactable_theme(), reactable.language = lmb_reactable_lang())
 
 # ---- Inicio: cifras rápidas (con respaldo si algo falta) ----
 home_stats <- tryCatch({
@@ -118,6 +119,7 @@ ui <- bslib::page_navbar(
   fillable     = FALSE,
   lang         = "es",
   header       = tags$head(
+    lmb_css_vars(),
     tags$link(rel = "stylesheet", href = paste0("lmb.css?v=", as.integer(Sys.time()))),
     tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")
   ),

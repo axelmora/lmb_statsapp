@@ -13,8 +13,6 @@ cmp_stats <- list(
 
 cmp_lower_is_better <- c("ERA", "WHIP", "FIP", "BB%")
 
-cmp_highlight <- "background-color: #DCFCE7; color: #166534; font-weight: 700;"
-
 # Numeric value (for comparing) and display text (for showing) of a stat.
 cmp_stat_values <- function(df, stat) {
   if (stat == "IP") {
@@ -41,11 +39,11 @@ cmp_table <- function(df, stats, labels) {
   player_col <- function(col, mine, other, header) {
     colDef(
       name = header, align = "center",
-      style = function(value, index) {
+      class = function(value, index) {
         a <- num[index, mine]; b <- num[index, other]
-        if (is.na(a) || is.na(b) || a == b) return("")
+        if (is.na(a) || is.na(b) || a == b) return("lmb-num")
         better <- if (stats[index] %in% cmp_lower_is_better) a < b else a > b
-        if (better) cmp_highlight else ""
+        if (better) "lmb-num lmb-better" else "lmb-num"
       }
     )
   }
@@ -55,13 +53,14 @@ cmp_table <- function(df, stats, labels) {
     columns = list(
       p1    = player_col("p1", 1, 2, labels[1]),
       Stats = colDef(name = "Estadística", align = "center",
-                     style = list(fontWeight = 600, color = "#64748B")),
+                     style = list(fontWeight = 600, color = lmb_pal$muted)),
       p2    = player_col("p2", 2, 1, labels[2])
     ),
     pagination = FALSE,
     defaultColDef = colDef(align = "center"),
     bordered = TRUE,
-    highlight = TRUE
+    highlight = TRUE,
+    class = "lmb-table"
   )
 }
 
