@@ -5,29 +5,34 @@ Authors@R:
     person("Axel Sunem", "Mora Olvera", 
            role = c("aut", "cre"),
            email = "your.email@example.com")
-Description: A modular Shiny application for exploring and analyzing 
-    Mexican Baseball League (LMB) statistics (2019–2025). Includes 
-    modules for player stats, team stats, comparisons, and advanced 
-    sabermetric analysis. Data is refreshed daily from Google Sheets 
-    via ETL pipelines.
+Description: Shiny application for exploring Liga Mexicana de Beisbol
+    statistics from 2005 on: players, teams, standings, game logs, pace,
+    attendance, guts and park factors, reports and an assistant. Reads the
+    Gold layer of the ETL (data/lmb_gold.duckdb) read-only. Not an R
+    package: app.R is the entry point.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1)
-Imports: 
+Imports:
     shiny,
-    shinydashboard,
-    ggplot2,
+    bslib,
+    htmltools,
     dplyr,
-    tidyr,
-    stringr,
-    readr,
-    lubridate,
-    tibble,
-    shinyWidgets,
     reactable,
-    data.table
-Suggests: 
+    ggplot2,
+    plotly,
+    ggimage,
+    DBI,
+    duckdb,
+    jsonlite,
+    httr2,
+    glue,
+    quarto,
+    knitr,
+    rmarkdown,
+    kableExtra
+Suggests:
     testthat,
-    rmarkdown
+    withr

@@ -107,8 +107,15 @@ siguiente lo reemplaza por el hash.
 - Todas las consultas principales por debajo de 25 ms. Detalle en `docs/benchmark.md`.
 - Archivos: `scripts/benchmark.R` (nuevo), `docs/benchmark.md` (nuevo), `PROGRESO.md`
 
-**5.3 Código muerto y archivos de datos sin uso** (este commit)
+**5.3 Código muerto y archivos de datos sin uso** (`518ec7c`)
 - Eliminados (ningún archivo los cargaba o nadie llamaba a sus funciones): `R/global.R` (vacío), `R/modules/mod_filters.R`, `R/helpers/data_cleaning.R`, `R/helpers/utils.R`, `R/templates/report_template.Rmd`, `R/templates/Untitled-1.qmd`.
 - Funciones quitadas: `plot_woba_trend()` (`R/helpers/plotting.R`), `stat_col_defs()` e `ip_col_def()` (`R/helpers/format.R`), sustituidas por `lmb_table()`. Regla CSS sin uso `.lmb-cell-center`.
 - Archivos de datos sin uso: 65 en `data/cache/` (3.6 MB), enlistados en `docs/unused_data_files.md`. **No se borró ninguno.**
 - Archivos: `app.R`, `R/helpers/plotting.R`, `R/helpers/format.R`, `www/lmb.css`, `docs/unused_data_files.md` (nuevo), `PROGRESO.md`, y los seis eliminados.
+
+**5.4 Paquetes sin uso** (este commit)
+- Quitados de `app.R` y de `tests/testthat/setup.R`: `DT`, `gt`, `data.table`, `shinyWidgets`, `shinyjs`. Ninguna función de esos paquetes se llamaba.
+- `renv.lock`: se quitaron 11 paquetes que ya no usa nada (`DT`, `gt`, `shinydashboard`, `shinyjs`, `shinyWidgets`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`). No se agregó ni se actualizó ninguno. `data.table` sigue instalado porque lo necesita `plotly`.
+- `DESCRIPTION`: descripción y lista de paquetes actualizadas (quitaba `shinydashboard`, `tidyr`, `stringr`, etc.; faltaban `bslib`, `duckdb`, `DBI`, `plotly`…). renv lee ese archivo para decidir qué conservar.
+- El arranque no cambió de forma apreciable (1.05–1.20 s).
+- Archivos: `app.R`, `tests/testthat/setup.R`, `DESCRIPTION`, `renv.lock`, `PROGRESO.md`

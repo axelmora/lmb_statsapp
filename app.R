@@ -9,12 +9,7 @@ library(bslib)
 library(dplyr)
 library(reactable)
 library(ggplot2)
-library(data.table)
-library(DT)
-library(gt)
 library(plotly)
-library(shinyWidgets)
-library(shinyjs)
 library(ggimage)
 
 options(
