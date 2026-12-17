@@ -120,9 +120,17 @@ siguiente lo reemplaza por el hash.
 - El arranque no cambió de forma apreciable (1.05–1.20 s).
 - Archivos: `app.R`, `tests/testthat/setup.R`, `DESCRIPTION`, `renv.lock`, `PROGRESO.md`
 
-**5.5 README, notas de despliegue y CLAUDE.md** (este commit)
+**5.5 README, notas de despliegue y CLAUDE.md** (`11a97d3`)
 - `README.md` reescrito en español: qué incluye la app, requisitos, cómo correrla, de dónde salen los datos, cómo reemplazar el snapshot (hay que reiniciar la app), pruebas y mediciones, y notas de despliegue (tamaño del snapshot de 64.5 MB, paquete de unos 70 MB, `duckdb` 1.5.0 y formato de almacenamiento `v1.0.0+`).
 - `.rscignore` (nuevo): deja fuera del despliegue `docs/`, `scripts/`, `tests/`, `cache/` de la raíz, `.RData`, CSV sueltos y **`.secrets`**. El paquete pasa de 210 archivos (82.7 MB) a 135 (70.1 MB).
 - `CLAUDE.md` actualizado a la arquitectura actual (capa de datos, filtros compartidos, `lmb_table`, URL compartible, pruebas, despliegue).
 - Hallazgo, no resuelto aquí: `.secrets/` contiene un token OAuth de Google del ETL y **está en git**. Ya no se sube a shinyapps.io; sacarlo del historial o revocarlo queda a decisión del dueño.
 - Archivos: `README.md`, `.rscignore` (nuevo), `CLAUDE.md` (nuevo en git), `tests/testthat/setup.R` (comentario), `PROGRESO.md`
+
+**5.6 `manifest.json` regenerado** (este commit)
+- Generado con `rsconnect::writeManifest(appPrimaryDoc = "app.R")` desde `renv.lock` (rsconnect 1.5.1, R 4.4.1).
+- El manifest anterior era de antes de la migración: **no incluía `duckdb` ni `DBI`**, así que un despliegue con él habría fallado.
+- Agregados: `duckdb` 1.5.0, `DBI`, y `testthat` con sus dependencias (están en `renv.lock`; el servidor los instala, pero la app no los carga).
+- Quitados (15): `bs4Dash`, `fresh`, `shinydashboard`, `shinythemes`, `waiter`, `DT`, `gt`, `shinyWidgets`, `shinyjs`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`.
+- Ningún paquete cambió de versión. Archivos registrados: de 163 a 135, sin `.secrets`.
+- Archivos: `manifest.json`, `PROGRESO.md`
