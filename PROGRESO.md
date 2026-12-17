@@ -1,0 +1,101 @@
+# Progreso: migración a DuckDB Gold y mejoras de UI
+
+Rama: `migrate-duckdb-gold` (sin push). Encargo: `migration_ui_enhancements.md`.
+Decisiones aprobadas (D1–D12): `docs/migration_plan.md`.
+
+Cada paso deja la app arrancando y las pruebas en verde. Al terminar un paso
+se anota aquí: fase, paso, commit y archivos modificados.
+
+## Resumen
+
+| Fase | Estado | Commits |
+|------|--------|---------|
+| 0. Plan y decisiones | Hecha | `6c5641d`, `28b22a8`, `0c1ee8a` |
+| 1. Capa de datos y lectura desde Gold | Hecha | `d6a4c9c` … `019a231` |
+| 2. Pruebas y reporte de paridad v3 vs Gold | Hecha | `07ab1f7`, `6e00b52` |
+| 3. Paleta única y tablas homogéneas | Hecha | `6a09308`, `d990973` |
+| 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
+| 5. Verificación, limpieza y documentación | En curso | — |
+
+---
+
+## Fase 0: plan
+
+**0.1 Plan de migración** (`6c5641d`)
+- `docs/migration_plan.md`
+
+**0.2 Trabajo previo de bslib, guardado como base** (`28b22a8`)
+- `CAMBIOS.md`, `app.R`, `www/lmb.css`, `R/helpers/plotting.R`, `R/helpers/theme.R`
+- Todos los módulos de `R/modules/` que ya existían
+
+**0.3 Decisiones D1–D12 aprobadas** (`0c1ee8a`)
+- `docs/migration_plan.md`
+
+## Fase 1: lectura desde Gold
+
+**1.1 Capa de acceso a datos** (`d6a4c9c`): conexión de solo lectura a `data/lmb_gold.duckdb`, consultas con parámetros, validación del snapshot.
+- `R/data_access.R` (nuevo), `app.R`, `data/static/venue_capacity.csv` (nuevo, D9b), `renv.lock` (duckdb, DBI)
+
+**1.2 Jugadores** (`086f626`)
+- `R/data_access.R`, `R/helpers/format.R`, `R/modules/mod_player_filters.R`, `R/modules/server_player_stats.R`, `app.R`, `tests/testthat/setup.R`, `tests/testthat/test-modules.R`
+
+**1.3 Equipos y "Jugadores utilizados"** (`433a09b`, D8)
+- `R/modules/mod_team_filters.R`, `module_team_rosters.R`, `module_team_transactions.R`, `server_team_stats.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.4 Comparador de jugadores por player_id** (`83a9780`)
+- `R/data_access.R`, `R/modules/server_player_comparison.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.5 Comparador de equipos con selector de temporada** (`c000a55`)
+- `R/modules/mod_team_comparison.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.6 Posiciones: zonas, liga, cabeza a cabeza y evolución** (`87b4789`, D4b)
+- `R/data_access.R`, `R/modules/mod_team_comparison.R`, `R/modules/module_standings.R`, `app.R`, pruebas
+
+**1.7 Game logs, ritmo, asistencia, guts y park factors** (`57053af`, D5a, D6a)
+- `R/data_access.R`, `module_att.R`, `module_game_logs.R`, `module_guts.R`, `module_pace_venue.R`, `app.R`, pruebas
+
+**1.8 Reportes** (`9a5470f`)
+- `R/modules/module_reports.R`, `app.R`, pruebas
+
+**1.9 Asistente e inicio; `app.R` deja de leer los `.rds` v3** (`019a231`)
+- `R/data_access.R`, `R/modules/mod_chatbot.R`, `app.R`, `tests/testthat/test-app.R` (nuevo), pruebas
+
+## Fase 2: pruebas y paridad
+
+**2.1 Pruebas de la capa de datos** (`07ab1f7`)
+- `R/data_access.R`, `tests/testthat/test-data_access.R` (nuevo), `renv.lock` (testthat y dependencias)
+
+**2.2 Reporte de paridad v3 vs Gold** (`6e00b52`)
+- `scripts/parity_v3_vs_gold.R` (nuevo), `docs/parity_report.md` (nuevo), `docs/parity/*.csv` (21 archivos)
+- Hallazgos para el ETL (no se tocó): GO de 2019 inconsistente; 110 W, 110 L y 44 SV acreditados a IDs de equipo; 4,431 filas de fildeo DH que solo están en v3; mWAR con diferencias de hasta 1.2.
+
+## Fase 3: diseño visual
+
+**3.1 Paleta única y `lmb_table()` para todas las tablas** (`6a09308`)
+- `R/helpers/theme.R`, `R/helpers/tables.R` (nuevo), `R/helpers/format.R`, `www/lmb.css`, `app.R`
+- Módulos: player stats, team stats, rosters, transactions, standings, h2h, game logs, att, pace, guts, reports, comparador, filtros
+- `tests/testthat/test-tables.R` (nuevo), `setup.R`, `test-modules.R`
+
+**3.2 Gráfica de comparación de equipos** (`d990973`)
+- `R/modules/mod_team_comparison.R`
+
+## Fase 4: funciones nuevas
+
+**4.1 Datos: mínimo de muestra, líderes, percentiles, búsqueda sin acentos** (`fe36e7a`)
+- `R/data_access.R`, `tests/testthat/test-phase4-data.R` (nuevo)
+
+**4.2 UI: filtros compartidos, líderes, perfil, vistas, CSV, URL compartible, glosario, pie de página** (`6e88048`)
+- Nuevos: `R/helpers/glossary.R`, `R/helpers/inputs.R`, `R/helpers/url_state.R`, `R/helpers/views.R`, `R/modules/module_leaders.R`, `R/modules/module_profile.R`
+- Modificados: `R/helpers/tables.R`, `R/modules/mod_player_filters.R`, `mod_team_filters.R`, `server_player_comparison.R`, `ui_player_comparison.R`, `server_player_stats.R`, `ui_player_stats.R`, `server_team_stats.R`, `ui_team_stats.R`, `app.R`, `www/lmb.css`, `tests/testthat/setup.R`, `test-modules.R`, `test-phase4-data.R`
+- Criterios de presentación: percentiles contra el mínimo de 30 IP / 100 PA cuando califican menos de 20; en líderes, las tasas con "Todos" usan el mínimo de 50 PA / 15 IP.
+- Limitaciones: equipos tienen vista "Ranking" en lugar de "Valor" (Gold no tiene WPA/LI de equipo); sin rol abridor/relevista (POS de pitcheo siempre "P").
+
+## Fase 5: verificación, limpieza y documentación
+
+**5.1 Pruebas, arranque y revisión de todas las pestañas** (`f7af14b`)
+- Pruebas: 236 verificaciones, 0 fallas (app 4, data_access 99, modules 71, phase4-data 47, tables 15).
+- La app arranca y no hay errores del servidor ni de JavaScript al recorrer las 19 vistas (pestañas y sub-pestañas) a 1440 px y 390 px.
+- Corregido: en Reportes, `PlayerId` salía con separador de miles; los encabezados largos se encimaban en Guts en teléfono.
+- Archivos: `R/helpers/tables.R`, `tests/testthat/test-tables.R`, `PROGRESO.md`
+- No verificado en el navegador: la respuesta del Asistente (requiere `OPENAI_API_KEY` y llama a un servicio externo), la descarga real del PDF y del CSV, y el botón de copiar enlace (el navegador sin interfaz no tiene portapapeles). El contenido del CSV sí está cubierto por pruebas.
+

@@ -104,6 +104,9 @@ search_no_accents_js <- reactable::JS(
 #   digits      per-table overrides of stat_digits, e.g. c(wHBP = 3)
 #   outs_col    if the data has IP and this outs column, IP is shown from outs
 #   pct_min_rows  below this many rows no percentile colour is applied
+# Identifier columns: never formatted as numbers.
+ID_COLS <- c("PlayerId", "player_id", "team_id")
+
 lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(),
                       metrics = NULL, digits = NULL, outs_col = NULL,
                       page_size = 25, height = NULL, searchable = FALSE,
@@ -134,13 +137,19 @@ lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(
   for (nm in names(data)) {
     x <- data[[nm]]
     def <- list(name = if (nm %in% names(labels)) unname(labels[[nm]]) else nm)
-    if (is.numeric(x)) {
+    if (nm %in% ID_COLS) {
+      # Identifiers: shown as written, no thousands separator
+      def$align <- "right"
+      def$class <- "lmb-num"
+      def$minWidth <- 84
+    } else if (is.numeric(x)) {
       d <- if (!is.null(digits) && nm %in% names(digits)) digits[[nm]] else digits_for(nm)
       if (is.na(d)) d <- if (all(is.na(x) | x == round(x))) 0 else 2
       def$cell <- num_cell_js(d, drop_zero = nm %in% rate_no_zero && d == 3)
       def$align <- "right"
       def$class <- "lmb-num"
-      def$minWidth <- 58
+      # Wide enough for the header (about 8 px per character at header size)
+      def$minWidth <- max(58, 8 * nchar(def$name) + 14)
     } else if (inherits(x, "Date")) {
       def$cell <- date_cell_js
       def$minWidth <- 104

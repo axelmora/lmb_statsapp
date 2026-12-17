@@ -48,3 +48,10 @@ test_that("empty data still builds a table", {
   expect_equal(nrow(df), 0)
   expect_s3_class(lmb_table(df, metrics = "hitting", outs_col = "Outs"), "reactable")
 })
+
+test_that("identifier columns are not formatted as numbers", {
+  w <- widget_data(lmb_table(data.frame(PlayerId = 463512L, AVG = 0.3)))
+  cols <- w$columns
+  id <- cols[[which(vapply(cols, `[[`, "", "id") == "PlayerId")]]
+  expect_null(id$cell)
+})
