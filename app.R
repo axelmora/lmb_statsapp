@@ -35,9 +35,7 @@ source("R/helpers/tables.R")          # lmb_table(): every table in the app
 source("R/helpers/views.R")           # column views and CSV export
 source("R/helpers/inputs.R")          # accent-insensitive player search box
 source("R/helpers/url_state.R")       # shareable URL
-source("R/helpers/data_cleaning.R")
 source("R/helpers/plotting.R")
-source("R/helpers/utils.R")
 source("R/modules/mod_team_filters.R")
 source("R/modules/mod_player_filters.R")
 source("R/modules/ui_player_stats.R")

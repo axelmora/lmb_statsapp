@@ -102,7 +102,13 @@ siguiente lo reemplaza por el hash.
 - No verificado en el navegador: la respuesta del Asistente (requiere `OPENAI_API_KEY` y llama a un servicio externo), la descarga real del PDF y del CSV, y el botón de copiar enlace (el navegador sin interfaz no tiene portapapeles). El contenido del CSV sí está cubierto por pruebas.
 
 
-**5.2 Tiempos de arranque y de consultas** (este commit)
+**5.2 Tiempos de arranque y de consultas** (`e11ea20`)
 - Arranque 1.06 s (línea base 1.07 s); datos en memoria 6.3 MB (línea base 24.8 MB, −75 %).
 - Todas las consultas principales por debajo de 25 ms. Detalle en `docs/benchmark.md`.
 - Archivos: `scripts/benchmark.R` (nuevo), `docs/benchmark.md` (nuevo), `PROGRESO.md`
+
+**5.3 Código muerto y archivos de datos sin uso** (este commit)
+- Eliminados (ningún archivo los cargaba o nadie llamaba a sus funciones): `R/global.R` (vacío), `R/modules/mod_filters.R`, `R/helpers/data_cleaning.R`, `R/helpers/utils.R`, `R/templates/report_template.Rmd`, `R/templates/Untitled-1.qmd`.
+- Funciones quitadas: `plot_woba_trend()` (`R/helpers/plotting.R`), `stat_col_defs()` e `ip_col_def()` (`R/helpers/format.R`), sustituidas por `lmb_table()`. Regla CSS sin uso `.lmb-cell-center`.
+- Archivos de datos sin uso: 65 en `data/cache/` (3.6 MB), enlistados en `docs/unused_data_files.md`. **No se borró ninguno.**
+- Archivos: `app.R`, `R/helpers/plotting.R`, `R/helpers/format.R`, `www/lmb.css`, `docs/unused_data_files.md` (nuevo), `PROGRESO.md`, y los seis eliminados.

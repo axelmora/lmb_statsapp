@@ -18,15 +18,3 @@ theme_lmb <- function(base_size = 12) {
       panel.background = ggplot2::element_rect(fill = "transparent", color = NA)
     )
 }
-
-plot_woba_trend <- function(df, player_name) {
-  ggplot(df, aes(x = game_date, y = wOBA)) +
-    geom_line(color = lmb_pal$primary, linewidth = 1) +
-    geom_point(color = lmb_pal$secondary, size = 2) +
-    labs(
-      title = paste("wOBA Trend:", player_name),
-      x = "Game Date",
-      y = "wOBA"
-    ) +
-    theme_lmb(base_size = 13)
-}

@@ -145,7 +145,6 @@ h1, h2, h3, h4, h5 { font-family: "Chivo", sans-serif; letter-spacing: -0.01em; 
 .lmb-table a { color: var(--lmb-accent-dark); font-weight: 600; text-decoration: none; }
 .lmb-table a:hover { text-decoration: underline; }
 .lmb-table .rt-tr-group:hover .rt-td { box-shadow: none; }
-.lmb-cell-center { text-align: center; }
 
 .lmb-pct-legend {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem;

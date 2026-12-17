@@ -29,31 +29,5 @@ digits_for <- function(name) {
   NA_integer_
 }
 
-# reactable column definitions with the right decimals for every numeric
-# column of `df`. Whole-number columns are left untouched.
-stat_col_defs <- function(df) {
-  defs <- list()
-  for (nm in names(df)) {
-    x <- df[[nm]]
-    if (!is.numeric(x)) next
-    d <- digits_for(nm)
-    if (is.na(d)) {
-      if (all(is.na(x) | x == round(x))) next
-      d <- 2
-    }
-    defs[[nm]] <- reactable::colDef(format = reactable::colFormat(digits = d))
-  }
-  defs
-}
-
-# Innings column rendered in baseball notation from an outs column.
-ip_col_def <- function(df, outs_col = "Outs", name = "IP") {
-  outs <- df[[outs_col]]
-  reactable::colDef(
-    name = name,
-    cell = function(value, index) format_ip(outs[index])
-  )
-}
-
 # Whole number with thousands separator, for KPIs and labels.
 fmt_int <- function(x) formatC(round(x), format = "d", big.mark = ",")
