@@ -4,7 +4,9 @@ Rama: `migrate-duckdb-gold` (sin push). Encargo: `migration_ui_enhancements.md`.
 Decisiones aprobadas (D1–D12): `docs/migration_plan.md`.
 
 Cada paso deja la app arrancando y las pruebas en verde. Al terminar un paso
-se anota aquí: fase, paso, commit y archivos modificados.
+se anota aquí: fase, paso, commit y archivos modificados. Un commit no puede
+incluir su propio hash: cada paso aparece como "este commit" y el paso
+siguiente lo reemplaza por el hash.
 
 ## Resumen
 
@@ -15,7 +17,7 @@ se anota aquí: fase, paso, commit y archivos modificados.
 | 2. Pruebas y reporte de paridad v3 vs Gold | Hecha | `07ab1f7`, `6e00b52` |
 | 3. Paleta única y tablas homogéneas | Hecha | `6a09308`, `d990973` |
 | 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
-| 5. Verificación, limpieza y documentación | En curso | — |
+| 5. Verificación, limpieza y documentación | En curso | `a3e6cd2` … |
 
 ---
 
@@ -92,10 +94,15 @@ se anota aquí: fase, paso, commit y archivos modificados.
 
 ## Fase 5: verificación, limpieza y documentación
 
-**5.1 Pruebas, arranque y revisión de todas las pestañas** (`f7af14b`)
+**5.1 Pruebas, arranque y revisión de todas las pestañas** (`a3e6cd2`)
 - Pruebas: 236 verificaciones, 0 fallas (app 4, data_access 99, modules 71, phase4-data 47, tables 15).
 - La app arranca y no hay errores del servidor ni de JavaScript al recorrer las 19 vistas (pestañas y sub-pestañas) a 1440 px y 390 px.
 - Corregido: en Reportes, `PlayerId` salía con separador de miles; los encabezados largos se encimaban en Guts en teléfono.
 - Archivos: `R/helpers/tables.R`, `tests/testthat/test-tables.R`, `PROGRESO.md`
 - No verificado en el navegador: la respuesta del Asistente (requiere `OPENAI_API_KEY` y llama a un servicio externo), la descarga real del PDF y del CSV, y el botón de copiar enlace (el navegador sin interfaz no tiene portapapeles). El contenido del CSV sí está cubierto por pruebas.
 
+
+**5.2 Tiempos de arranque y de consultas** (este commit)
+- Arranque 1.06 s (línea base 1.07 s); datos en memoria 6.3 MB (línea base 24.8 MB, −75 %).
+- Todas las consultas principales por debajo de 25 ms. Detalle en `docs/benchmark.md`.
+- Archivos: `scripts/benchmark.R` (nuevo), `docs/benchmark.md` (nuevo), `PROGRESO.md`
