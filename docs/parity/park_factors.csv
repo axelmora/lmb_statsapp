@@ -1,0 +1,111 @@
+"abbr","season_key","PF_v3","Team","PF","diff"
+"AGS","2019",128,"Rieleros de Aguascalientes",128,0
+"AGS","2021",135,"Rieleros de Aguascalientes",121,-14
+"AGS","2022",123,"Rieleros de Aguascalientes",124,1
+"AGS","2023",113,"Rieleros de Aguascalientes",113,0
+"AGS","2024",108,"Rieleros de Aguascalientes",108,0
+"AGS","2025",134,"Rieleros de Aguascalientes",134,0
+"CAM","2019",78,"Piratas de Campeche",78,0
+"CAM","2021",111,"Piratas de Campeche",94,-17
+"CAM","2022",88,"Piratas de Campeche",94,6
+"CAM","2023",95,"Piratas de Campeche",95,0
+"CAM","2024",85,"Piratas de Campeche",85,0
+"CAM","2025",97,"Piratas de Campeche",97,0
+"CHI","2024",125,"Dorados de Chihuahua",125,0
+"CHI","2025",125,"Dorados de Chihuahua",125,0
+"DUR","2019",156,"Generales de Durango",156,0
+"DUR","2021",158,"Generales de Durango",121,-37
+"DUR","2022",130,"Generales de Durango",131,1
+"DUR","2023",126,"Generales de Durango",126,0
+"DUR","2024",123,"Caliente de Durango",123,0
+"DUR","2025",117,"Caliente de Durango",117,0
+"GDL","2021",150,"Mariachis de Guadalajara",99,-51
+"GDL","2022",132,"Mariachis de Guadalajara",111,-21
+"GDL","2023",122,"Mariachis de Guadalajara",119,-3
+"JAL","2024",123,"Charros de Jalisco",123,0
+"JAL","2025",121,"Charros de Jalisco",121,0
+"LAG","2019",106,"Algodoneros Union Laguna",106,0
+"LAG","2021",84,"Algodoneros Union Laguna",97,13
+"LAG","2022",85,"Algodoneros Union Laguna",84,-1
+"LAG","2023",87,"Algodoneros Union Laguna",87,0
+"LAG","2024",84,"Algodoneros Union Laguna",84,0
+"LAG","2025",89,"Algodoneros Union Laguna",89,0
+"LAR","2019",81,"Tecos de los Dos Laredos",81,0
+"LAR","2021",93,"Tecos de los Dos Laredos",79,-14
+"LAR","2022",92,"Tecos de los Dos Laredos",97,5
+"LAR","2023",84,"Tecos de los Dos Laredos",84,0
+"LAR","2024",81,"Tecos de los Dos Laredos",81,0
+"LAR","2025",65,"Tecos de los Dos Laredos",65,0
+"LEO","2019",113,"Bravos de Leon",113,0
+"LEO","2021",153,"Bravos de Leon",110,-43
+"LEO","2022",123,"Bravos de Leon",124,1
+"LEO","2023",115,"Bravos de Leon",115,0
+"LEO","2024",122,"Bravos de Leon",122,0
+"LEO","2025",115,"Bravos de Leon",115,0
+"MEX","2019",127,"Diablos Rojos del Mexico",127,0
+"MEX","2021",151,"Diablos Rojos del Mexico",150,-1
+"MEX","2022",121,"Diablos Rojos del Mexico",144,23
+"MEX","2023",121,"Diablos Rojos del Mexico",121,0
+"MEX","2024",140,"Diablos Rojos del Mexico",140,0
+"MEX","2025",140,"Diablos Rojos del Mexico",140,0
+"MTY","2019",88,"Sultanes de Monterrey",88,0
+"MTY","2021",112,"Sultanes de Monterrey",90,-22
+"MTY","2022",106,"Sultanes de Monterrey",99,-7
+"MTY","2023",94,"Sultanes de Monterrey",97,3
+"MTY","2024",106,"Sultanes de Monterrey",106,0
+"MTY","2025",88,"Sultanes de Monterrey",88,0
+"MVA","2019",100,"Acereros del Norte",100,0
+"MVA","2021",123,"Acereros del Norte",91,-32
+"MVA","2022",107,"Acereros del Norte",92,-15
+"MVA","2023",106,"Acereros del Norte",106,0
+"MVA","2024",92,"Acereros del Norte",92,0
+"MVA","2025",82,"Acereros del Norte",82,0
+"OAX","2019",127,"Guerreros de Oaxaca",127,0
+"OAX","2021",142,"Guerreros de Oaxaca",99,-43
+"OAX","2022",114,"Guerreros de Oaxaca",118,4
+"OAX","2023",118,"Guerreros de Oaxaca",118,0
+"OAX","2024",112,"Guerreros de Oaxaca",112,0
+"OAX","2025",97,"Guerreros de Oaxaca",97,0
+"PUE","2019",118,"Pericos de Puebla",118,0
+"PUE","2021",136,"Pericos de Puebla",135,-1
+"PUE","2022",158,"Pericos de Puebla",114,-44
+"PUE","2023",128,"Pericos de Puebla",128,0
+"PUE","2024",114,"Pericos de Puebla",114,0
+"PUE","2025",122,"Pericos de Puebla",122,0
+"QRO","2024",128,"Conspiradores de Queretaro",128,0
+"QRO","2025",146,"Conspiradores de Queretaro",146,0
+"SLT","2019",105,"Saraperos de Saltillo",105,0
+"SLT","2021",147,"Saraperos de Saltillo",109,-38
+"SLT","2022",127,"Saraperos de Saltillo",103,-24
+"SLT","2023",108,"Saraperos de Saltillo",108,0
+"SLT","2024",105,"Saraperos de Saltillo",105,0
+"SLT","2025",120,"Saraperos de Saltillo",120,0
+"TAB","2019",77,"Olmecas de Tabasco",77,0
+"TAB","2021",86,"Olmecas de Tabasco",77,-9
+"TAB","2022",78,"Olmecas de Tabasco",77,-1
+"TAB","2023",68,"Olmecas de Tabasco",68,0
+"TAB","2024",62,"Olmecas de Tabasco",62,0
+"TAB","2025",65,"Olmecas de Tabasco",65,0
+"TIG","2019",68,"Tigres de Quintana Roo",68,0
+"TIG","2021",100,"Tigres de Quintana Roo",72,-28
+"TIG","2022",77,"Tigres de Quintana Roo",79,2
+"TIG","2023",88,"Tigres de Quintana Roo",88,0
+"TIG","2024",65,"Tigres de Quintana Roo",65,0
+"TIG","2025",70,"Tigres de Quintana Roo",70,0
+"TIJ","2019",80,"Toros de Tijuana",80,0
+"TIJ","2021",88,"Toros de Tijuana",94,6
+"TIJ","2022",86,"Toros de Tijuana",72,-14
+"TIJ","2023",86,"Toros de Tijuana",86,0
+"TIJ","2024",76,"Toros de Tijuana",76,0
+"TIJ","2025",80,"Toros de Tijuana",80,0
+"VER","2021",90,"El Aguila de Veracruz",92,2
+"VER","2022",101,"El Aguila de Veracruz",83,-18
+"VER","2023",76,"El Aguila de Veracruz",76,0
+"VER","2024",89,"El Aguila de Veracruz",89,0
+"VER","2025",87,"El Aguila de Veracruz",87,0
+"YUC","2019",74,"Leones de Yucatan",74,0
+"YUC","2021",72,"Leones de Yucatan",84,12
+"YUC","2022",73,"Leones de Yucatan",62,-11
+"YUC","2023",72,"Leones de Yucatan",72,0
+"YUC","2024",75,"Leones de Yucatan",75,0
+"YUC","2025",70,"Leones de Yucatan",70,0
