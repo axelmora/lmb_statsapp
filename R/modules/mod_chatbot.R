@@ -521,40 +521,26 @@ Responde ahora la siguiente pregunta del usuario siguiendo TODAS estas reglas.
 
 chatbotUI <- function(id) {
   ns <- NS(id)
-  
+
   tagList(
     div(
       id = ns("chat-container"),
-      style = "padding:15px;",
-      
+      div(class = "lmb-chat-box", uiOutput(ns("chat_history"))),
+
       div(
-        style = "height:420px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:6px; background:white;",
-        uiOutput(ns("chat_history"))
+        class = "lmb-chat-suggest",
+        actionButton(ns("sug1"), "Top 5 HR en 2024",       class = "btn btn-outline-primary btn-sm"),
+        actionButton(ns("sug2"), "Líder de HR 2023",       class = "btn btn-outline-primary btn-sm"),
+        actionButton(ns("sug3"), "Mejores pitchers 2023",  class = "btn btn-outline-primary btn-sm"),
+        actionButton(ns("sug4"), "wOBA líderes 2024",      class = "btn btn-outline-primary btn-sm")
       ),
-      
-      br(),
-      
-      # Sugerencias simples
+
       div(
-        style="margin-bottom:10px;",
-        tags$span("Sugerencias:", style="font-weight:bold;"),
-        div(
-          style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;",
-          actionButton(ns("sug1"), "Top 5 HR en 2024", class="btn btn-outline-primary btn-sm"),
-          actionButton(ns("sug2"), "Líder de HR 2023", class="btn btn-outline-primary btn-sm"),
-          actionButton(ns("sug3"), "Mejores pitchers 2023", class="btn btn-outline-primary btn-sm"),
-          actionButton(ns("sug4"), "wOBA líderes 2024", class="btn btn-outline-primary btn-sm")
-        )
-      ),
-      
-      div(
-        style = "display:flex; gap:10px;",
+        class = "lmb-chat-input",
         textAreaInput(
-          ns("msg"), 
-          NULL,
+          ns("msg"), NULL,
           placeholder = "Escribe tu pregunta aquí...",
-          width = "100%", 
-          rows = 2
+          width = "100%", rows = 2
         ),
         actionButton(ns("send"), "Enviar", class = "btn btn-primary")
       )
@@ -573,41 +559,13 @@ chatbotServer <- function(id, datasets) {
     history <- reactiveVal(list())
     
     bubble <- function(text, role = "assistant") {
-      if (role == "user") {
-        div(
-          style="
-            background:#d7e3ff;
-            margin:8px 0;
-            padding:10px 14px;
-            border-radius:12px;
-            max-width:80%;
-            margin-left:auto;
-            font-size:15px;
-            white-space:pre-wrap;
-          ",
-          HTML(text)
-        )
-      } else {
-        div(
-          style="
-            background:white;
-            margin:8px 0;
-            padding:10px 14px;
-            border-radius:12px;
-            max-width:80%;
-            margin-right:auto;
-            border:1px solid #eee;
-            font-size:15px;
-            white-space:pre-wrap;
-          ",
-          HTML(text)
-        )
-      }
+      div(class = paste("lmb-bubble", if (role == "user") "user" else "assistant"),
+          HTML(text))
     }
-    
+
     output$chat_history <- renderUI({
       msgs <- history()
-      if (length(msgs) == 0) return(div("Bienvenido al asistente LMB."))
+      if (length(msgs) == 0) return(div(class = "lmb-bubble assistant", "¡Hola! Soy el asistente de la LMB. Pregúntame por líderes, pitchers, wOBA y más."))
       tagList(lapply(msgs, function(m) bubble(m$text, m$role)))
     })
     

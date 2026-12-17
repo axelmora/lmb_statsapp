@@ -1,14 +1,9 @@
 ui_team_stats <- function(id) {
   ns <- NS(id)
-  fluidRow(
-    column(
-      12,
-      tabsetPanel(
-        id = ns("tabsetpanel2"),
-        tabPanel("Hitting",  reactableOutput(ns("hitting_table"))),
-        tabPanel("Pitching", reactableOutput(ns("pitching_table"))),
-        tabPanel("Fielding", reactableOutput(ns("fielding_table")))
-      )
-    )
+  bslib::navset_pill(
+    id = ns("team_stat_tabs"),
+    bslib::nav_panel("Bateo",   lmb_card(NULL, reactableOutput(ns("hitting_table")))),
+    bslib::nav_panel("Pitcheo", lmb_card(NULL, reactableOutput(ns("pitching_table")))),
+    bslib::nav_panel("Fildeo",  lmb_card(NULL, reactableOutput(ns("fielding_table"))))
   )
 }

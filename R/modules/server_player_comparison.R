@@ -142,7 +142,7 @@ playerComparisonServer <- function(
 
       if (identical(input$player1, input$player2)) {
         showNotification(
-          "⚠ Please select two different players to compare!",
+          "⚠ Selecciona dos jugadores distintos para comparar.",
           type = "warning",
           duration = 5
         )
@@ -185,7 +185,7 @@ playerComparisonServer <- function(
                   if (is.na(value) || is.na(opponent_value)) return("")
 
                   if (value > opponent_value) {
-                    "background-color: #D4EDDA;"
+                    "background-color: #DCFCE7; color: #166534; font-weight: 700;"
                   } else {
                     ""
                   }
@@ -195,7 +195,7 @@ playerComparisonServer <- function(
             player_cols
           ),
           list(
-            Stats = colDef(name = "Statistic", align = "center")
+            Stats = colDef(name = "Estadística", align = "center", style = list(fontWeight = 600, color = "#64748B"))
           )
         ),
         pagination = FALSE,
@@ -282,7 +282,7 @@ playerComparisonServer <- function(
 
       if (identical(input$pitcher1, input$pitcher2)) {
         showNotification(
-          "⚠ Please select two different pitchers to compare!",
+          "⚠ Selecciona dos pitchers distintos para comparar.",
           type = "warning",
           duration = 5
         )
@@ -356,21 +356,21 @@ playerComparisonServer <- function(
                     if (is.na(wp) || is.na(opponent_wp)) return("")
 
                     if (wp > opponent_wp) {
-                      "background-color: #D4EDDA;"
+                      "background-color: #DCFCE7; color: #166534; font-weight: 700;"
                     } else {
                       ""
                     }
 
                   } else if (stat_name %in% lower_is_better) {
                     if (value < opponent_value) {
-                      "background-color: #D4EDDA;"
+                      "background-color: #DCFCE7; color: #166534; font-weight: 700;"
                     } else {
                       ""
                     }
 
                   } else {
                     if (value > opponent_value) {
-                      "background-color: #D4EDDA;"
+                      "background-color: #DCFCE7; color: #166534; font-weight: 700;"
                     } else {
                       ""
                     }
@@ -381,7 +381,7 @@ playerComparisonServer <- function(
             pitcher_cols
           ),
           list(
-            Stats = colDef(name = "Statistic", align = "center")
+            Stats = colDef(name = "Estadística", align = "center", style = list(fontWeight = 600, color = "#64748B"))
           )
         ),
         pagination = FALSE,

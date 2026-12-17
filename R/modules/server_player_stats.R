@@ -43,7 +43,7 @@ server_player_stats <- function(id, datasets, filters) {
         highlight      = TRUE,
         striped        = TRUE,
         compact        = TRUE,
-        height         = 760,
+        height         = 640,
         defaultPageSize = 25,
         showPageSizeOptions = TRUE,
         pageSizeOptions = c(25, 50, 100, 200, 500),

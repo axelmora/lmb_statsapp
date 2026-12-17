@@ -5,85 +5,58 @@
 # ---- UI ----
 ui_reports <- function(id) {
   ns <- NS(id)
-  fluidRow(
-    column(
-      width = 12,
-      tabsetPanel(
-        id = "tabsetpanel4",
-        
-        tabPanel(
-          "Player Stats",
-          fluidRow(   # <-- wrap in a fluidRow so columns align
-            column(
-              width = 4,   # wider so controls fit nicely
-              box(
-                title = "Report Settings",
-                status = "primary",
-                solidHeader = TRUE,
-                width = 12,
-                selectInput(ns("data_source"), "Select Data Source:",
-                            choices = c("Player Stats", "Team Stats")),
-                uiOutput(ns("field_selector")),
-                uiOutput(ns("filters_ui")),
-                selectInput(ns("sort_field"), "Sort By:", choices = NULL),
-                radioButtons(ns("sort_order"), "Order:",
-                             choices = c("Ascending" = "asc", "Descending" = "desc"),
-                             inline = TRUE),
-                numericInput(ns("num_records"), "Number of Records:",
-                             value = 20, min = 5, max = 500, step = 5),
-                checkboxInput(ns("include_chart"), "Include Chart", TRUE),
-                downloadButton(ns("download_pdf"), "Download PDF", class = "btn-success")
-              )
-            ),
-            column(
-              width = 8,
-              box(
-                title = "Report Preview",
-                status = "info",
-                solidHeader = TRUE,
-                width = 12,
-                reactableOutput(ns("preview_table")),
-                plotOutput(ns("chart_preview"))
-              )
-            )
-          )
+
+  bslib::navset_pill(
+    id = ns("report_tabs"),
+
+    bslib::nav_panel(
+      "Reporte de stats",
+      bslib::layout_columns(
+        col_widths = c(4, 8),
+        lmb_card(
+          "Configuración del reporte",
+          selectInput(ns("data_source"), "Fuente de datos:",
+                      choices = c("Player Stats", "Team Stats")),
+          uiOutput(ns("field_selector")),
+          uiOutput(ns("filters_ui")),
+          selectInput(ns("sort_field"), "Ordenar por:", choices = NULL),
+          radioButtons(ns("sort_order"), "Orden:",
+                       choices = c("Ascendente" = "asc", "Descendente" = "desc"),
+                       inline = TRUE),
+          numericInput(ns("num_records"), "Número de registros:",
+                       value = 20, min = 5, max = 500, step = 5),
+          checkboxInput(ns("include_chart"), "Incluir gráfica", TRUE),
+          downloadButton(ns("download_pdf"), "Descargar PDF", class = "btn-success")
         ),
-        
-        tabPanel(
-          "Hitting vs Pitching",
-          fluidRow(
-            column(
-              width = 4,
-              box(
-                title = "Chart Settings",
-                status = "primary",
-                solidHeader = TRUE,
-                width = 12,
-                selectInput(ns("x_var"), "X Axis:", choices = NULL),
-                selectInput(ns("y_var"), "Y Axis:", choices = NULL),
-                selectInput(ns("color_var"), "Color By:", 
-                            choices = c("Winning % (wPct)" = "wPct")),
-                selectInput(ns("year_filter"), "Select Year:",
-                            choices = 2024:2025, selected = 2025),
-                uiOutput(ns("team_filter")),
-                actionButton(ns("generate_chart"), "Generate Chart", class = "btn-primary"),
-                br(), br(),
-                downloadButton(ns("download_chart"), "Download Chart", class = "btn-success")
-              )
-            ),
-            column(
-              width = 8,
-              box(
-                title = "Dynamic Chart",
-                status = "info",
-                solidHeader = TRUE,
-                width = 12,
-                plotOutput(ns("dynamic_chart"), height = "600px")
-              )
-            )
-          )
+        lmb_card(
+          "Vista previa",
+          reactableOutput(ns("preview_table")),
+          plotOutput(ns("chart_preview"))
+        )
+      )
+    ),
+
+    bslib::nav_panel(
+      "Bateo vs Pitcheo",
+      bslib::layout_columns(
+        col_widths = c(4, 8),
+        lmb_card(
+          "Configuración de la gráfica",
+          selectInput(ns("x_var"), "Eje X:", choices = NULL),
+          selectInput(ns("y_var"), "Eje Y:", choices = NULL),
+          selectInput(ns("color_var"), "Color por:",
+                      choices = c("% de victorias (wPct)" = "wPct")),
+          selectInput(ns("year_filter"), "Temporada:",
+                      choices = 2024:2025, selected = 2025),
+          uiOutput(ns("team_filter")),
+          actionButton(ns("generate_chart"), "Generar gráfica", class = "btn-primary"),
+          br(), br(),
+          downloadButton(ns("download_chart"), "Descargar gráfica", class = "btn-success")
         ),
-        tabPanel("")
+        lmb_card(
+          "Gráfica dinámica",
+          plotOutput(ns("dynamic_chart"), height = "600px")
+        )
       )
     )
   )

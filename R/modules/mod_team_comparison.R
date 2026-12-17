@@ -44,45 +44,23 @@ hitting_higher_is_better <- c(
 # =============================================================================
 teamComparisonUI <- function(id) {
   ns <- NS(id)
-  
+
   tagList(
-    # --- controls row --------------------------------------------------------
-    fluidRow(
-      column(
-        width = 4,
-        selectInput(
-          ns("hit_var"),
-          label   = "Hitting Variable (Y axis)",
-          choices = hitting_vars,
-          selected = "OPS"
-        )
-      ),
-      column(
-        width = 4,
-        selectInput(
-          ns("pit_var"),
-          label   = "Pitching Variable (X axis)",
-          choices = pitching_vars,
-          selected = "ERA"
-        )
-      ),
-      column(
-        width = 4,
-        sliderInput(
-          ns("logo_size"),
-          label = "Logo size",
-          min = 0.02, max = 0.12, value = 0.06, step = 0.01
-        )
-      )
+    lmb_toolbar(
+      lmb_field(selectInput(
+        ns("hit_var"), "Bateo (eje Y)",
+        choices = hitting_vars, selected = "OPS"
+      )),
+      lmb_field(selectInput(
+        ns("pit_var"), "Pitcheo (eje X)",
+        choices = pitching_vars, selected = "ERA"
+      )),
+      lmb_field(sliderInput(
+        ns("logo_size"), "Tamaño de logos",
+        min = 0.02, max = 0.12, value = 0.06, step = 0.01
+      ))
     ),
-    
-    # --- plot ----------------------------------------------------------------
-    fluidRow(
-      column(
-        width = 12,
-        plotOutput(ns("scatter_plot"), height = "600px")
-      )
-    )
+    lmb_card(NULL, plotOutput(ns("scatter_plot"), height = "620px"), full_screen = TRUE)
   )
 }
 
@@ -122,7 +100,7 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
         inner_join(pit_sel, by = "Team") |>
         left_join(ref |> select(Team_full, Team_short, Abbr, TeamId),
                   by = c("Team" = "Team_full")) |>
-        left_join(stan_lmb |> select(Team, wPct),
+        left_join(lmb_std |> select(Team, wPct),
                   by = c("Team_short" = "Team")) |>
         mutate(
           wPct    = as.numeric(wPct),
@@ -150,31 +128,31 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       
       if (pit_low && hit_high) {
         list(
-          top_left     = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          top_right    = list(label = "Great Offense,\nPoor Pitching", color = "darkorange", face = "italic"),
-          bot_left     = list(label = "Great Pitching,\nWeak Offense", color = "darkorange", face = "italic"),
-          bot_right    = list(label = "Weak Teams",               color = "red",       face = "bold")
+          top_left     = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
+          top_right    = list(label = "Gran ofensiva,\npitcheo débil", color = "#B45309", face = "italic"),
+          bot_left     = list(label = "Gran pitcheo,\nofensiva débil", color = "#B45309", face = "italic"),
+          bot_right    = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold")
         )
       } else if (!pit_low && hit_high) {
         list(
-          top_left     = list(label = "Good Offense,\nLow Pitching stat", color = "darkorange", face = "italic"),
-          top_right    = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          bot_left     = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          bot_right    = list(label = "High Pitching stat,\nWeak Offense", color = "darkorange", face = "italic")
+          top_left     = list(label = "Buena ofensiva,\npitcheo bajo", color = "#B45309", face = "italic"),
+          top_right    = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
+          bot_left     = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
+          bot_right    = list(label = "Pitcheo alto,\nofensiva débil", color = "#B45309", face = "italic")
         )
       } else if (pit_low && !hit_high) {
         list(
-          top_left     = list(label = "Great Pitching,\nHigh hit stat",   color = "darkorange", face = "italic"),
-          top_right    = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          bot_left     = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          bot_right    = list(label = "Great Offense,\nPoor Pitching",     color = "darkorange", face = "italic")
+          top_left     = list(label = "Gran pitcheo,\nbateo alto",   color = "#B45309", face = "italic"),
+          top_right    = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
+          bot_left     = list(label = "Equipos fuertes",             color = "#15803D", face = "bold"),
+          bot_right    = list(label = "Gran ofensiva,\npitcheo débil",     color = "#B45309", face = "italic")
         )
       } else {
         list(
-          top_left     = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          top_right    = list(label = "High stat,\nWeak Pitching",color = "darkorange", face = "italic"),
-          bot_left     = list(label = "Good Pitching,\nLow hit stat", color = "darkorange", face = "italic"),
-          bot_right    = list(label = "Strong Teams",             color = "darkgreen", face = "bold")
+          top_left     = list(label = "Equipos débiles",               color = "#DC2626",       face = "bold"),
+          top_right    = list(label = "Stat alta,\npitcheo débil",color = "#B45309", face = "italic"),
+          bot_left     = list(label = "Buen pitcheo,\nbateo bajo", color = "#B45309", face = "italic"),
+          bot_right    = list(label = "Equipos fuertes",             color = "#15803D", face = "bold")
         )
       }
     })
@@ -186,12 +164,12 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       pit_col <- input$pit_var
       hit_col <- input$hit_var
       
-      x_hint <- if (pit_col %in% pitching_lower_is_better) " (Lower = Better)" else " (Higher = Better)"
-      y_hint <- if (hit_col %in% hitting_higher_is_better) " (Higher = Better)" else " (Lower = Better)"
+      x_hint <- if (pit_col %in% pitching_lower_is_better) " (menor = mejor)" else " (mayor = mejor)"
+      y_hint <- if (hit_col %in% hitting_higher_is_better) " (mayor = mejor)" else " (menor = mejor)"
       
       list(
-        x = paste0("Team ", pit_col, x_hint),
-        y = paste0("Team ", hit_col, y_hint)
+        x = paste0(pit_col, " del equipo", x_hint),
+        y = paste0(hit_col, " del equipo", y_hint)
       )
     })
     
@@ -225,13 +203,13 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
         
         # Colored quadrants
         geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf),
-                  fill = "#c7f9cc", alpha = 0.2, inherit.aes = FALSE) +
+                  fill = "#BBF7D0", alpha = 0.28, inherit.aes = FALSE) +
         geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf),
-                  fill = "#fff3cd", alpha = 0.2, inherit.aes = FALSE) +
+                  fill = "#FDE68A", alpha = 0.28, inherit.aes = FALSE) +
         geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y),
-                  fill = "#fff3cd", alpha = 0.2, inherit.aes = FALSE) +
+                  fill = "#FDE68A", alpha = 0.28, inherit.aes = FALSE) +
         geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y),
-                  fill = "#ffe5ec", alpha = 0.2, inherit.aes = FALSE) +
+                  fill = "#FECACA", alpha = 0.28, inherit.aes = FALSE) +
         
         # Team abbreviation colored by winning % (drawn first, at the data point)
         geom_text(aes(color = wPct),
@@ -244,8 +222,8 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
                             size = logo_sz, by = "width", inherit.aes = TRUE) +
         
         # Reference lines
-        geom_vline(xintercept = mean_x, linetype = "dashed", color = "gray50") +
-        geom_hline(yintercept = mean_y, linetype = "dashed", color = "gray50") +
+        geom_vline(xintercept = mean_x, linetype = "dashed", color = "#94A3B8") +
+        geom_hline(yintercept = mean_y, linetype = "dashed", color = "#94A3B8") +
         
         # Quadrant annotations
         annotate("text",
@@ -278,25 +256,20 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
                  size = 3.5) +
         
         # Color scale by winning %
-        scale_color_gradient(low = "red", high = "darkgreen", na.value = "gray70") +
+        scale_color_gradient(low = lmb_pal$bad, high = lmb_pal$good, na.value = "#94A3B8") +
         
         # Labels
         labs(
-          title    = paste0("LMB Teams: ", input$pit_var, " vs ", input$hit_var,
-                            " (Colored by Winning %)"),
-          subtitle = "Colored quadrants based on team profile  |  Dashed lines = league avg",
+          title    = paste0("Equipos LMB: ", input$pit_var, " vs ", input$hit_var),
+          subtitle = "Color = % de victorias  |  Líneas punteadas = promedio de la liga",
           x        = al$x,
           y        = al$y,
-          color    = "Win %"
+          color    = "% victorias"
         ) +
-        theme_minimal(base_size = 13) +
-        theme(
-          plot.title    = element_text(face = "bold"),
-          plot.subtitle = element_text(color = "gray40"),
-          legend.position = "right"
-        )
+        theme_lmb(base_size = 13) +
+        theme(legend.position = "right")
       
       p
-    })
+    }, bg = "transparent", res = 110)
   })
 }

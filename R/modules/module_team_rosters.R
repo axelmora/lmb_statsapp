@@ -1,7 +1,7 @@
 # R/modules/module_team_rosters.R
 ui_rosters <- function(id) {
   ns <- NS(id)
-  fluidRow(column(12, reactableOutput(ns("rosters_table"))))
+  lmb_card(NULL, reactableOutput(ns("rosters_table")))
 }
 
 server_rosters <- function(id, rosters_data, filters) {
@@ -10,8 +10,8 @@ server_rosters <- function(id, rosters_data, filters) {
       req(filters$team())
       df <- rosters_data
       if (filters$team() != "All") df <- df %>% filter(Team == filters$team())
-      reactable(df, 
-                searchable = TRUE, 
+      reactable(df,
+                searchable = TRUE,
                 sortable = TRUE,
                 groupBy = "position_group",
                 highlight      = TRUE,
@@ -19,15 +19,12 @@ server_rosters <- function(id, rosters_data, filters) {
                 compact        = TRUE,
                 defaultPageSize = 25,
                 columns = list(
-                  Number = colDef(width = 70),
-                  Name = colDef(width = 200),
-                  Team = colDef(width = 230),
-                  `Birth Country` = colDef(width = 200)
+                  Number = colDef(minWidth = 70),
+                  Name = colDef(minWidth = 180),
+                  Team = colDef(minWidth = 190),
+                  `Birth Country` = colDef(minWidth = 160)
                 )
       )
     })
   })
 }
-
-
-

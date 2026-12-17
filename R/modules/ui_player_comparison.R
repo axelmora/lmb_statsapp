@@ -2,121 +2,62 @@
 # Player Comparison - UI Module
 # ======================================================
 
-playerComparisonUI <- function(id) {
+# Bloque reutilizable: dos jugadores lado a lado + modo de comparación
+.cmp_block <- function(ns, kind, mode_id, p1, p2, s1, s2, table_id, label) {
+  mode_cond <- sprintf("input['%s'] == 'season'", ns(mode_id))
 
+  col_for <- function(num, p_id, s_id) {
+    div(
+      class = "lmb-vs-col",
+      h6(paste(label, num)),
+      selectizeInput(
+        ns(p_id), NULL, choices = NULL, width = "100%",
+        options = list(placeholder = "Escribe un nombre...")
+      ),
+      conditionalPanel(
+        condition = mode_cond,
+        selectInput(ns(s_id), "Temporada", choices = NULL, width = "100%")
+      )
+    )
+  }
+
+  tagList(
+    lmb_toolbar(
+      lmb_field(
+        radioButtons(
+          ns(mode_id), "Modo",
+          choices = c("Una temporada" = "season", "Carrera" = "career"),
+          selected = "season", inline = TRUE
+        )
+      )
+    ),
+    bslib::layout_columns(
+      col_widths = c(6, 6),
+      col_for(1, p1, s1),
+      col_for(2, p2, s2)
+    ),
+    div(style = "height: 0.7rem;"),
+    lmb_card(NULL, reactableOutput(ns(table_id)))
+  )
+}
+
+playerComparisonUI <- function(id) {
   ns <- NS(id)
 
-  tabsetPanel(
+  bslib::navset_pill(
     id = ns("comparison_tabs"),
 
-    # --------------------------------------------------
-    # HITTERS
-    # --------------------------------------------------
-    tabPanel(
-      "Hitters",
-
-      radioButtons(
-        ns("hitter_mode"),
-        "Comparison mode",
-        choices = c("Single Season" = "season", "Career" = "career"),
-        selected = "season",
-        inline = TRUE
-      ),
-
-      fluidRow(
-        column(
-          6,
-          selectizeInput(
-            ns("player1"),
-            "Select Player 1",
-            choices = NULL,
-            options = list(placeholder = "Type a name...")
-          ),
-          conditionalPanel(
-            condition = sprintf("input['%s'] == 'season'", ns("hitter_mode")),
-            selectInput(
-              ns("season1"),
-              "Season",
-              choices = NULL
-            )
-          )
-        ),
-
-        column(
-          6,
-          selectizeInput(
-            ns("player2"),
-            "Select Player 2",
-            choices = NULL,
-            options = list(placeholder = "Type a name...")
-          ),
-          conditionalPanel(
-            condition = sprintf("input['%s'] == 'season'", ns("hitter_mode")),
-            selectInput(
-              ns("season2"),
-              "Season",
-              choices = NULL
-            )
-          )
-        )
-      ),
-
-      reactableOutput(ns("hitter_comparison_table"))
+    bslib::nav_panel(
+      "Bateadores",
+      .cmp_block(ns, "hit", "hitter_mode", "player1", "player2",
+                 "season1", "season2", "hitter_comparison_table", "Bateador")
     ),
 
-    # --------------------------------------------------
-    # PITCHERS
-    # --------------------------------------------------
-    tabPanel(
+    bslib::nav_panel(
       "Pitchers",
-
-      radioButtons(
-        ns("pitcher_mode"),
-        "Comparison mode",
-        choices = c("Single Season" = "season", "Career" = "career"),
-        selected = "season",
-        inline = TRUE
-      ),
-
-      fluidRow(
-        column(
-          6,
-          selectizeInput(
-            ns("pitcher1"),
-            "Select Pitcher 1",
-            choices = NULL,
-            options = list(placeholder = "Type a name...")
-          ),
-          conditionalPanel(
-            condition = sprintf("input['%s'] == 'season'", ns("pitcher_mode")),
-            selectInput(
-              ns("pitcher_season1"),
-              "Season",
-              choices = NULL
-            )
-          )
-        ),
-
-        column(
-          6,
-          selectizeInput(
-            ns("pitcher2"),
-            "Select Pitcher 2",
-            choices = NULL,
-            options = list(placeholder = "Type a name...")
-          ),
-          conditionalPanel(
-            condition = sprintf("input['%s'] == 'season'", ns("pitcher_mode")),
-            selectInput(
-              ns("pitcher_season2"),
-              "Season",
-              choices = NULL
-            )
-          )
-        )
-      ),
-
-      reactableOutput(ns("pitcher_comparison_table"))
+      .cmp_block(ns, "pit", "pitcher_mode", "pitcher1", "pitcher2",
+                 "pitcher_season1", "pitcher_season2",
+                 "pitcher_comparison_table", "Pitcher")
     )
   )
 }

@@ -1,84 +1,42 @@
 ui_game_pace <- function(id) {
   ns <- NS(id)
-  fluidRow( 
-    valueBox(
-      value = textOutput(ns("hits9")),
-      subtitle = 'Hits per 9 innings',
-      color = "primary"
+  tagList(
+    bslib::layout_column_wrap(
+      width = "170px", fill = FALSE,
+      lmb_kpi("Hits por 9 innings",   textOutput(ns("hits9")),      "baseball-bat-ball"),
+      lmb_kpi("Carreras por 9 innings", textOutput(ns("runs9")),    "bullseye"),
+      lmb_kpi("Pitcheos por pitcher", textOutput(ns("pitches")),    "hand"),
+      lmb_kpi("Tiempo por pitcheo (s)", textOutput(ns("time_pitch")), "stopwatch"),
+      lmb_kpi("Tiempo por PA (s)",    textOutput(ns("time_pa")),    "clock"),
+      lmb_kpi("Duración del juego",   textOutput(ns("time_game")),  "hourglass-half")
     ),
-    valueBox(
-      value = textOutput(ns("runs9")),
-      subtitle = "Runs per 9 innings",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("pitches")),
-      subtitle = "Pitches per pitcher",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_pitch")),
-      subtitle = "Time per pitch (Sec)",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_pa")),
-      subtitle = "Time per PA (Sec)",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_game")),
-      subtitle = "Game time",
-      color = "primary"
-    ),     
-    DTOutput(ns("game_pace_table"))
+    div(style = "height: 0.7rem;"),
+    lmb_card("Ritmo por estadio", DTOutput(ns("game_pace_table")))
   )
 }
 
 server_game_pace <- function(id, pace_venue_data, pace_data) {
   moduleServer(id, function(input, output, session) {
     output$game_pace_table <- renderDT({
-    datatable(
-      pace_venue_data
-      ,escape = FALSE
-      ,rownames = FALSE
-      ,options = list(
-        dom = 't'
-        ,pageLength = 21
-        ,scrollX = FALSE
-        ,columnDefs = list(list(targets = 0, width = '150x')
-                           ,list(targets = 1, width = '200px')
-                           ,list(targets = c(2:7), width = '5px')
-                           ,list(targets = "_all", className = 'dt-left')
+      lmb_dt(
+        pace_venue_data,
+        page_length = 21,
+        scroll_x = FALSE,
+        escape = FALSE,
+        column_defs = list(
+          list(targets = 0, width = "150px"),
+          list(targets = 1, width = "200px"),
+          list(targets = c(2:7), width = "5px"),
+          list(targets = "_all", className = "dt-left")
         )
-        ,scrollX = FALSE
       )
-    )
-  })
-  
-  output$hits9 <- renderText({
-    pace_data$`Hits/9in`
-  })
-  
-  output$runs9 <- renderText({
-    pace_data$`Runs/9in`
-  })
-  
-  output$pitches <- renderText({
-    pace_data$`Pitches/Pitcher`
-  })
-  
-  output$time_pitch <- renderText({
-    pace_data$`Time/Pitch`
-  })
-  
-  output$time_pa <- renderText({
-    pace_data$`Time/PA`
-  })
-  
-  output$time_game <- renderText({
-    format(pace_data$`Time/9inGame`)
-  })
-    
+    })
+
+    output$hits9      <- renderText({ pace_data$`Hits/9in` })
+    output$runs9      <- renderText({ pace_data$`Runs/9in` })
+    output$pitches    <- renderText({ pace_data$`Pitches/Pitcher` })
+    output$time_pitch <- renderText({ pace_data$`Time/Pitch` })
+    output$time_pa    <- renderText({ pace_data$`Time/PA` })
+    output$time_game  <- renderText({ format(pace_data$`Time/9inGame`) })
   })
 }
