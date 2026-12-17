@@ -22,7 +22,12 @@ options(
   shiny.suppressDuplicateIDs = TRUE
 )
 
-# ---- Data ----
+# ---- Data access (single source: data/lmb_gold.duckdb, read-only) ----
+source("R/data_access.R")
+gold_problems <- validate_gold()
+onStop(db_close)
+
+# ---- Legacy data (v3 .rds) - removed module by module during migration ----
 team_hitting <- readRDS("data/cache/team_hitting.rds")
 team_pitching <- readRDS("data/cache/team_pitching.rds")
 team_fielding <- readRDS("data/cache/team_fielding.rds")
@@ -324,4 +329,22 @@ server <- function(input, output, session) {
 }
 
 # ---- Run App ----
-shinyApp(ui = ui, server = server)
+# If the Gold snapshot is missing or incomplete, show what is wrong instead
+# of failing inside a module.
+data_error_ui <- bslib::page_fillable(
+  theme = lmb_theme(),
+  lang  = "es",
+  bslib::card(
+    class = "m-4",
+    bslib::card_header(tagList(icon("triangle-exclamation"), "No se pudieron cargar los datos")),
+    p("La app no puede iniciar porque el archivo de datos no está completo:"),
+    tags$ul(lapply(gold_problems, tags$li)),
+    p(class = "text-muted", "Revisa que data/lmb_gold.duckdb sea el snapshot correcto y reinicia la app.")
+  )
+)
+
+if (length(gold_problems)) {
+  shinyApp(ui = data_error_ui, server = function(input, output, session) NULL)
+} else {
+  shinyApp(ui = ui, server = server)
+}
