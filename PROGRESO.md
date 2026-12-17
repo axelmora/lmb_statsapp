@@ -1,0 +1,154 @@
+# Progreso: migración a DuckDB Gold y mejoras de UI
+
+Rama: `migrate-duckdb-gold` (sin push). Encargo: `migration_ui_enhancements.md`.
+Decisiones aprobadas (D1–D12): `docs/migration_plan.md`.
+
+Cada paso deja la app arrancando y las pruebas en verde. Al terminar un paso
+se anota aquí: fase, paso, commit y archivos modificados. Un commit no puede
+incluir su propio hash: cada paso aparece como "este commit" y el paso
+siguiente lo reemplaza por el hash.
+
+## Resumen
+
+| Fase | Estado | Commits |
+|------|--------|---------|
+| 0. Plan y decisiones | Hecha | `6c5641d`, `28b22a8`, `0c1ee8a` |
+| 1. Capa de datos y lectura desde Gold | Hecha | `d6a4c9c` … `019a231` |
+| 2. Pruebas y reporte de paridad v3 vs Gold | Hecha | `07ab1f7`, `6e00b52` |
+| 3. Paleta única y tablas homogéneas | Hecha | `6a09308`, `d990973` |
+| 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
+| 5. Verificación, limpieza y documentación | Hecha | `a3e6cd2` … `f67ad95` |
+
+---
+
+## Fase 0: plan
+
+**0.1 Plan de migración** (`6c5641d`)
+- `docs/migration_plan.md`
+
+**0.2 Trabajo previo de bslib, guardado como base** (`28b22a8`)
+- `CAMBIOS.md`, `app.R`, `www/lmb.css`, `R/helpers/plotting.R`, `R/helpers/theme.R`
+- Todos los módulos de `R/modules/` que ya existían
+
+**0.3 Decisiones D1–D12 aprobadas** (`0c1ee8a`)
+- `docs/migration_plan.md`
+
+## Fase 1: lectura desde Gold
+
+**1.1 Capa de acceso a datos** (`d6a4c9c`): conexión de solo lectura a `data/lmb_gold.duckdb`, consultas con parámetros, validación del snapshot.
+- `R/data_access.R` (nuevo), `app.R`, `data/static/venue_capacity.csv` (nuevo, D9b), `renv.lock` (duckdb, DBI)
+
+**1.2 Jugadores** (`086f626`)
+- `R/data_access.R`, `R/helpers/format.R`, `R/modules/mod_player_filters.R`, `R/modules/server_player_stats.R`, `app.R`, `tests/testthat/setup.R`, `tests/testthat/test-modules.R`
+
+**1.3 Equipos y "Jugadores utilizados"** (`433a09b`, D8)
+- `R/modules/mod_team_filters.R`, `module_team_rosters.R`, `module_team_transactions.R`, `server_team_stats.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.4 Comparador de jugadores por player_id** (`83a9780`)
+- `R/data_access.R`, `R/modules/server_player_comparison.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.5 Comparador de equipos con selector de temporada** (`c000a55`)
+- `R/modules/mod_team_comparison.R`, `app.R`, `tests/testthat/test-modules.R`
+
+**1.6 Posiciones: zonas, liga, cabeza a cabeza y evolución** (`87b4789`, D4b)
+- `R/data_access.R`, `R/modules/mod_team_comparison.R`, `R/modules/module_standings.R`, `app.R`, pruebas
+
+**1.7 Game logs, ritmo, asistencia, guts y park factors** (`57053af`, D5a, D6a)
+- `R/data_access.R`, `module_att.R`, `module_game_logs.R`, `module_guts.R`, `module_pace_venue.R`, `app.R`, pruebas
+
+**1.8 Reportes** (`9a5470f`)
+- `R/modules/module_reports.R`, `app.R`, pruebas
+
+**1.9 Asistente e inicio; `app.R` deja de leer los `.rds` v3** (`019a231`)
+- `R/data_access.R`, `R/modules/mod_chatbot.R`, `app.R`, `tests/testthat/test-app.R` (nuevo), pruebas
+
+## Fase 2: pruebas y paridad
+
+**2.1 Pruebas de la capa de datos** (`07ab1f7`)
+- `R/data_access.R`, `tests/testthat/test-data_access.R` (nuevo), `renv.lock` (testthat y dependencias)
+
+**2.2 Reporte de paridad v3 vs Gold** (`6e00b52`)
+- `scripts/parity_v3_vs_gold.R` (nuevo), `docs/parity_report.md` (nuevo), `docs/parity/*.csv` (21 archivos)
+- Hallazgos para el ETL (no se tocó): GO de 2019 inconsistente; 110 W, 110 L y 44 SV acreditados a IDs de equipo; 4,431 filas de fildeo DH que solo están en v3; mWAR con diferencias de hasta 1.2.
+
+## Fase 3: diseño visual
+
+**3.1 Paleta única y `lmb_table()` para todas las tablas** (`6a09308`)
+- `R/helpers/theme.R`, `R/helpers/tables.R` (nuevo), `R/helpers/format.R`, `www/lmb.css`, `app.R`
+- Módulos: player stats, team stats, rosters, transactions, standings, h2h, game logs, att, pace, guts, reports, comparador, filtros
+- `tests/testthat/test-tables.R` (nuevo), `setup.R`, `test-modules.R`
+
+**3.2 Gráfica de comparación de equipos** (`d990973`)
+- `R/modules/mod_team_comparison.R`
+
+## Fase 4: funciones nuevas
+
+**4.1 Datos: mínimo de muestra, líderes, percentiles, búsqueda sin acentos** (`fe36e7a`)
+- `R/data_access.R`, `tests/testthat/test-phase4-data.R` (nuevo)
+
+**4.2 UI: filtros compartidos, líderes, perfil, vistas, CSV, URL compartible, glosario, pie de página** (`6e88048`)
+- Nuevos: `R/helpers/glossary.R`, `R/helpers/inputs.R`, `R/helpers/url_state.R`, `R/helpers/views.R`, `R/modules/module_leaders.R`, `R/modules/module_profile.R`
+- Modificados: `R/helpers/tables.R`, `R/modules/mod_player_filters.R`, `mod_team_filters.R`, `server_player_comparison.R`, `ui_player_comparison.R`, `server_player_stats.R`, `ui_player_stats.R`, `server_team_stats.R`, `ui_team_stats.R`, `app.R`, `www/lmb.css`, `tests/testthat/setup.R`, `test-modules.R`, `test-phase4-data.R`
+- Criterios de presentación: percentiles contra el mínimo de 30 IP / 100 PA cuando califican menos de 20; en líderes, las tasas con "Todos" usan el mínimo de 50 PA / 15 IP.
+- Limitaciones: equipos tienen vista "Ranking" en lugar de "Valor" (Gold no tiene WPA/LI de equipo); sin rol abridor/relevista (POS de pitcheo siempre "P").
+
+## Fase 5: verificación, limpieza y documentación
+
+**5.1 Pruebas, arranque y revisión de todas las pestañas** (`a3e6cd2`)
+- Pruebas: 236 verificaciones, 0 fallas (app 4, data_access 99, modules 71, phase4-data 47, tables 15).
+- La app arranca y no hay errores del servidor ni de JavaScript al recorrer las 19 vistas (pestañas y sub-pestañas) a 1440 px y 390 px.
+- Corregido: en Reportes, `PlayerId` salía con separador de miles; los encabezados largos se encimaban en Guts en teléfono.
+- Archivos: `R/helpers/tables.R`, `tests/testthat/test-tables.R`, `PROGRESO.md`
+- No verificado en el navegador: la respuesta del Asistente (requiere `OPENAI_API_KEY` y llama a un servicio externo), la descarga real del PDF y del CSV, y el botón de copiar enlace (el navegador sin interfaz no tiene portapapeles). El contenido del CSV sí está cubierto por pruebas.
+
+
+**5.2 Tiempos de arranque y de consultas** (`e11ea20`)
+- Arranque 1.06 s (línea base 1.07 s); datos en memoria 6.3 MB (línea base 24.8 MB, −75 %).
+- Todas las consultas principales por debajo de 25 ms. Detalle en `docs/benchmark.md`.
+- Archivos: `scripts/benchmark.R` (nuevo), `docs/benchmark.md` (nuevo), `PROGRESO.md`
+
+**5.3 Código muerto y archivos de datos sin uso** (`518ec7c`)
+- Eliminados (ningún archivo los cargaba o nadie llamaba a sus funciones): `R/global.R` (vacío), `R/modules/mod_filters.R`, `R/helpers/data_cleaning.R`, `R/helpers/utils.R`, `R/templates/report_template.Rmd`, `R/templates/Untitled-1.qmd`.
+- Funciones quitadas: `plot_woba_trend()` (`R/helpers/plotting.R`), `stat_col_defs()` e `ip_col_def()` (`R/helpers/format.R`), sustituidas por `lmb_table()`. Regla CSS sin uso `.lmb-cell-center`.
+- Archivos de datos sin uso: 65 en `data/cache/` (3.6 MB), enlistados en `docs/unused_data_files.md`. **No se borró ninguno.**
+- Archivos: `app.R`, `R/helpers/plotting.R`, `R/helpers/format.R`, `www/lmb.css`, `docs/unused_data_files.md` (nuevo), `PROGRESO.md`, y los seis eliminados.
+
+**5.4 Paquetes sin uso** (`3fd9154`)
+- Quitados de `app.R` y de `tests/testthat/setup.R`: `DT`, `gt`, `data.table`, `shinyWidgets`, `shinyjs`. Ninguna función de esos paquetes se llamaba.
+- `renv.lock`: se quitaron 11 paquetes que ya no usa nada (`DT`, `gt`, `shinydashboard`, `shinyjs`, `shinyWidgets`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`). No se agregó ni se actualizó ninguno. `data.table` sigue instalado porque lo necesita `plotly`.
+- `DESCRIPTION`: descripción y lista de paquetes actualizadas (quitaba `shinydashboard`, `tidyr`, `stringr`, etc.; faltaban `bslib`, `duckdb`, `DBI`, `plotly`…). renv lee ese archivo para decidir qué conservar.
+- El arranque no cambió de forma apreciable (1.05–1.20 s).
+- Archivos: `app.R`, `tests/testthat/setup.R`, `DESCRIPTION`, `renv.lock`, `PROGRESO.md`
+
+**5.5 README, notas de despliegue y CLAUDE.md** (`11a97d3`)
+- `README.md` reescrito en español: qué incluye la app, requisitos, cómo correrla, de dónde salen los datos, cómo reemplazar el snapshot (hay que reiniciar la app), pruebas y mediciones, y notas de despliegue (tamaño del snapshot de 64.5 MB, paquete de unos 70 MB, `duckdb` 1.5.0 y formato de almacenamiento `v1.0.0+`).
+- `.rscignore` (nuevo): deja fuera del despliegue `docs/`, `scripts/`, `tests/`, `cache/` de la raíz, `.RData`, CSV sueltos y **`.secrets`**. El paquete pasa de 210 archivos (82.7 MB) a 135 (70.1 MB).
+- `CLAUDE.md` actualizado a la arquitectura actual (capa de datos, filtros compartidos, `lmb_table`, URL compartible, pruebas, despliegue).
+- Hallazgo, no resuelto aquí: `.secrets/` contiene un token OAuth de Google del ETL y **está en git**. Ya no se sube a shinyapps.io; sacarlo del historial o revocarlo queda a decisión del dueño.
+- Archivos: `README.md`, `.rscignore` (nuevo), `CLAUDE.md` (nuevo en git), `tests/testthat/setup.R` (comentario), `PROGRESO.md`
+
+**5.6 `manifest.json` regenerado** (`f67ad95`)
+- Generado con `rsconnect::writeManifest(appPrimaryDoc = "app.R")` desde `renv.lock` (rsconnect 1.5.1, R 4.4.1).
+- El manifest anterior era de antes de la migración: **no incluía `duckdb` ni `DBI`**, así que un despliegue con él habría fallado.
+- Agregados: `duckdb` 1.5.0, `DBI`, y `testthat` con sus dependencias (están en `renv.lock`; el servidor los instala, pero la app no los carga).
+- Quitados (15): `bs4Dash`, `fresh`, `shinydashboard`, `shinythemes`, `waiter`, `DT`, `gt`, `shinyWidgets`, `shinyjs`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`.
+- Ningún paquete cambió de versión. Archivos registrados: de 163 a 135, sin `.secrets`.
+- Archivos: `manifest.json`, `PROGRESO.md`
+
+**5.7 Cierre de la Fase 5** (este commit)
+- Archivos: `PROGRESO.md`
+
+---
+
+## Pendiente (decisiones del dueño)
+
+Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
+
+- **`.secrets/` está en git**: contiene un token OAuth de Google del ETL. Conviene revocarlo y sacarlo del historial. Ya no se sube a shinyapps.io (`.rscignore`).
+- **`data/lmb_gold.duckdb` no está en git ni en `.gitignore`**: decidir si se ignora o se versiona (pesa 64.5 MB).
+- **Rama sin push ni merge**: `migrate-duckdb-gold` tiene todos los commits solo en local. Tampoco se ha desplegado.
+- **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): GO de 2019 inconsistente entre tablas; 110 W, 110 L y 44 SV acreditados a filas cuyo `PlayerId` es un ID de equipo; 4,431 filas de fildeo como DH que solo están en v3; muy pocos pitchers calificados por temporada (5 en 2026).
+- **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
+- **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
+- **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

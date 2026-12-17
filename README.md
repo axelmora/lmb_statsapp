@@ -1,30 +1,154 @@
-# LMB Shiny App
+# LMB Analytics
 
-A modular Shiny application for exploring **Mexican Baseball League (LMB)** statistics (2019–2025).  
-This app provides interactive dashboards for player stats, team stats, and advanced sabermetric analysis, with daily-updated data pipelines.
+Aplicación Shiny (R) para explorar las estadísticas de la Liga Mexicana de
+Béisbol desde 2005: jugadores, equipos, posiciones, game logs, ritmo de juego,
+asistencia, guts y park factors, reportes y un asistente conversacional.
 
----
+Lee la capa **Gold** del ETL v4, un archivo DuckDB (`data/lmb_gold.duckdb`)
+que se abre **solo en modo lectura**. La app no modifica los datos.
 
-## 🚀 Features
+Publicada en <https://axelmora.shinyapps.io/lmb_stats/>.
 
-- **Player Statistics Module**: 
-  - Interactive selection of players
-  - Time series trends (wOBA, OPS, FIP, etc.)
-  - Table and visualization outputs
+## Qué incluye
 
-- **Team Statistics Module** (coming soon):
-  - Compare teams by season
-  - Explore pitching and batting strengths
+| Pestaña | Contenido |
+|---|---|
+| Jugadores | Estadísticas de bateo, pitcheo y fildeo con vistas Básicas / Avanzadas / Valor; líderes por categoría; perfil de cada jugador (bio, percentiles contra la liga, tendencia en la temporada, línea por temporada) |
+| Equipos | Estadísticas (vistas Básicas / Avanzadas / Ranking), rosters, jugadores utilizados y transacciones |
+| Comparar | De 2 a 4 jugadores, por temporada o carrera; equipos según bateo y pitcheo |
+| Posiciones | Zonas, liga, cabeza a cabeza y evolución |
+| Game Logs | Resultados juego por juego |
+| Más | Ritmo de juego, asistencia, guts y park factors, reportes en PDF |
+| Asistente | Preguntas en lenguaje natural (requiere `OPENAI_API_KEY`) |
 
-- **Data Pipeline Integration**:
-  - Data pulled from Google Sheets (daily ETL with GitHub Actions)
-  - Caching for faster load times
+En todas las tablas hay filtros de temporada, equipo, posición y mínimo de
+muestra, que se comparten entre páginas. También hay búsqueda de jugador sin
+importar acentos, descarga en CSV de la vista filtrada y definiciones al pasar
+el cursor sobre los encabezados. La dirección del navegador guarda la pestaña
+y los filtros, así que se puede compartir un enlace a una vista concreta.
 
-- **Modular Structure**:
-  - Each feature is isolated as a module (`player_stats`, `team_stats`, etc.)
-  - Helper functions for data cleaning, plotting, and utilities
+## Requisitos
 
----
+- R 4.4 (probado con 4.4.1).
+- Paquetes: se instalan con renv desde `renv.lock` (incluye `duckdb` 1.5.0).
+- `data/lmb_gold.duckdb`: el snapshot Gold. **No está en git**; hay que copiarlo
+  a esa ruta (ver "Reemplazar el snapshot").
+- Para la pestaña Asistente: `OPENAI_API_KEY` en `.Renviron`.
+- Para descargar reportes en PDF: Quarto instalado en el sistema.
 
-## 📂 Project Structure
+## Cómo correrla
 
+Desde la raíz del proyecto (las rutas de datos son relativas):
+
+```r
+renv::restore()        # la primera vez; .Rprofile activa renv
+shiny::runApp()
+```
+
+Si el snapshot está en otra ruta, ejecuta
+`Sys.setenv(LMB_GOLD_PATH = "/ruta/lmb_gold.duckdb")` antes de `runApp()`.
+
+Al arrancar, la app revisa que el archivo exista y que tenga las tablas y
+columnas que usa (`validate_gold()` en `R/data_access.R`). Si falta algo,
+muestra una pantalla con la lista de problemas en lugar de la app.
+
+## Datos
+
+| Origen | Uso |
+|---|---|
+| `data/lmb_gold.duckdb` | Todo lo estadístico: jugadores, equipos, posiciones, game logs, ritmo, asistencia, guts y park factors |
+| `data/cache/rosters.rds`, `trans.rds` | Rosters y transacciones (todavía de v3, decisiones D7 y D8) |
+| `data/cache/logos.rds`, `team_colors_nte.rds`, `team_colors_sur.rds`, `www/img/logos/` | Logos y colores de los equipos |
+| `data/static/venue_capacity.csv` | Capacidad de cada estadio (decisión D9b) |
+
+Los demás archivos de `data/cache/` ya no los lee la app. Están enlistados en
+`docs/unused_data_files.md` y no se borraron.
+
+El pie de cada página muestra la fecha de los datos, la versión del modelo y
+cuándo se calculó el snapshot.
+
+## Reemplazar el snapshot
+
+1. Detén la app.
+2. Copia el nuevo archivo sobre `data/lmb_gold.duckdb` (o apunta `LMB_GOLD_PATH` a él).
+3. Vuelve a arrancar la app.
+
+**Hay que reiniciar** por dos razones: cada proceso de R abre una sola
+conexión al archivo y la mantiene abierta, y la fecha y versión del snapshot
+se leen una sola vez. Después del reinicio, la caché de las tablas se renueva
+sola, porque su clave incluye la versión del modelo y la hora de cálculo.
+
+Si al nuevo snapshot le falta alguna tabla o columna que la app necesita, se
+verá la pantalla de error con el detalle. En shinyapps.io, reemplazar el
+snapshot significa volver a desplegar (ver abajo).
+
+## Estructura
+
+```
+app.R                    Punto de entrada: carga paquetes, helpers y módulos; arma UI y server
+R/data_access.R          Única capa que lee datos (SQL con parámetros sobre Gold)
+R/helpers/               Tema y paleta, formato de números, tablas (lmb_table),
+                         vistas de columnas y CSV, glosario, búsqueda, URL compartible
+R/modules/               Un módulo por pestaña o sub-pestaña
+R/templates/             Plantilla Quarto de los reportes en PDF
+www/lmb.css              Estilos (usa las variables de la paleta)
+tests/testthat/          Pruebas de la capa de datos, las tablas y los módulos
+scripts/                 benchmark.R (tiempos) y parity_v3_vs_gold.R (comparación v3 vs Gold)
+docs/                    Plan de migración, reporte de paridad, rendimiento, datos sin uso
+```
+
+No es un paquete de R aunque tenga `DESCRIPTION`: `app.R` carga todo con `source()`.
+
+## Pruebas y mediciones
+
+```r
+testthat::test_dir("tests/testthat")   # 236 verificaciones
+```
+
+```sh
+Rscript scripts/benchmark.R            # arranque, memoria y tiempo de las consultas
+Rscript scripts/parity_v3_vs_gold.R    # compara los .rds de v3 con Gold
+```
+
+La última medición está en `docs/benchmark.md`: arranque de 1.05 s y 6.3 MB
+de datos en memoria (antes 24.8 MB). Todas las consultas tardan menos de 25 ms.
+
+## Despliegue (shinyapps.io)
+
+```r
+rsconnect::writeManifest()                       # después de cambiar paquetes
+rsconnect::deployApp(appName = "lmb_stats")
+```
+
+- **Despliega desde una carpeta que tenga `data/lmb_gold.duckdb`.** Como el
+  archivo no está en git, un clon limpio no lo trae y la app mostraría la
+  pantalla de error.
+- **Tamaño**: el snapshot pesa 64.5 MB. El paquete completo que se sube pesa
+  unos 70 MB en 135 archivos.
+- **`.rscignore`** deja fuera del despliegue lo que la app no usa: `docs/`,
+  `scripts/`, `tests/`, la carpeta `cache/` de la raíz, `.RData`, los CSV
+  sueltos de la raíz y **`.secrets`** (credenciales del ETL de Google Sheets).
+  Revisa la lista con `rsconnect::listDeploymentFiles(".")` antes de desplegar.
+- **`.Renviron` sí se sube**: así llega `OPENAI_API_KEY` al servidor.
+- **Versión de DuckDB**: la app usa el paquete `duckdb` 1.5.0 (fijado en
+  `renv.lock`). El snapshot actual usa el formato de almacenamiento `v1.0.0+`,
+  que esa versión lee. Una versión nueva de DuckDB lee archivos viejos, pero
+  no al revés: si el ETL empieza a escribir con un formato más nuevo, habrá
+  que actualizar `duckdb` en `renv.lock` y volver a desplegar. Para revisar
+  el formato, ejecuta `SELECT tags FROM duckdb_databases()` sobre el archivo.
+- **Memoria**: los datos ocupan poco en R (6.3 MB), pero DuckDB usa memoria
+  adicional mientras resuelve cada consulta.
+
+## Documentación
+
+- `PROGRESO.md`: cada fase y paso de la migración, con sus commits y archivos.
+- `docs/migration_plan.md`: plan y decisiones D1–D12.
+- `docs/parity_report.md`: diferencias entre v3 y Gold.
+- `docs/benchmark.md` y `docs/unused_data_files.md`.
+- `CAMBIOS.md`: migración anterior de bs4Dash a bslib.
+
+## ETL
+
+`daily_etl.R` es el ETL de v3 (baseballr → Google Sheets → `.rds`). La app ya
+no depende de él. Sus datos vienen del ETL v4 (`lmb_etl_v4`), que no está en
+este repositorio y produce `lmb_gold.duckdb`.

@@ -35,7 +35,7 @@ hitting_higher_is_better <- c(
   "PA", "AB", "H", "1B", "2B", "3B", "HR", "R", "RBI",
   "BB", "SB", "TB", "GO",          # counting stats — more is generally better
   "AVG", "OBP", "SLG", "OPS", "BABIP", "ISO",
-  "K%", "BB%", "wOBA", "wRAA", "wRC", "wRC+",
+  "BB%", "wOBA", "wRAA", "wRC", "wRC+",           # K%: lower is better for hitters
   "BaseRuns", "BaseRuns_diff", "SB%", "K/BB"
 )
 
@@ -44,99 +44,87 @@ hitting_higher_is_better <- c(
 # =============================================================================
 teamComparisonUI <- function(id) {
   ns <- NS(id)
-  
+
   tagList(
-    # --- controls row --------------------------------------------------------
-    fluidRow(
-      column(
-        width = 4,
-        selectInput(
-          ns("hit_var"),
-          label   = "Hitting Variable (Y axis)",
-          choices = hitting_vars,
-          selected = "OPS"
-        )
-      ),
-      column(
-        width = 4,
-        selectInput(
-          ns("pit_var"),
-          label   = "Pitching Variable (X axis)",
-          choices = pitching_vars,
-          selected = "ERA"
-        )
-      ),
-      column(
-        width = 4,
-        sliderInput(
-          ns("logo_size"),
-          label = "Logo size",
-          min = 0.02, max = 0.12, value = 0.06, step = 0.01
-        )
-      )
+    lmb_toolbar(
+      lmb_field(selectInput(ns("season"), "Temporada", choices = NULL)),
+      lmb_field(selectInput(
+        ns("hit_var"), "Bateo (eje Y)",
+        choices = hitting_vars, selected = "OPS"
+      )),
+      lmb_field(selectInput(
+        ns("pit_var"), "Pitcheo (eje X)",
+        choices = pitching_vars, selected = "ERA"
+      )),
+      lmb_field(sliderInput(
+        ns("logo_size"), "Tamaño de logos",
+        min = 0.02, max = 0.12, value = 0.06, step = 0.01
+      ))
     ),
-    
-    # --- plot ----------------------------------------------------------------
-    fluidRow(
-      column(
-        width = 12,
-        plotOutput(ns("scatter_plot"), height = "600px")
-      )
-    )
+    lmb_card(NULL, plotOutput(ns("scatter_plot"), height = "620px"), full_screen = TRUE)
   )
 }
 
 # =============================================================================
 #  Server
 # =============================================================================
-teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, logos, lmb_std, current_season) {
-  # current_season: a reactive returning the season integer to filter on
-  
+# Push apart labels whose boxes overlap (in units relative to the axes).
+# Only the y position moves, so the label stays under its team's logo.
+dodge_labels <- function(x, y, x_range, y_range, w = 0.05, h = 0.045, iter = 60) {
+  if (!length(y) || x_range <= 0 || y_range <= 0) return(y)
+  nx <- x / x_range
+  ny <- y / y_range
+  for (k in seq_len(iter)) {
+    moved <- FALSE
+    for (i in seq_along(ny)) for (j in seq_along(ny)) {
+      if (j <= i) next
+      if (abs(nx[i] - nx[j]) < w && abs(ny[i] - ny[j]) < h) {
+        push <- (h - abs(ny[i] - ny[j])) / 2 + 1e-4
+        if (ny[i] >= ny[j]) { ny[i] <- ny[i] + push; ny[j] <- ny[j] - push }
+        else                { ny[i] <- ny[i] - push; ny[j] <- ny[j] + push }
+        moved <- TRUE
+      }
+    }
+    if (!moved) break
+  }
+  ny * y_range
+}
+
+teamComparisonServer <- function(id) {
+
   moduleServer(id, function(input, output, session) {
-    
+
+    seasons <- get_seasons("team")
+    updateSelectInput(session, "season", choices = seasons, selected = seasons[1])
+    logos <- get_logos()
+
     # -------------------------------------------------------------------------
     # Build the analysis data frame for the selected season
     # -------------------------------------------------------------------------
     team_analyze <- reactive({
-      req(current_season())
-      season <- current_season()
-      
+      season  <- input$season
       hit_col <- input$hit_var
       pit_col <- input$pit_var
-      req(hit_col, pit_col)
-      
-      # Filter to season
-      hit <- team_hitting  |> filter(Season == season)
-      pit <- team_pitching |> filter(Season == season)
-      ref <- teams_ref     |> filter(Season == season)
-      
-      # Select only the columns we need (handle backtick-needed names safely)
-      hit_sel <- hit |> select(Team, all_of(hit_col))
-      pit_sel <- pit |> select(Team, all_of(pit_col))
-      
-      # Rename to generic names so downstream code stays simple
-      names(hit_sel)[2] <- "hit_stat"
+      req(season, hit_col, pit_col)
+
+      hit <- get_team_hitting(season)
+      pit <- get_team_pitching(season)
+      std <- get_standings(season, scope = "league")
+
+      hit_sel <- hit[, c("team_id", "abbreviation", hit_col)]
+      pit_sel <- pit[, c("team_id", pit_col)]
+      names(hit_sel)[3] <- "hit_stat"
       names(pit_sel)[2] <- "pit_stat"
-      
-      df <- hit_sel |>
-        inner_join(pit_sel, by = "Team") |>
-        left_join(ref |> select(Team_full, Team_short, Abbr, TeamId),
-                  by = c("Team" = "Team_full")) |>
-        left_join(stan_lmb |> select(Team, wPct),
-                  by = c("Team_short" = "Team")) |>
-        mutate(
-          wPct    = as.numeric(wPct),
-          hit_stat = as.numeric(hit_stat),
-          pit_stat = as.numeric(pit_stat)
-        ) |>
-        # Attach logo path via logos dataset (logos$team_id == ref$TeamId)
-        left_join(logos |> select(team_id, logo),
-                  by = c("TeamId" = "team_id")) |>
-        rename(Team_label = Abbr) |>
+
+      hit_sel |>
+        inner_join(pit_sel, by = "team_id") |>
+        left_join(std[, c("team_id", "pct")], by = "team_id") |>
+        left_join(logos, by = "team_id") |>
+        rename(Team_label = abbreviation, wPct = pct) |>
+        mutate(hit_stat = as.numeric(hit_stat), pit_stat = as.numeric(pit_stat)) |>
         filter(!is.na(hit_stat), !is.na(pit_stat))
-      
-      df
-    })
+    }) |>
+      bindCache(snapshot_key(), input$season, input$hit_var, input$pit_var)
     
     # -------------------------------------------------------------------------
     # Quadrant label helpers
@@ -150,31 +138,31 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       
       if (pit_low && hit_high) {
         list(
-          top_left     = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          top_right    = list(label = "Great Offense,\nPoor Pitching", color = "darkorange", face = "italic"),
-          bot_left     = list(label = "Great Pitching,\nWeak Offense", color = "darkorange", face = "italic"),
-          bot_right    = list(label = "Weak Teams",               color = "red",       face = "bold")
+          top_left     = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          top_right    = list(label = "Gran ofensiva,\npitcheo débil", color = lmb_pal$accent_dark, face = "italic"),
+          bot_left     = list(label = "Gran pitcheo,\nofensiva débil", color = lmb_pal$accent_dark, face = "italic"),
+          bot_right    = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold")
         )
       } else if (!pit_low && hit_high) {
         list(
-          top_left     = list(label = "Good Offense,\nLow Pitching stat", color = "darkorange", face = "italic"),
-          top_right    = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          bot_left     = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          bot_right    = list(label = "High Pitching stat,\nWeak Offense", color = "darkorange", face = "italic")
+          top_left     = list(label = "Buena ofensiva,\npitcheo bajo", color = lmb_pal$accent_dark, face = "italic"),
+          top_right    = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          bot_left     = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          bot_right    = list(label = "Pitcheo alto,\nofensiva débil", color = lmb_pal$accent_dark, face = "italic")
         )
       } else if (pit_low && !hit_high) {
         list(
-          top_left     = list(label = "Great Pitching,\nHigh hit stat",   color = "darkorange", face = "italic"),
-          top_right    = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          bot_left     = list(label = "Strong Teams",             color = "darkgreen", face = "bold"),
-          bot_right    = list(label = "Great Offense,\nPoor Pitching",     color = "darkorange", face = "italic")
+          top_left     = list(label = "Gran pitcheo,\nbateo alto",   color = lmb_pal$accent_dark, face = "italic"),
+          top_right    = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          bot_left     = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold"),
+          bot_right    = list(label = "Gran ofensiva,\npitcheo débil",     color = lmb_pal$accent_dark, face = "italic")
         )
       } else {
         list(
-          top_left     = list(label = "Weak Teams",               color = "red",       face = "bold"),
-          top_right    = list(label = "High stat,\nWeak Pitching",color = "darkorange", face = "italic"),
-          bot_left     = list(label = "Good Pitching,\nLow hit stat", color = "darkorange", face = "italic"),
-          bot_right    = list(label = "Strong Teams",             color = "darkgreen", face = "bold")
+          top_left     = list(label = "Equipos débiles",               color = lmb_pal$bad,       face = "bold"),
+          top_right    = list(label = "Stat alta,\npitcheo débil",color = lmb_pal$accent_dark, face = "italic"),
+          bot_left     = list(label = "Buen pitcheo,\nbateo bajo", color = lmb_pal$accent_dark, face = "italic"),
+          bot_right    = list(label = "Equipos fuertes",             color = lmb_pal$good, face = "bold")
         )
       }
     })
@@ -186,12 +174,12 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       pit_col <- input$pit_var
       hit_col <- input$hit_var
       
-      x_hint <- if (pit_col %in% pitching_lower_is_better) " (Lower = Better)" else " (Higher = Better)"
-      y_hint <- if (hit_col %in% hitting_higher_is_better) " (Higher = Better)" else " (Lower = Better)"
+      x_hint <- if (pit_col %in% pitching_lower_is_better) " (menor = mejor)" else " (mayor = mejor)"
+      y_hint <- if (hit_col %in% hitting_higher_is_better) " (mayor = mejor)" else " (menor = mejor)"
       
       list(
-        x = paste0("Team ", pit_col, x_hint),
-        y = paste0("Team ", hit_col, y_hint)
+        x = paste0(pit_col, " del equipo", x_hint),
+        y = paste0(hit_col, " del equipo", y_hint)
       )
     })
     
@@ -201,6 +189,10 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
     output$scatter_plot <- renderPlot({
       df   <- team_analyze()
       req(nrow(df) > 0)
+
+      # Scale text down on narrow screens (phones) so labels stay legible
+      plot_width <- session$clientData[[paste0("output_", session$ns("scatter_plot"), "_width")]]
+      k <- if (!is.null(plot_width) && plot_width < 600) 0.7 else 1
       
       ql   <- quadrant_labels()
       al   <- axis_labels()
@@ -221,31 +213,32 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
       # logo height in data units (approximate: assume square logo, width ~ logo_sz * x_range)
       logo_offset <- logo_sz * x_range * 0.05   # shifts logo centre above the text baseline
       
+      # Labels sit under each logo; labels that would overlap are pushed apart
+      # vertically (simple dodge, no extra package).
+      df$label_y <- dodge_labels(df$pit_stat, df$hit_stat - y_range * 0.025,
+                                 x_range, y_range)
+
       p <- ggplot(df, aes(x = pit_stat, y = hit_stat, label = Team_label)) +
         
         # Colored quadrants
-        geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf),
-                  fill = "#c7f9cc", alpha = 0.2, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf),
-                  fill = "#fff3cd", alpha = 0.2, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y),
-                  fill = "#fff3cd", alpha = 0.2, inherit.aes = FALSE) +
-        geom_rect(aes(xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y),
-                  fill = "#ffe5ec", alpha = 0.2, inherit.aes = FALSE) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = mean_y, ymax = Inf, fill = lmb_pal$good_soft, alpha = 0.6) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = mean_y, ymax = Inf, fill = lmb_pal$warn_soft, alpha = 0.6) +
+        annotate("rect", xmin = -Inf, xmax = mean_x, ymin = -Inf,   ymax = mean_y, fill = lmb_pal$warn_soft, alpha = 0.6) +
+        annotate("rect", xmin = mean_x, xmax = Inf,  ymin = -Inf,   ymax = mean_y, fill = lmb_pal$bad_soft, alpha = 0.6) +
         
-        # Team abbreviation colored by winning % (drawn first, at the data point)
-        geom_text(aes(color = wPct),
-                  size = 4.2, fontface = "bold",
-                  nudge_y = -(y_range * 0.025),   # push label slightly below logo
-                  check_overlap = FALSE) +
+        # Team abbreviation under its logo (drawn first, at the data point)
+        geom_text(aes(y = label_y), color = lmb_pal$fg,
+                  size = 3.3 * k, fontface = "bold", check_overlap = FALSE) +
         
         # Team logos in original colors, centred above the abbreviation
-        ggimage::geom_image(aes(y = hit_stat + logo_offset, image = logo),
+        # (teams without a logo, e.g. defunct franchises, keep only their label)
+        ggimage::geom_image(data = df[!is.na(df$logo), ],
+                            aes(y = hit_stat + logo_offset, image = logo),
                             size = logo_sz, by = "width", inherit.aes = TRUE) +
         
         # Reference lines
-        geom_vline(xintercept = mean_x, linetype = "dashed", color = "gray50") +
-        geom_hline(yintercept = mean_y, linetype = "dashed", color = "gray50") +
+        geom_vline(xintercept = mean_x, linetype = "dashed", color = lmb_pal$line) +
+        geom_hline(yintercept = mean_y, linetype = "dashed", color = lmb_pal$line) +
         
         # Quadrant annotations
         annotate("text",
@@ -254,49 +247,40 @@ teamComparisonServer <- function(id, team_hitting, team_pitching, teams_ref, log
                  hjust = 0, vjust = 1.5,
                  fontface = ql$top_left$face,
                  color    = ql$top_left$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_max, y = y_max,
                  label    = ql$top_right$label,
                  hjust = 1, vjust = 1.5,
                  fontface = ql$top_right$face,
                  color    = ql$top_right$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_min, y = y_min,
                  label    = ql$bot_left$label,
                  hjust = 0, vjust = -0.5,
                  fontface = ql$bot_left$face,
                  color    = ql$bot_left$color,
-                 size = 3.5) +
+                 size = 3.5 * k) +
         annotate("text",
                  x = x_max, y = y_min,
                  label    = ql$bot_right$label,
                  hjust = 1, vjust = -0.5,
                  fontface = ql$bot_right$face,
                  color    = ql$bot_right$color,
-                 size = 3.5) +
-        
-        # Color scale by winning %
-        scale_color_gradient(low = "red", high = "darkgreen", na.value = "gray70") +
+                 size = 3.5 * k) +
         
         # Labels
         labs(
-          title    = paste0("LMB Teams: ", input$pit_var, " vs ", input$hit_var,
-                            " (Colored by Winning %)"),
-          subtitle = "Colored quadrants based on team profile  |  Dashed lines = league avg",
+          title    = if (k < 1) paste0(input$pit_var, " vs ", input$hit_var)
+                     else paste0("Equipos LMB: ", input$pit_var, " vs ", input$hit_var),
+          subtitle = "Líneas punteadas = promedio de la liga",
           x        = al$x,
-          y        = al$y,
-          color    = "Win %"
+          y        = al$y
         ) +
-        theme_minimal(base_size = 13) +
-        theme(
-          plot.title    = element_text(face = "bold"),
-          plot.subtitle = element_text(color = "gray40"),
-          legend.position = "right"
-        )
+        theme_lmb(base_size = 13 * k)
       
       p
-    })
+    }, bg = "transparent", res = 110)
   })
 }

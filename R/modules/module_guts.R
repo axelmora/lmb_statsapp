@@ -1,45 +1,44 @@
 ui_guts <- function(id) {
   ns <- NS(id)
-  fluidRow( 
-    box(
-      width = 12,
-      title = "Guts",
-      DTOutput(ns("woba_fip_dt"))
-    ),
-    box(
-      width = 12,
-      title = "Park Factors",
-      DTOutput(ns("pf_dt"))
-    )
-
+  bslib::navset_pill(
+    id = ns("guts_tabs"),
+    bslib::nav_panel("Guts (constantes)",
+                     lmb_card(NULL, reactableOutput(ns("woba_fip_dt")))),
+    bslib::nav_panel("Park Factors",
+                     lmb_card(NULL, reactableOutput(ns("pf_dt")),
+                              p(class = "lmb-note mt-2",
+                                "100 = neutral. Promedio simple de las últimas 5 temporadas con dato.")))
   )
 }
 
-server_guts <- function(id, guts_data, pf_data) {
+server_guts <- function(id) {
   moduleServer(id, function(input, output, session) {
-        output$pf_dt <- renderDT({
-        datatable(
-          pf_data,
-          escape = FALSE,
-          rownames = FALSE,
-          options = list(
-            dom = 't'
-            ,pageLength = 20
-            ,scrollX = TRUE
-          )
-        )
-      })
-  
-    output$woba_fip_dt <- renderDT({
-      datatable(
-        guts_data,
-        rownames = FALSE,
-        options = list(
-          dom = 't'
-          ,scrollX = TRUE
-        )
-      )%>%
-        formatRound(columns = 2:11, digits = 3)
+
+    season <- get_current_season()
+    guts <- reactive(get_guts()) |> bindCache(snapshot_key())
+    pf   <- reactive(get_park_factors(season)) |> bindCache(snapshot_key(), season)
+
+    output$pf_dt <- renderReactable({
+      p <- pf()
+      lmb_table(
+        p,
+        sticky = c("abbreviation"),
+        hidden = "team_id",
+        labels = c(abbreviation = "Equipo", full_name = "Nombre",
+                   avg_5 = "Prom. 5 temporadas"),
+        digits = c(avg_5 = 1),
+        default_sorted = list(avg_5 = "desc"),
+        columns = list(abbreviation = list(minWidth = 80), full_name = list(minWidth = 220))
+      )
+    })
+
+    # League constants: weights with 3 decimals
+    output$woba_fip_dt <- renderReactable({
+      g <- guts()
+      num <- names(g)[vapply(g, is.numeric, logical(1))]
+      lmb_table(g, sticky = "Season", page_size = 30,
+                digits = stats::setNames(rep(3, length(num)), num),
+                columns = list(Season = list(minWidth = 90)))
     })
   })
 }

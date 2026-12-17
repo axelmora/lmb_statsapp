@@ -1,0 +1,338 @@
+"Season","Team","GP","metric","v3","gold","diff"
+"2005","Tuneros de San Luis",108,"wOBA",0.385,0.384,-0.001
+"2005","Rieleros de Aguascalientes",108,"wOBA",0.381,0.38,-0.001
+"2005","Piratas de Campeche",105,"wOBA",0.383,0.382,-0.001
+"2007","Tigres de Quintana Roo",110,"wOBA",0.354,0.355,0.001
+"2008","Potros de Tijuana",107,"wOBA",0.361,0.36,-0.001
+"2010","Diablos Rojos del Mexico",104,"wOBA",0.402,0.403,0.001
+"2010","Broncos de Reynosa",107,"wOBA",0.375,0.376,0.001
+"2010","Vaqueros de la Laguna",107,"wOBA",0.373,0.374,0.001
+"2010","Acereros del Norte",105,"wOBA",0.37,0.371,0.001
+"2011","Acereros del Norte",106,"wOBA",0.373,0.372,-0.001
+"2011","Olmecas de Tabasco",105,"wOBA",0.372,0.371,-0.001
+"2012","Leones de Yucatan",112,"wOBA",0.331,0.33,-0.001
+"2013","Rojos del Aguila de Veracruz",113,"wOBA",0.342,0.343,0.001
+"2015","Delfines de Ciudad del Carmen",110,"wOBA",0.339,0.338,-0.001
+"2016","Sultanes de Monterrey",112,"wOBA",0.378,0.377,-0.001
+"2019","Algodoneros Union Laguna",116,"wOBA",0.351,0.352,0.001
+"2022","Bravos de Leon",90,"wOBA",0.372,0.373,0.001
+"2024","Toros de Tijuana",92,"wOBA",0.359,0.358,-0.001
+"2025","Conspiradores de Queretaro",90,"wOBA",0.396,0.395,-0.001
+"2025","Rieleros de Aguascalientes",91,"wOBA",0.395,0.394,-0.001
+"2025","Pericos de Puebla",91,"wOBA",0.377,0.376,-0.001
+"2025","Sultanes de Monterrey",92,"wOBA",0.371,0.37,-0.001
+"2025","El Aguila de Veracruz",93,"wOBA",0.371,0.37,-0.001
+"2025","Olmecas de Tabasco",92,"wOBA",0.367,0.366,-0.001
+"2026","Diablos Rojos del Mexico",93,"wOBA",0.398,0.397,-0.001
+"2026","Algodoneros Union Laguna",93,"wOBA",0.361,0.36,-0.001
+"2026","Sultanes de Monterrey",93,"wOBA",0.339,0.338,-0.001
+"2026","Leones de Yucatan",91,"wOBA",0.321,0.32,-0.001
+"2005","Tigres de la Angelopolis",107,"wRAA",132.3,133.2,0.899999999999977
+"2005","Saraperos de Saltillo",110,"wRAA",78.5,79,0.5
+"2005","Potros de Tijuana",110,"wRAA",70.3,70.8,0.5
+"2005","Diablos Rojos del Mexico",107,"wRAA",63.2,63.6,0.399999999999999
+"2005","Guerreros de Oaxaca",108,"wRAA",12.4,12.5,0.0999999999999996
+"2005","Tuneros de San Luis",108,"wRAA",12.4,8.3,-4.1
+"2005","Rieleros de Aguascalientes",108,"wRAA",-4.2,-8.4,-4.2
+"2005","Leones de Yucatan",107,"wRAA",-12.4,-12.5,-0.0999999999999996
+"2005","Acereros de Monclova",108,"wRAA",-33.8,-34,-0.200000000000003
+"2005","Piratas de Campeche",105,"wRAA",4,0,-4
+"2005","Pericos de Puebla",107,"wRAA",-16.2,-16.3,-0.100000000000001
+"2005","Rojos del Aguila de Veracruz",109,"wRAA",-32.6,-32.8,-0.199999999999996
+"2005","Sultanes de Monterrey",106,"wRAA",-52.7,-53.1,-0.399999999999999
+"2005","Olmecas de Tabasco",109,"wRAA",-70,-70.5,-0.5
+"2005","Langosteros de Cancun",108,"wRAA",-140.7,-141.6,-0.900000000000006
+"2006","Sultanes de Monterrey",109,"wRAA",116.4,116,-0.400000000000006
+"2006","Diablos Rojos del Mexico",107,"wRAA",100.1,99.8,-0.299999999999997
+"2006","Guerreros de Oaxaca",107,"wRAA",60.3,60.1,-0.199999999999996
+"2006","Acereros de Monclova",108,"wRAA",35.1,35,-0.100000000000001
+"2006","Pericos de Puebla",108,"wRAA",34.8,34.7,-0.0999999999999943
+"2006","Saraperos de Saltillo",107,"wRAA",27.2,27.1,-0.0999999999999979
+"2006","Tigres de la Angelopolis",106,"wRAA",55.4,55.2,-0.199999999999996
+"2006","Tuneros de San Luis",110,"wRAA",-19.7,-19.6,0.0999999999999979
+"2006","Leones de Yucatan",109,"wRAA",-19.3,-19.2,0.100000000000001
+"2006","Rieleros de Aguascalientes",108,"wRAA",-31.2,-31,0.199999999999999
+"2006","Piratas de Campeche",108,"wRAA",-56.5,-56.3,0.200000000000003
+"2006","Rojos del Aguila de Veracruz",107,"wRAA",-63.7,-63.5,0.200000000000003
+"2006","Olmecas de Tabasco",108,"wRAA",-117.7,-117.3,0.400000000000006
+"2006","Cafeteros de Cordoba",109,"wRAA",-122.1,-121.7,0.399999999999991
+"2007","Diablos Rojos del Mexico",110,"wRAA",107.3,108.5,1.2
+"2007","Saraperos de Saltillo",108,"wRAA",90.6,91.6,1
+"2007","Guerreros de Oaxaca",109,"wRAA",46.3,46.9,0.600000000000001
+"2007","Olmecas de Tabasco",110,"wRAA",34.7,35.1,0.399999999999999
+"2007","Leones de Yucatan",110,"wRAA",19.6,19.9,0.299999999999997
+"2007","Dorados de Chihuahua",108,"wRAA",27.1,27.4,0.299999999999997
+"2007","Pericos de Puebla",110,"wRAA",23.2,23.5,0.300000000000001
+"2007","Vaqueros Laguna",108,"wRAA",19.4,19.6,0.200000000000003
+"2007","Sultanes de Monterrey",107,"wRAA",44.2,44.7,0.5
+"2007","Rieleros de Aguascalientes",107,"wRAA",-14.8,-14.9,-0.0999999999999996
+"2007","Tigres de Quintana Roo",110,"wRAA",-45.8,-42.5,3.3
+"2007","Piratas de Campeche",109,"wRAA",-44.2,-44.7,-0.5
+"2007","Acereros del Norte",109,"wRAA",-63,-63.7,-0.700000000000003
+"2007","Potros de Tijuana",107,"wRAA",-75.2,-76.1,-0.899999999999991
+"2007","Rojos del Aguila de Veracruz",110,"wRAA",-95.1,-96.2,-1.10000000000001
+"2007","Petroleros de Minatitlan",110,"wRAA",-99.6,-100.8,-1.2
+"2008","Diablos Rojos del Mexico",105,"wRAA",134.4,134.8,0.400000000000006
+"2008","Saraperos de Saltillo",108,"wRAA",83.1,83.3,0.200000000000003
+"2008","Leones de Yucatan",108,"wRAA",56.8,56.9,0.100000000000001
+"2008","Sultanes de Monterrey",110,"wRAA",42.3,42.4,0.100000000000001
+"2008","Acereros del Norte",109,"wRAA",34,34.1,0.100000000000001
+"2008","Tigres de Quintana Roo",109,"wRAA",18.8,18.9,0.0999999999999979
+"2008","Potros de Tijuana",107,"wRAA",11.2,7.5,-3.7
+"2008","Piratas de Campeche",107,"wRAA",-17.6,-17.7,-0.0999999999999979
+"2008","Olmecas de Tabasco",107,"wRAA",-40.1,-40.2,-0.100000000000001
+"2008","Guerreros de Oaxaca",105,"wRAA",-35.2,-35.3,-0.0999999999999943
+"2008","Pericos de Puebla",108,"wRAA",-54.3,-54.5,-0.200000000000003
+"2008","Petroleros de Minatitlan",108,"wRAA",-77.4,-77.7,-0.299999999999997
+"2008","Tecolotes de Nuevo Laredo",109,"wRAA",-119.9,-120.2,-0.299999999999997
+"2009","Diablos Rojos del Mexico",106,"wRAA",133.1,133.4,0.300000000000011
+"2009","Guerreros de Oaxaca",106,"wRAA",95,95.2,0.200000000000003
+"2009","Saraperos de Saltillo",107,"wRAA",90.6,90.7,0.100000000000009
+"2009","Leones de Yucatan",106,"wRAA",41.7,41.8,0.0999999999999943
+"2009","Piratas de Campeche",107,"wRAA",48.2,48.3,0.0999999999999943
+"2009","Pericos de Puebla",107,"wRAA",29.2,29.3,0.100000000000001
+"2009","Broncos de Reynosa",107,"wRAA",-15,-15.1,-0.0999999999999996
+"2009","Dorados de Chihuahua",107,"wRAA",-44.9,-45,-0.100000000000001
+"2009","Rojos del Aguila de Veracruz",107,"wRAA",-73.1,-73.2,-0.100000000000009
+"2009","Olmecas de Tabasco",105,"wRAA",-67.6,-67.7,-0.100000000000009
+"2009","Petroleros de Minatitlan",107,"wRAA",-127.4,-127.7,-0.299999999999997
+"2009","Tecolotes de Nuevo Laredo",107,"wRAA",-167.8,-168.1,-0.299999999999983
+"2010","Diablos Rojos del Mexico",104,"wRAA",118.3,121.7,3.40000000000001
+"2010","Guerreros de Oaxaca",105,"wRAA",86.1,85.9,-0.199999999999989
+"2010","Saraperos de Saltillo",104,"wRAA",59.8,59.7,-0.0999999999999943
+"2010","Pericos de Puebla",105,"wRAA",52.4,52.2,-0.199999999999996
+"2010","Broncos de Reynosa",107,"wRAA",19.7,23.6,3.9
+"2010","Dorados de Chihuahua",107,"wRAA",15.9,15.8,-0.0999999999999996
+"2010","Leones de Yucatan",104,"wRAA",38.1,38,-0.100000000000001
+"2010","Vaqueros de la Laguna",107,"wRAA",11.8,15.6,3.8
+"2010","Acereros del Norte",105,"wRAA",0,3.8,3.8
+"2010","Piratas de Campeche",103,"wRAA",-14.3,-14.2,0.100000000000001
+"2010","Petroleros de Minatitlan",104,"wRAA",-43.2,-43.1,0.100000000000001
+"2010","Olmecas de Tabasco",107,"wRAA",-82,-81.8,0.200000000000003
+"2010","Rojos del Aguila de Veracruz",105,"wRAA",-79.3,-79.1,0.200000000000003
+"2010","Tecolotes de Nuevo Laredo",104,"wRAA",-182.1,-181.7,0.400000000000006
+"2011","Diablos Rojos del Mexico",103,"wRAA",200.1,199,-1.09999999999999
+"2011","Vaqueros de la Laguna",106,"wRAA",36.8,36.6,-0.199999999999996
+"2011","Sultanes de Monterrey",103,"wRAA",50.9,50.6,-0.299999999999997
+"2011","Broncos de Reynosa",104,"wRAA",23.5,23.4,-0.100000000000001
+"2011","Acereros del Norte",106,"wRAA",-4,-8,-4
+"2011","Olmecas de Tabasco",105,"wRAA",-7.8,-11.7,-3.9
+"2011","Pericos de Puebla",106,"wRAA",-27,-26.8,0.199999999999999
+"2011","Guerreros de Oaxaca",102,"wRAA",-34.1,-33.9,0.200000000000003
+"2011","Tigres de Quintana Roo",105,"wRAA",-48.6,-48.3,0.300000000000004
+"2011","Rojos del Aguila de Veracruz",103,"wRAA",-60.6,-60.3,0.300000000000004
+"2011","Piratas de Campeche",100,"wRAA",-43.1,-42.9,0.200000000000003
+"2011","Leones de Yucatan",105,"wRAA",-74,-73.5,0.5
+"2012","Diablos Rojos del Mexico",113,"wRAA",119.1,118.5,-0.599999999999994
+"2012","Rieleros de Aguascalientes",109,"wRAA",114.1,113.6,-0.5
+"2012","Tigres de Quintana Roo",112,"wRAA",67.4,67.1,-0.300000000000011
+"2012","Sultanes de Monterrey",112,"wRAA",69.9,69.6,-0.300000000000011
+"2012","Saraperos de Saltillo",109,"wRAA",64.6,64.3,-0.299999999999997
+"2012","Pericos de Puebla",109,"wRAA",60.3,60.1,-0.199999999999996
+"2012","Guerreros de Oaxaca",108,"wRAA",19,18.9,-0.100000000000001
+"2012","Rojos del Aguila de Veracruz",112,"wRAA",-26.6,-26.5,0.100000000000001
+"2012","Delfines de Ciudad del Carmen",111,"wRAA",-52.5,-52.3,0.200000000000003
+"2012","Olmecas de Tabasco",109,"wRAA",-52.4,-52.1,0.299999999999997
+"2012","Piratas de Campeche",111,"wRAA",-59.9,-59.6,0.299999999999997
+"2012","Broncos de Reynosa",112,"wRAA",-87.7,-87.3,0.400000000000006
+"2012","Leones de Yucatan",112,"wRAA",-85.7,-89.1,-3.39999999999999
+"2012","Petroleros de Minatitlan",113,"wRAA",-118.9,-118.4,0.5
+"2013","Guerreros de Oaxaca",113,"wRAA",103.3,103.6,0.299999999999997
+"2013","Diablos Rojos del Mexico",109,"wRAA",136.4,136.8,0.400000000000006
+"2013","Rieleros de Aguascalientes",111,"wRAA",98,98.4,0.400000000000006
+"2013","Pericos de Puebla",106,"wRAA",94.8,95.1,0.299999999999997
+"2013","Vaqueros de la Laguna",111,"wRAA",52.1,52.2,0.100000000000001
+"2013","Delfines de Ciudad del Carmen",110,"wRAA",47.6,47.7,0.100000000000001
+"2013","Saraperos de Saltillo",113,"wRAA",-33,-33.1,-0.100000000000001
+"2013","Sultanes de Monterrey",112,"wRAA",-19.7,-19.8,-0.100000000000001
+"2013","Olmecas de Tabasco",111,"wRAA",-47.7,-47.8,-0.0999999999999943
+"2013","Broncos de Reynosa",113,"wRAA",-60.3,-60.5,-0.200000000000003
+"2013","Acereros del Norte",110,"wRAA",-34.3,-34.5,-0.200000000000003
+"2013","Piratas de Campeche",110,"wRAA",-58.7,-58.9,-0.199999999999996
+"2013","Rojos del Aguila de Veracruz",113,"wRAA",-79.1,-75.4,3.69999999999999
+"2013","Leones de Yucatan",111,"wRAA",-90.5,-90.8,-0.299999999999997
+"2013","Petroleros de Minatitlan",108,"wRAA",-87.5,-87.8,-0.299999999999997
+"2014","Leones de Yucatan",110,"wRAA",-78.6,-78.7,-0.100000000000009
+"2014","Olmecas de Tabasco",112,"wRAA",-134.8,-134.9,-0.0999999999999943
+"2015","Delfines de Ciudad del Carmen",110,"wRAA",-54.9,-58.6,-3.7
+"2016","Pericos de Puebla",112,"wRAA",114.2,114.5,0.299999999999997
+"2016","Sultanes de Monterrey",112,"wRAA",113.8,110.4,-3.39999999999999
+"2016","Rieleros de Aguascalientes",111,"wRAA",96.3,96.5,0.200000000000003
+"2016","Diablos Rojos del Mexico",112,"wRAA",85.9,86.1,0.199999999999989
+"2016","Toros de Tijuana",112,"wRAA",40.8,40.9,0.100000000000001
+"2016","Vaqueros de la Laguna",113,"wRAA",43.9,44,0.100000000000001
+"2016","Saraperos de Saltillo",111,"wRAA",40.5,40.6,0.100000000000001
+"2016","Tigres de Quintana Roo",113,"wRAA",18.3,18.4,0.0999999999999979
+"2016","Rojos del Aguila de Veracruz",110,"wRAA",-88.4,-88.6,-0.199999999999989
+"2016","Olmecas de Tabasco",111,"wRAA",-120.8,-121.1,-0.299999999999997
+"2016","Broncos de Reynosa",113,"wRAA",-142.9,-143.2,-0.299999999999983
+"2016","Delfines de Ciudad del Carmen",108,"wRAA",-163.3,-163.6,-0.299999999999983
+"2017","Rieleros de Aguascalientes",110,"wRAA",92.4,92.5,0.0999999999999943
+"2017","Pericos de Puebla",110,"wRAA",46.8,46.9,0.100000000000001
+"2017","Guerreros de Oaxaca",107,"wRAA",-43.3,-43.4,-0.100000000000001
+"2017","Leones de Yucatan",105,"wRAA",-31.2,-31.3,-0.100000000000001
+"2017","Rojos del Aguila de Veracruz",105,"wRAA",-92.1,-92.2,-0.100000000000009
+"2017","Olmecas de Tabasco",107,"wRAA",-111,-111.1,-0.0999999999999943
+"2017","Tigres de Quintana Roo",105,"wRAA",-97.2,-97.3,-0.0999999999999943
+"2019","Algodoneros Union Laguna",116,"wRAA",-93.5,-89.1,4.40000000000001
+"2022","Diablos Rojos del Mexico",84,"wRAA",116.6,116.8,0.200000000000003
+"2022","Generales de Durango",90,"wRAA",74.2,74.3,0.0999999999999943
+"2022","Saraperos de Saltillo",90,"wRAA",67.5,67.6,0.0999999999999943
+"2022","Toros de Tijuana",90,"wRAA",63,63.2,0.200000000000003
+"2022","Acereros del Norte",85,"wRAA",71.7,71.9,0.200000000000003
+"2022","Mariachis de Guadalajara",90,"wRAA",49.2,49.3,0.0999999999999943
+"2022","Rieleros de Aguascalientes",88,"wRAA",30.9,31,0.100000000000001
+"2022","Guerreros de Oaxaca",87,"wRAA",16.3,16.4,0.0999999999999979
+"2022","Bravos de Leon",90,"wRAA",-27.8,-24.3,3.5
+"2022","Leones de Yucatan",89,"wRAA",-41.4,-41.5,-0.100000000000001
+"2022","Sultanes de Monterrey",90,"wRAA",-41.1,-41.2,-0.100000000000001
+"2022","Tecos de los Dos Laredos",86,"wRAA",-41.8,-41.9,-0.100000000000001
+"2022","Olmecas de Tabasco",84,"wRAA",-37.3,-37.4,-0.100000000000001
+"2022","Tigres de Quintana Roo",90,"wRAA",-88.9,-89,-0.0999999999999943
+"2022","El Aguila de Veracruz",89,"wRAA",-93.9,-94.1,-0.199999999999989
+"2022","Piratas de Campeche",87,"wRAA",-123.2,-123.5,-0.299999999999997
+"2024","Diablos Rojos del Mexico",90,"wRAA",142.4,142.5,0.0999999999999943
+"2024","Conspiradores de Queretaro",89,"wRAA",112.6,112.7,0.100000000000009
+"2024","Charros de Jalisco",92,"wRAA",20,20.1,0.100000000000001
+"2024","Toros de Tijuana",92,"wRAA",-3.4,-6.8,-3.4
+"2024","Piratas de Campeche",87,"wRAA",-111,-111.1,-0.0999999999999943
+"2024","Tigres de Quintana Roo",89,"wRAA",-162.9,-163,-0.0999999999999943
+"2025","Guerreros de Oaxaca",92,"wRAA",111.5,111.3,-0.200000000000003
+"2025","Saraperos de Saltillo",92,"wRAA",61.5,61.4,-0.100000000000001
+"2025","Diablos Rojos del Mexico",88,"wRAA",90.8,90.7,-0.0999999999999943
+"2025","Conspiradores de Queretaro",90,"wRAA",65.7,62,-3.7
+"2025","Rieleros de Aguascalientes",91,"wRAA",60.9,57.3,-3.6
+"2025","Leones de Yucatan",92,"wRAA",-18.8,-18.7,0.100000000000001
+"2025","Pericos de Puebla",91,"wRAA",-3.6,-7.2,-3.6
+"2025","Sultanes de Monterrey",92,"wRAA",-25.6,-29.2,-3.6
+"2025","El Aguila de Veracruz",93,"wRAA",-25.5,-29.1,-3.6
+"2025","Tecos de los Dos Laredos",93,"wRAA",-41,-40.9,0.100000000000001
+"2025","Toros de Tijuana",92,"wRAA",-36.3,-36.2,0.0999999999999943
+"2025","Olmecas de Tabasco",92,"wRAA",-40,-43.6,-3.6
+"2025","Acereros del Norte",90,"wRAA",-39,-38.9,0.100000000000001
+"2025","Algodoneros Union Laguna",92,"wRAA",-56.3,-56.2,0.0999999999999943
+"2025","Tigres de Quintana Roo",93,"wRAA",-72.1,-72,0.0999999999999943
+"2026","Diablos Rojos del Mexico",93,"wRAA",146.3,142.5,-3.80000000000001
+"2026","Bravos de Leon",93,"wRAA",125.4,125.2,-0.200000000000003
+"2026","Guerreros de Oaxaca",93,"wRAA",54.7,54.6,-0.100000000000001
+"2026","Pericos de Puebla",92,"wRAA",69.7,69.5,-0.200000000000003
+"2026","Conspiradores de Queretaro",93,"wRAA",63.2,63.1,-0.100000000000001
+"2026","Caliente de Durango",93,"wRAA",43.3,43.2,-0.0999999999999943
+"2026","Algodoneros Union Laguna",93,"wRAA",16.9,13.5,-3.4
+"2026","Olmecas de Tabasco",92,"wRAA",-6.8,-6.7,0.0999999999999996
+"2026","Toros de Tijuana",91,"wRAA",-9.7,-9.6,0.0999999999999996
+"2026","Acereros del Norte",93,"wRAA",-33.7,-33.6,0.100000000000001
+"2026","Sultanes de Monterrey",93,"wRAA",-56.1,-59.3,-3.2
+"2026","El Aguila de Veracruz",93,"wRAA",-62.4,-62.3,0.100000000000001
+"2026","Tecos de los Dos Laredos",93,"wRAA",-96.6,-96.5,0.0999999999999943
+"2026","Tigres de Quintana Roo",93,"wRAA",-111.3,-111.1,0.200000000000003
+"2026","Leones de Yucatan",91,"wRAA",-110.8,-113.7,-2.90000000000001
+"2005","Tigres de la Angelopolis",107,"wRC",785,786,1
+"2005","Saraperos de Saltillo",110,"wRC",766,767,1
+"2005","Potros de Tijuana",110,"wRC",763,764,1
+"2005","Tuneros de San Luis",108,"wRC",666,662,-4
+"2005","Rieleros de Aguascalientes",108,"wRC",656,652,-4
+"2005","Acereros de Monclova",108,"wRC",633,632,-1
+"2005","Piratas de Campeche",105,"wRC",630,626,-4
+"2005","Pericos de Puebla",107,"wRC",624,623,-1
+"2005","Olmecas de Tabasco",109,"wRC",580,579,-1
+"2006","Diablos Rojos del Mexico",107,"wRC",690,689,-1
+"2006","Saraperos de Saltillo",107,"wRC",622,621,-1
+"2006","Olmecas de Tabasco",108,"wRC",445,446,1
+"2006","Cafeteros de Cordoba",109,"wRC",444,445,1
+"2007","Diablos Rojos del Mexico",110,"wRC",696,697,1
+"2007","Saraperos de Saltillo",108,"wRC",695,696,1
+"2007","Guerreros de Oaxaca",109,"wRC",639,640,1
+"2007","Dorados de Chihuahua",108,"wRC",621,622,1
+"2007","Pericos de Puebla",110,"wRC",618,619,1
+"2007","Tigres de Quintana Roo",110,"wRC",541,544,3
+"2007","Acereros del Norte",109,"wRC",506,505,-1
+"2007","Potros de Tijuana",107,"wRC",502,501,-1
+"2007","Rojos del Aguila de Veracruz",110,"wRC",489,488,-1
+"2007","Petroleros de Minatitlan",110,"wRC",467,466,-1
+"2008","Diablos Rojos del Mexico",105,"wRC",655,656,1
+"2008","Potros de Tijuana",107,"wRC",546,543,-3
+"2008","Petroleros de Minatitlan",108,"wRC",452,451,-1
+"2009","Piratas de Campeche",107,"wRC",618,619,1
+"2009","Sultanes de Monterrey",107,"wRC",539,538,-1
+"2009","Petroleros de Minatitlan",107,"wRC",417,416,-1
+"2010","Diablos Rojos del Mexico",104,"wRC",666,669,3
+"2010","Broncos de Reynosa",107,"wRC",603,607,4
+"2010","Vaqueros de la Laguna",107,"wRC",592,596,4
+"2010","Acereros del Norte",105,"wRC",557,561,4
+"2010","Piratas de Campeche",103,"wRC",513,514,1
+"2011","Diablos Rojos del Mexico",103,"wRC",804,803,-1
+"2011","Vaqueros de la Laguna",106,"wRC",667,666,-1
+"2011","Acereros del Norte",106,"wRC",612,608,-4
+"2011","Olmecas de Tabasco",105,"wRC",596,592,-4
+"2011","Petroleros de Minatitlan",104,"wRC",570,571,1
+"2011","Pericos de Puebla",106,"wRC",565,566,1
+"2011","Tigres de Quintana Roo",105,"wRC",526,527,1
+"2012","Diablos Rojos del Mexico",113,"wRC",708,707,-1
+"2012","Rieleros de Aguascalientes",109,"wRC",698,697,-1
+"2012","Leones de Yucatan",112,"wRC",467,464,-3
+"2012","Petroleros de Minatitlan",113,"wRC",450,451,1
+"2013","Guerreros de Oaxaca",113,"wRC",735,736,1
+"2013","Acereros del Norte",110,"wRC",550,549,-1
+"2013","Rojos del Aguila de Veracruz",113,"wRC",526,530,4
+"2015","Delfines de Ciudad del Carmen",110,"wRC",489,485,-4
+"2016","Sultanes de Monterrey",112,"wRC",651,648,-3
+"2016","Rieleros de Aguascalientes",111,"wRC",638,639,1
+"2016","Delfines de Ciudad del Carmen",108,"wRC",315,314,-1
+"2019","Algodoneros Union Laguna",116,"wRC",596,601,5
+"2022","Diablos Rojos del Mexico",84,"wRC",640,641,1
+"2022","Bravos de Leon",90,"wRC",518,522,4
+"2022","Sultanes de Monterrey",90,"wRC",498,497,-1
+"2022","Tigres de Quintana Roo",90,"wRC",449,448,-1
+"2022","Piratas de Campeche",87,"wRC",387,386,-1
+"2024","Algodoneros Union Laguna",91,"wRC",523,524,1
+"2024","Toros de Tijuana",92,"wRC",511,508,-3
+"2025","Diablos Rojos del Mexico",88,"wRC",654,653,-1
+"2025","Conspiradores de Queretaro",90,"wRC",631,628,-3
+"2025","Rieleros de Aguascalientes",91,"wRC",616,613,-3
+"2025","Pericos de Puebla",91,"wRC",553,549,-4
+"2025","Sultanes de Monterrey",92,"wRC",540,536,-4
+"2025","El Aguila de Veracruz",93,"wRC",539,536,-3
+"2025","Olmecas de Tabasco",92,"wRC",524,520,-4
+"2026","Diablos Rojos del Mexico",93,"wRC",670,667,-3
+"2026","Dorados de Chihuahua",93,"wRC",546,545,-1
+"2026","Algodoneros Union Laguna",93,"wRC",527,523,-4
+"2026","Sultanes de Monterrey",93,"wRC",441,438,-3
+"2026","Tigres de Quintana Roo",93,"wRC",381,382,1
+"2026","Leones de Yucatan",91,"wRC",366,363,-3
+"2005","Diablos Rojos del Mexico",107,"wRC+",82,83,1
+"2005","Tuneros de San Luis",108,"wRC+",82,81,-1
+"2005","Piratas de Campeche",105,"wRC+",123,122,-1
+"2007","Diablos Rojos del Mexico",110,"wRC+",94,95,1
+"2007","Tigres de Quintana Roo",110,"wRC+",108,109,1
+"2007","Petroleros de Minatitlan",110,"wRC+",71,70,-1
+"2008","Potros de Tijuana",107,"wRC+",103,102,-1
+"2009","Guerreros de Oaxaca",106,"wRC+",76,77,1
+"2009","Acereros del Norte",107,"wRC+",104,105,1
+"2010","Saraperos de Saltillo",104,"wRC+",98,97,-1
+"2010","Broncos de Reynosa",107,"wRC+",115,116,1
+"2010","Dorados de Chihuahua",107,"wRC+",88,87,-1
+"2010","Leones de Yucatan",104,"wRC+",122,121,-1
+"2011","Olmecas de Tabasco",105,"wRC+",120,119,-1
+"2011","Tigres de Quintana Roo",105,"wRC+",115,116,1
+"2015","Delfines de Ciudad del Carmen",110,"wRC+",95,94,-1
+"2016","Sultanes de Monterrey",112,"wRC+",121,120,-1
+"2019","Algodoneros Union Laguna",116,"wRC+",80,81,1
+"2021","Acereros del Norte",66,"wRC+",105,104,-1
+"2022","Mariachis de Guadalajara",90,"wRC+",97,98,1
+"2022","Algodoneros Union Laguna",88,"wRC+",121,120,-1
+"2023","Sultanes de Monterrey",88,"wRC+",111,108,-3
+"2023","Mariachis de Guadalajara",90,"wRC+",79,82,3
+"2024","Toros de Tijuana",92,"wRC+",123,122,-1
+"2024","Bravos de Leon",90,"wRC+",74,75,1
+"2025","Guerreros de Oaxaca",92,"wRC+",121,122,1
+"2025","Rieleros de Aguascalientes",91,"wRC+",77,76,-1
+"2025","Charros de Jalisco",92,"wRC+",81,82,1
+"2025","Leones de Yucatan",92,"wRC+",126,127,1
+"2025","Olmecas de Tabasco",92,"wRC+",128,127,-1
+"2025","Algodoneros Union Laguna",92,"wRC+",100,101,1
+"2026","Diablos Rojos del Mexico",93,"wRC+",93,92,-1
+"2026","Guerreros de Oaxaca",93,"wRC+",103,104,1
+"2026","Sultanes de Monterrey",93,"wRC+",115,114,-1
+"2026","Tigres de Quintana Roo",93,"wRC+",102,103,1
+"2026","Leones de Yucatan",91,"wRC+",92,91,-1

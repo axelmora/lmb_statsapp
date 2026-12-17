@@ -1,59 +1,69 @@
+# Attendance from gold.team_attendance_season; capacity from the hand-kept
+# static file by venue_id (decision D9).
+
 ui_att <- function(id) {
   ns <- NS(id)
-  fluidRow( 
-    valueBox(
-      value = textOutput(ns("lmb_att_avg")),
-      subtitle = 'Avg Attendance',
-      color = "primary"
+  tagList(
+    bslib::layout_column_wrap(
+      width = "200px", fill = FALSE,
+      lmb_kpi("Asistencia promedio",     textOutput(ns("lmb_att_avg")),  "users"),
+      lmb_kpi("% promedio de capacidad", textOutput(ns("lmb_cap_pct")),  "percent"),
+      lmb_kpi("Asistencia máxima",       textOutput(ns("lmb_max_att")),  "ranking-star")
     ),
-    valueBox(
-      value = textOutput(ns("lmb_cap_pct")),
-      subtitle = "Avg Attendance Pct",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("lmb_max_att")),
-      subtitle = "Max Attendance",
-      color = "primary"
-    ),    
-    DTOutput(ns("game_att_table"))
+    div(class = "lmb-gap"),
+    lmb_card("Asistencia por equipo", reactableOutput(ns("game_att_table")),
+             p(class = "lmb-note mt-2",
+               "Juegos con asistencia: juegos en casa con dato de asistencia. ",
+               "Capacidad: archivo estático por estadio (data/static/venue_capacity.csv)."))
   )
 }
 
-server_att <- function(id, att_data) {
+server_att <- function(id) {
   moduleServer(id, function(input, output, session) {
-    output$game_att_table <- renderDT({
-    datatable(
-      att_data
-      ,escape = FALSE
-      ,rownames = FALSE,
-      options = list(
-        dom = 't'
-        ,pageLength = 20
-        ,columnDefs = list(list(targets = 0, width = '150x')
-                           ,list(targets = 1, width = '200px')
-                           ,list(targets = c(2:7), width = '5px')
-                           ,list(targets = "_all", className = 'dt-left')
-        )
-        ,scrollX = FALSE
+
+    season <- get_current_season()
+    att <- reactive(get_attendance(season)) |> bindCache(snapshot_key(), season)
+
+    output$game_att_table <- renderReactable({
+      a <- att()
+      lmb_table(
+        data.frame(
+          Team         = a$full_name,
+          games        = a$games_with_att,
+          avg_home     = round(a$avg_attendance),
+          total_home   = a$total_attendance,
+          high_home    = a$high_attendance,
+          low_home     = a$low_attendance,
+          avg_away     = round(a$avg_away_attendance),
+          capacity     = a$capacity,
+          `capacity %` = a$capacity_pct,
+          check.names = FALSE
+        ),
+        sticky = "Team",
+        labels = c(games = "Juegos con asistencia", avg_home = "Promedio en casa",
+                   total_home = "Total en casa", high_home = "Máxima", low_home = "Mínima",
+                   avg_away = "Promedio de visita", capacity = "Capacidad",
+                   `capacity %` = "% de capacidad"),
+        default_sorted = list(avg_home = "desc"),
+        columns = list(Team = list(minWidth = 220), games = list(minWidth = 90),
+                       avg_home = list(minWidth = 90), avg_away = list(minWidth = 90),
+                       `capacity %` = list(minWidth = 90))
       )
-    )
-  })
-  
-  output$lmb_att_avg <- renderText({
-    round(sum(att_data$`Total Home Attendance`)/
-            sum(att_data$`Home Openings`),1)
-  })
-  
-  output$lmb_cap_pct <- renderText({
-    round(((sum(att_data$`Total Home Attendance`)/
-              sum(att_data$`Home Openings`))*100)/
-            mean(att_data$Capacity),1)
-  })
-  
-  output$lmb_max_att <- renderText({
-    max(att_data$`High Home Attendance`)
-  })
-    
+    })
+
+    output$lmb_att_avg <- renderText({
+      a <- att()
+      fmt_int(sum(a$total_attendance) / sum(a$games_with_att))
+    })
+
+    output$lmb_cap_pct <- renderText({
+      a <- att()
+      paste0(formatC((sum(a$total_attendance) / sum(a$games_with_att)) * 100 /
+                       mean(a$capacity, na.rm = TRUE), format = "f", digits = 1), "%")
+    })
+
+    output$lmb_max_att <- renderText({
+      fmt_int(max(att()$high_attendance, na.rm = TRUE))
+    })
   })
 }

@@ -1,84 +1,61 @@
+# Pace of play (decision D5): the per-game metrics Gold publishes in
+# venue_pace_season, plus the same metrics for the whole league.
+
 ui_game_pace <- function(id) {
   ns <- NS(id)
-  fluidRow( 
-    valueBox(
-      value = textOutput(ns("hits9")),
-      subtitle = 'Hits per 9 innings',
-      color = "primary"
+  tagList(
+    bslib::layout_column_wrap(
+      width = "170px", fill = FALSE,
+      lmb_kpi("Juegos",                  textOutput(ns("games")),      "calendar"),
+      lmb_kpi("Duración promedio",       textOutput(ns("time_game")),  "hourglass-half"),
+      lmb_kpi("Carreras por juego",      textOutput(ns("runs_game")),  "bullseye"),
+      lmb_kpi("Pitcheos por juego",      textOutput(ns("pitches")),    "baseball"),
+      lmb_kpi("Segundos por pitcheo",    textOutput(ns("time_pitch")), "stopwatch")
     ),
-    valueBox(
-      value = textOutput(ns("runs9")),
-      subtitle = "Runs per 9 innings",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("pitches")),
-      subtitle = "Pitches per pitcher",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_pitch")),
-      subtitle = "Time per pitch (Sec)",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_pa")),
-      subtitle = "Time per PA (Sec)",
-      color = "primary"
-    ),
-    valueBox(
-      value = textOutput(ns("time_game")),
-      subtitle = "Game time",
-      color = "primary"
-    ),     
-    DTOutput(ns("game_pace_table"))
+    div(class = "lmb-gap"),
+    lmb_card("Ritmo por estadio", reactableOutput(ns("game_pace_table")))
   )
 }
 
-server_game_pace <- function(id, pace_venue_data, pace_data) {
+minutes_to_hm <- function(m) {
+  m <- round(m)
+  ifelse(is.na(m), NA_character_, sprintf("%d:%02d", m %/% 60, m %% 60))
+}
+
+server_game_pace <- function(id) {
   moduleServer(id, function(input, output, session) {
-    output$game_pace_table <- renderDT({
-    datatable(
-      pace_venue_data
-      ,escape = FALSE
-      ,rownames = FALSE
-      ,options = list(
-        dom = 't'
-        ,pageLength = 21
-        ,scrollX = FALSE
-        ,columnDefs = list(list(targets = 0, width = '150x')
-                           ,list(targets = 1, width = '200px')
-                           ,list(targets = c(2:7), width = '5px')
-                           ,list(targets = "_all", className = 'dt-left')
+
+    season <- get_current_season()
+    venues <- reactive(get_venue_pace(season)) |> bindCache(snapshot_key(), season)
+    league <- reactive(get_league_pace(season)) |> bindCache(snapshot_key(), season)
+
+    output$game_pace_table <- renderReactable({
+      v <- venues()
+      lmb_table(
+        data.frame(
+          Estadio                = ifelse(is.na(v$venue_name), "\u2014", v$venue_name),
+          Equipo                 = ifelse(is.na(v$teams), "\u2014", v$teams),
+          Juegos                 = v$games,
+          `Duración (h:mm)`      = minutes_to_hm(v$avg_minutes),
+          `Carreras por juego`   = v$runs_per_game,
+          `Pitcheos por juego`   = v$pitches_per_game,
+          `Segundos por pitcheo` = v$sec_per_pitch,
+          check.names = FALSE
+        ),
+        sticky = "Estadio",
+        digits = c(`Carreras por juego` = 1, `Pitcheos por juego` = 1, `Segundos por pitcheo` = 1),
+        default_sorted = list(Juegos = "desc"),
+        columns = list(
+          Estadio = list(minWidth = 200), Equipo = list(minWidth = 170),
+          `Duración (h:mm)` = list(align = "right", class = "lmb-num")
         )
-        ,scrollX = FALSE
       )
-    )
-  })
-  
-  output$hits9 <- renderText({
-    pace_data$`Hits/9in`
-  })
-  
-  output$runs9 <- renderText({
-    pace_data$`Runs/9in`
-  })
-  
-  output$pitches <- renderText({
-    pace_data$`Pitches/Pitcher`
-  })
-  
-  output$time_pitch <- renderText({
-    pace_data$`Time/Pitch`
-  })
-  
-  output$time_pa <- renderText({
-    pace_data$`Time/PA`
-  })
-  
-  output$time_game <- renderText({
-    format(pace_data$`Time/9inGame`)
-  })
-    
+    })
+
+    output$games      <- renderText({ fmt_int(league()$games) })
+    output$time_game  <- renderText({ minutes_to_hm(league()$avg_minutes) })
+    output$runs_game  <- renderText({ round(league()$runs_per_game, 1) })
+    output$pitches    <- renderText({ round(league()$pitches_per_game, 1) })
+    output$time_pitch <- renderText({ round(league()$sec_per_pitch, 1) })
   })
 }

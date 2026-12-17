@@ -1,27 +1,32 @@
+# Transactions: v3 file (decision D7, Gold has no transactions yet).
+
 ui_transactions <- function(id) {
   ns <- NS(id)
-  fluidRow(column(12, reactableOutput(ns("transactions_table"))))
+  lmb_card(
+    NULL,
+    p(class = "lmb-note",
+      "Fuente: transacciones del ETL anterior (v3). El ETL nuevo aún no las publica."),
+    reactableOutput(ns("transactions_table"))
+  )
 }
 
-server_transactions <- function(id, trans_data, filters) {
+server_transactions <- function(id, filters) {
   moduleServer(id, function(input, output, session) {
-    output$transactions_table <- renderReactable({
+    data <- reactive({
       req(filters$team())
-      df <- trans_data
-      if (filters$team() != "All") df <- df %>% filter(Team == filters$team())
-      reactable(df, searchable = TRUE, 
-                sortable       = TRUE,
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 25,
-                columns = list(
-                  Date = colDef(width = 100),
-                  Type = colDef(width = 150),
-                  Team = colDef(width = 230),
-                  `Player Name` = colDef(width = 200),
-                  Description = colDef(width = 600)
-                )
+      get_transactions(team_id = filters$team())
+    }) |>
+      bindCache(snapshot_key(), filters$team())
+
+    output$transactions_table <- renderReactable({
+      lmb_table(
+        data(),
+        sticky = "Date", hidden = "team_id", searchable = TRUE,
+        default_sorted = list(Date = "desc"),
+        columns = list(
+          Team = list(minWidth = 190), `Player Name` = list(minWidth = 170),
+          Description = list(minWidth = 420)
+        )
       )
     })
   })

@@ -1,104 +1,73 @@
 # ======================================================
 # Player Stats - Server
+# Filters come from the shared filter state; the module adds the column
+# view, the accent-insensitive name search and the CSV of the shown view.
 # ======================================================
-server_player_stats <- function(id, datasets, filters) {
+server_player_stats <- function(id, filters) {
   moduleServer(id, function(input, output, session) {
-    
-    # --- Generic filter helper ---
-    filter_data <- function(df, sf, tf, qf) {
-      # Season filter
-      if (!is.null(sf) && length(sf) == 1 && sf != "All") {
-        if (is.numeric(df$Year)) {
-          df <- df[df$Year == as.numeric(sf), ]
-        } else {
-          df <- df[df$Year == as.character(sf), ]
-        }
-      }
-      # Team filter
-      if (!is.null(tf) && length(tf) >= 1 && !("All" %in% tf)) {
-        df <- df[df$Team %in% tf, ]
-      }
-      # Qualified filter
-      if (!is.null(qf) && length(qf) == 1 && qf != "All") {
-        if ("Qualified" %in% names(df)) {
-          df <- df[df$Qualified == qf, ]
-        }
-      }
-      df
+
+    groups <- list(
+      hit = list(kind = "player_hitting",  metrics = "hitting",  sort = "OPS",
+                 fetch = function(f) get_player_hitting(season = f$season, team_id = f$team,
+                                                        position = f$position, min_level = f$min_level)),
+      pit = list(kind = "player_pitching", metrics = "pitching", sort = "mWAR",
+                 fetch = function(f) get_player_pitching(season = f$season, team_id = f$team,
+                                                         min_level = f$min_level)),
+      fie = list(kind = "player_fielding", metrics = NULL,       sort = "INN",
+                 fetch = function(f) get_player_fielding(season = f$season, team_id = f$team,
+                                                         position = f$position, min_level = f$min_level))
+    )
+
+    current_filters <- reactive({
+      req(filters$season(), filters$team(), filters$position(), filters$min_level())
+      list(season = filters$season(), team = filters$team(),
+           position = filters$position(), min_level = filters$min_level())
+    })
+
+    search <- debounce(reactive(input$search %||% ""), 300)
+
+    # Fielding has no "Valor" view: show its advanced one instead
+    view_for <- function(name) {
+      v <- input$view %||% "basic"
+      if (v %in% names(COLUMN_VIEWS[[groups[[name]]$kind]])) v else "advanced"
     }
-    
-    # --- Generic reactable helper ---
-    render_stats_table <- function(data, sort_col = NULL) {
-      # Build defaultSorted if the column exists
-      # reactable expects a named list: list(colName = "desc") or a character vector
-      default_sorted <- if (!is.null(sort_col) && sort_col %in% names(data)) {
-        setNames(list("desc"), sort_col)
-      } else {
-        list()
-      }
-      
-      reactable(
-        data,
-        sortable       = TRUE,
-        highlight      = TRUE,
-        striped        = TRUE,
-        compact        = TRUE,
-        height         = 760,
-        defaultPageSize = 25,
-        showPageSizeOptions = TRUE,
-        pageSizeOptions = c(25, 50, 100, 200, 500),
-        resizable      = TRUE,
-        defaultSorted  = default_sorted,
-        defaultColDef  = colDef(
-          minWidth = 60,
-          footer = function(values, name) {
-            htmltools::div(name, style = list(fontWeight = 600))
-          }
-        ),
-        columns = list(
-          Name = colDef(
-            sticky = "left",
-            style = function(value) list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            headerStyle = list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            width = 200
-          ),
-          Team = colDef(
-            sticky = "left",
-            style = function(value) list(borderRight = "1px solid var(--rt-border-color, #eee)"),
-            headerStyle = list(borderRight = "1px solid var(--rt-border-color, #eee)")
-          ),
-          PlayerId = colDef(show = FALSE),
-          dRPW = colDef(show = FALSE),
-          rpL = colDef(show = FALSE),
-          Qualified = colDef(show = FALSE), 
-          cFIP = colDef(show = FALSE),
-          PosAdj = colDef(show = FALSE),
-          Replacement = colDef(show = FALSE),
-          DRS_proxy = colDef(show = FALSE)
+
+    shown <- lapply(stats::setNames(names(groups), names(groups)), function(name) {
+      g <- groups[[name]]
+      raw <- reactive(g$fetch(current_filters())) |>
+        bindCache(snapshot_key(), name, current_filters())
+      reactive(apply_view(filter_by_name(raw(), search()), g$kind, view_for(name)))
+    })
+
+    lapply(names(groups), function(name) {
+      g <- groups[[name]]
+      output[[paste0("player_", name, "_table")]] <- renderReactable({
+        data <- shown[[name]]()
+        lmb_table(
+          data,
+          sticky   = c("Year", "Name"),
+          hidden   = SUPPORT_COLS,
+          metrics  = g$metrics,
+          outs_col = "Outs",
+          default_sorted = if (g$sort %in% names(data)) stats::setNames(list("desc"), g$sort),
+          columns  = list(Year = list(minWidth = 64), Team = list(minWidth = 62))
         )
-      )
-    }
-    
-    # --- Loop through datasets and build outputs dynamically ---
-    lapply(names(datasets), function(name) {
-      output_id <- paste0("player_", name, "_table")
-      
-      filtered_data <- reactive({
-        filter_data(
-          df = datasets[[name]],
-          sf = filters$season(),
-          tf = filters$team_player(),
-          qf = filters$qualified_filter()
-        )
-      })
-      
-      # Use OPS as default sort column for hitting; NULL for others
-      sort_col <- if (name == "hit") "OPS" else NULL
-      
-      output[[output_id]] <- renderReactable({
-        render_stats_table(filtered_data(), sort_col = sort_col)
       })
     })
-    
+
+    output$download <- downloadHandler(
+      filename = function() {
+        name <- input$player_tabs %||% "hit"
+        csv_name(c(hit = "bateo", pit = "pitcheo", fie = "fildeo")[[name]],
+                 filters$season(), view_labels[[view_for(name)]])
+      },
+      content = function(file) {
+        name <- input$player_tabs %||% "hit"
+        write_view_csv(shown[[name]](), file, outs_col = "Outs")
+      }
+    )
+
+    # Active stats group (for the shareable URL)
+    reactive(input$player_tabs)
   })
 }

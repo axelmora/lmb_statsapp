@@ -1,34 +1,39 @@
-team_hitting <- readRDS("data/cache/team_hitting.rds")
-seasons <- sort(unique(team_hitting$Season))
-current_teams <- sort(unique(team_hitting$Team[team_hitting$Season == max(seasons)]))
+# ======================================================
+# Team filter bar: season and team, shared with the player filters
+# through the same state (see mod_player_filters.R).
+# ======================================================
 
-teamFiltersUI <- function(id) {
+# season_condition: optional JS expression (e.g. "input.team_sub == 'stats'")
+# to show the season selector only in the sub-pages where it applies.
+teamFiltersUI <- function(id, season_condition = NULL) {
   ns <- NS(id)
-  tagList(
-    selectInput(ns("season"), "Select Season:", choices = c("All", seasons), selected = max(seasons)),
-    selectInput(ns("team"), "Select Team:", choices = c("All", current_teams), selected = "All")
+
+  season_input <- selectInput(ns("season"), "Temporada", choices = NULL)
+
+  lmb_toolbar(
+    if (is.null(season_condition)) {
+      lmb_field(season_input)
+    } else {
+      conditionalPanel(condition = season_condition, lmb_field(season_input))
+    },
+    lmb_field(selectInput(ns("team"), "Equipo", choices = NULL)),
+    div(class = "lmb-toolbar-actions", reset_button(ns("reset")))
   )
 }
 
-teamFiltersServer <- function(id) {
+teamFiltersServer <- function(id, state) {
   moduleServer(id, function(input, output, session) {
-    
-    # Update team choices whenever the season selection changes
-    observeEvent(input$season, {
-      teams_for_season <- if (input$season == "All") {
-        sort(unique(team_hitting$Team))
-      } else {
-        sort(unique(team_hitting$Team[team_hitting$Season == input$season]))
-      }
-      
-      updateSelectInput(session, "team", choices = c("All", teams_for_season), selected = "All")
+    setup_season_team(input, session, state, "team")
+
+    observeEvent(input$reset, {
+      d <- filter_defaults()
+      state$season <- d$season
+      state$team <- d$team
     })
-    
+
     list(
-      season = reactive(input$season),
-      team   = reactive(input$team)
+      season = reactive(state$season),
+      team   = reactive(state$team)
     )
   })
 }
-
-
