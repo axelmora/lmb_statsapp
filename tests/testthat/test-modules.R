@@ -149,3 +149,12 @@ test_that("reports filter in the data layer and build the team chart", {
     expect_named(td, c("Team", "wPct", "ERA", "OPS"))
   })
 })
+
+test_that("assistant receives Gold tables and renders the history", {
+  ds <- get_chatbot_datasets()
+  expect_named(ds, c("hitting", "pitching", "fielding", "team_hitting", "team_pitching",
+                     "team_fielding", "rosters", "trans", "game_logs"))
+  testServer(chatbotServer, args = list(datasets = ds), {
+    expect_true(!is.null(output$chat_history))
+  })
+})

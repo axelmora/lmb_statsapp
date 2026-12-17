@@ -107,6 +107,7 @@ db_close <- function() {
   if (!is.null(con) && DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE)
   .lmb_db$con <- NULL
   .lmb_db$snapshot <- NULL
+  .lmb_db$chat <- NULL
   invisible(TRUE)
 }
 
@@ -708,11 +709,22 @@ get_zone_division <- function(season, zone) {
 
 # ---- Assistant -------------------------------------------------------------
 
+# Optional RAG index for the assistant (not ETL data). NULL when absent.
+get_rag_embeddings <- function() {
+  path <- lmb_path("data", "rag_embeddings.rds")
+  if (!file.exists(path)) {
+    message("Archivo RAG no encontrado: ", path)
+    return(NULL)
+  }
+  readRDS(path)
+}
+
 # Tables exposed to the chat assistant. Game logs are limited to the most
 # recent season to keep the prompt context small (as in v3).
 get_chatbot_datasets <- function() {
+  if (!is.null(.lmb_db$chat)) return(.lmb_db$chat)   # built once per process
   cur <- get_seasons("games")[1]
-  list(
+  .lmb_db$chat <- list(
     hitting       = get_player_hitting(),
     pitching      = get_player_pitching(),
     fielding      = get_player_fielding(),
@@ -723,4 +735,5 @@ get_chatbot_datasets <- function() {
     trans         = get_transactions(),
     game_logs     = get_game_logs(cur)
   )
+  .lmb_db$chat
 }

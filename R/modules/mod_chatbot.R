@@ -91,12 +91,9 @@ openai_embed <- function(texts, model = "text-embedding-3-large") {
 
 .rag_cache <- NULL
 
-load_rag_index <- function(path = "data/rag_embeddings.rds") {
-  if (!file.exists(path)) {
-    message("ℹ️ Archivo RAG no encontrado: ", path)
-    return(NULL)
-  }
-  x <- readRDS(path)
+load_rag_index <- function() {
+  x <- get_rag_embeddings()   # data layer; NULL when the file is absent
+  if (is.null(x)) return(NULL)
   
   emb_mat <- NULL
   if (is.matrix(x$embeddings)) {

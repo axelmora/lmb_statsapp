@@ -27,37 +27,6 @@ source("R/data_access.R")
 gold_problems <- validate_gold()
 onStop(db_close)
 
-# ---- Legacy data (v3 .rds) - removed module by module during migration ----
-team_hitting <- readRDS("data/cache/team_hitting.rds")
-team_pitching <- readRDS("data/cache/team_pitching.rds")
-team_fielding <- readRDS("data/cache/team_fielding.rds")
-hitting <- readRDS("data/cache/hitting.rds")
-pitching <- readRDS("data/cache/pitching.rds")
-fielding <- readRDS("data/cache/fielding.rds")
-hitting_cp <- readRDS("data/cache/hitting_cp.rds")
-pitching_cp <- readRDS("data/cache/pitching_cp.rds")
-rosters <- readRDS("data/cache/rosters.rds")
-trans <- readRDS("data/cache/trans.rds")
-game_logs <- readRDS("data/cache/game_logs.rds")
-sur_matrix <- readRDS("data/cache/hth_sur_matrix.rds")
-nte_matrix <- readRDS("data/cache/hth_nte_matrix.rds")
-sur_std <- readRDS("data/cache/stan_sur.rds")
-nte_std <- readRDS("data/cache/stan_nte.rds")
-lmb_std <- readRDS("data/cache/stan_lmb.rds")
-lmb_att <- readRDS("data/cache/lmb_att_24.rds")
-lmb_pace <- readRDS("data/cache/lmb_pace_24.rds")
-lmb_pace_venue <- readRDS("data/cache/lmb_pace_venue_24.rds")
-guts <- readRDS("data/cache/woba_fipc.rds")
-pf <- readRDS("data/cache/park_factors.rds")
-nte_leader_long <- readRDS("data/cache/nte_leader_long.rds")
-team_colors_nte <- readRDS("data/cache/team_colors_nte.rds")
-sur_leader_long <- readRDS("data/cache/sur_leader_long.rds")
-team_colors_sur <- readRDS("data/cache/team_colors_sur.rds")
-teams_ref <- readRDS("data/cache/teams_ref.rds")
-logos <- readRDS("data/cache/logos.rds")
-hitting_cp_cum <- readRDS("data/cache/hitting_cp_cum.rds")
-pitching_cp_cum <- readRDS("data/cache/pitching_cp_cum.rds")
-
 # ---- Source Helpers & Modules ----
 source("R/helpers/theme.R")          # primero: paleta, tema y componentes UI
 source("R/helpers/format.R")
@@ -88,16 +57,9 @@ options(reactable.theme = lmb_reactable_theme())
 
 # ---- Inicio: cifras rápidas (con respaldo si algo falta) ----
 home_stats <- tryCatch({
-  tot_years  <- dplyr::n_distinct(hitting$Year)
-  cur_year   <- max(hitting$Year, na.rm = TRUE)
-  cur_season <- max(team_hitting$Season, na.rm = TRUE)
-  list(
-    season  = cur_year,
-    years = tot_years,
-    players = dplyr::n_distinct(hitting$PlayerId),
-    teams   = dplyr::n_distinct(team_hitting$Team[team_hitting$Season == cur_season])
-  )
-}, error = function(e) list(season = "-", players = "-", teams = "-"))
+  hs <- get_home_stats()
+  list(years = hs$years, players = hs$players)
+}, error = function(e) list(years = "-", players = "-"))
 
 home_tiles <- list(
   list(id = "players",  icon = "user",           title = "Jugadores",
@@ -296,20 +258,7 @@ server <- function(input, output, session) {
   server_reports("ui_reports_1")
 
   # Asistente
-  chatbotServer(
-    id = "chatmod",
-    datasets = list(
-      hitting = hitting,
-      pitching = pitching,
-      fielding = fielding,
-      team_hitting = team_hitting,
-      team_pitching = team_pitching,
-      team_fielding = team_fielding,
-      rosters = rosters,
-      trans = trans,
-      game_logs = game_logs
-    )
-  )
+  chatbotServer(id = "chatmod", datasets = get_chatbot_datasets())
 }
 
 # ---- Run App ----
