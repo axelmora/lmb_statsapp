@@ -263,27 +263,68 @@ player_table_sql <- function(tbl) {
     paste(sprintf('"%s"', GOLD_META_COLS), collapse = ", "), tbl)
 }
 
+# Minimum sample levels shared by every player view. "qual" uses Gold's own
+# Qualified flag; the others are fixed thresholds per table (PA for hitting,
+# outs for pitching, innings for fielding).
+MIN_LEVELS <- list(
+  low  = c(player_hitting = 50,  player_pitching = 45,  player_fielding = 100),
+  mid  = c(player_hitting = 100, player_pitching = 90,  player_fielding = 300),
+  high = c(player_hitting = 200, player_pitching = 180, player_fielding = 600)
+)
+MIN_COLUMN <- c(player_hitting = "PA", player_pitching = "Outs", player_fielding = "INN")
+
+min_level_clause <- function(tbl, min_level) {
+  if (!is_active_filter(min_level) || identical(min_level, "all")) return(NULL)
+  if (identical(min_level, "qual")) return(list(clause = "p.Qualified = ?", value = "YES"))
+  stopifnot(min_level %in% names(MIN_LEVELS))
+  list(clause = sprintf('p."%s" >= ?', MIN_COLUMN[[tbl]]), value = MIN_LEVELS[[min_level]][[tbl]])
+}
+
+# Season rows of player_* tables. `qualified` ("YES"/"NO") is kept for older
+# callers; `min_level` ("qual", "all", "low", "mid", "high") is the shared
+# minimum-sample filter. Position applies to tables with a POS column.
 get_player_table <- function(tbl, season = NULL, team_id = NULL, qualified = NULL,
-                             position = NULL) {
+                             position = NULL, min_level = NULL, player_id = NULL) {
   stopifnot(tbl %in% c("player_hitting", "player_pitching", "player_fielding"))
-  w <- build_where(list(
-    list(clause = "p.Year = ?",      value = if (is_active_filter(season)) as.character(season)),
-    list(clause = "t.team_id = ?",   value = if (is_active_filter(team_id)) as.integer(team_id)),
-    list(clause = "p.Qualified = ?", value = qualified),
-    list(clause = "p.POS = ?",       value = position)
+  w <- build_where(c(
+    list(
+      list(clause = "p.Year = ?",      value = if (is_active_filter(season)) as.character(season)),
+      list(clause = "t.team_id = ?",   value = if (is_active_filter(team_id)) as.integer(team_id)),
+      list(clause = "p.PlayerId = ?",  value = if (is_active_filter(player_id)) as.integer(player_id)),
+      list(clause = "p.Qualified = ?", value = qualified),
+      list(clause = "p.POS = ?",       value = position)
+    ),
+    Filter(Negate(is.null), list(min_level_clause(tbl, min_level)))
   ))
   db_get(paste(player_table_sql(tbl), w$sql, "ORDER BY p.Year DESC, p.Name"), w$params)
 }
 
-get_player_hitting  <- function(season = NULL, team_id = NULL, qualified = NULL) {
-  get_player_table("player_hitting", season, team_id, qualified)
+get_player_hitting  <- function(season = NULL, team_id = NULL, qualified = NULL,
+                                position = NULL, min_level = NULL, player_id = NULL) {
+  get_player_table("player_hitting", season, team_id, qualified, position, min_level, player_id)
 }
-get_player_pitching <- function(season = NULL, team_id = NULL, qualified = NULL) {
-  get_player_table("player_pitching", season, team_id, qualified)
+get_player_pitching <- function(season = NULL, team_id = NULL, qualified = NULL,
+                                min_level = NULL, player_id = NULL) {
+  get_player_table("player_pitching", season, team_id, qualified, NULL, min_level, player_id)
 }
 get_player_fielding <- function(season = NULL, team_id = NULL, qualified = NULL,
-                                position = NULL) {
-  get_player_table("player_fielding", season, team_id, qualified, position)
+                                position = NULL, min_level = NULL, player_id = NULL) {
+  get_player_table("player_fielding", season, team_id, qualified, position, min_level, player_id)
+}
+
+# Lower-case, accent-free text for searching names ("José" matches "jose").
+normalize_text <- function(x) {
+  tolower(chartr("ÁÉÍÓÚÜÑáéíóúüñÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÇç", "AEIOUUNaeiouunAEIOUaeiouAEIOUaeiouCc", x))
+}
+
+# Rows whose name contains every word of the query, ignoring accents/case.
+filter_by_name <- function(df, query, col = "Name") {
+  words <- strsplit(trimws(normalize_text(query %||% "")), "\\s+")[[1]]
+  words <- words[nzchar(words)]
+  if (!length(words) || !nrow(df)) return(df)
+  name <- normalize_text(df[[col]])
+  keep <- Reduce(`&`, lapply(words, function(w) grepl(w, name, fixed = TRUE)))
+  df[keep, , drop = FALSE]
 }
 
 # ---- Team season tables -----------------------------------------------------
@@ -674,6 +715,151 @@ get_pitcher_career <- function(player_id) {
            100.0 * sum(K) / nullif(sum(BF), 0) AS "K%"
     FROM gold.player_pitching WHERE PlayerId = ?',
     list(as.integer(player_id)))
+}
+
+# ---- League leaders -------------------------------------------------------
+
+# Leader categories. `rate` categories respect the minimum-sample filter;
+# counting categories rank everyone (relievers lead saves without qualifying).
+# `desc = FALSE` ranks the lowest value first.
+LEADER_STATS <- list(
+  hitting = list(
+    AVG    = list(label = "Promedio (AVG)", rate = TRUE,  desc = TRUE),
+    OBP    = list(label = "Embasado (OBP)", rate = TRUE,  desc = TRUE),
+    SLG    = list(label = "Slugging (SLG)", rate = TRUE,  desc = TRUE),
+    OPS    = list(label = "OPS",            rate = TRUE,  desc = TRUE),
+    `wRC+` = list(label = "wRC+",           rate = TRUE,  desc = TRUE),
+    HR     = list(label = "Jonrones (HR)",  rate = FALSE, desc = TRUE),
+    RBI    = list(label = "Producidas (RBI)", rate = FALSE, desc = TRUE),
+    H      = list(label = "Hits (H)",       rate = FALSE, desc = TRUE),
+    SB     = list(label = "Bases robadas (SB)", rate = FALSE, desc = TRUE),
+    mWAR   = list(label = "mWAR",           rate = FALSE, desc = TRUE)
+  ),
+  pitching = list(
+    ERA    = list(label = "Efectividad (ERA)", rate = TRUE, desc = FALSE),
+    WHIP   = list(label = "WHIP",           rate = TRUE,  desc = FALSE),
+    FIP    = list(label = "FIP",            rate = TRUE,  desc = FALSE),
+    `K%`   = list(label = "Ponches (K%)",   rate = TRUE,  desc = TRUE),
+    W      = list(label = "Ganados (W)",    rate = FALSE, desc = TRUE),
+    SV     = list(label = "Salvamentos (SV)", rate = FALSE, desc = TRUE),
+    K      = list(label = "Ponches (K)",    rate = FALSE, desc = TRUE),
+    Outs   = list(label = "Innings (IP)",   rate = FALSE, desc = TRUE),
+    mWAR   = list(label = "mWAR",           rate = FALSE, desc = TRUE)
+  )
+)
+
+# Top `n` (ties included) of one category. One row per player-team (D1).
+# The stat name only ever comes from LEADER_STATS, never from user input.
+# Rate categories always need a sample: "all" is raised to the low minimum
+# (otherwise one-inning pitchers tie at 0.00 ERA). Values that are NULL or
+# not finite (Gold has NaN mWAR for some rows) never rank. Ties at the cut
+# are all returned; the page decides how many to show.
+get_leaders <- function(kind = c("hitting", "pitching"), stat, season, team_id = NULL,
+                        min_level = "qual", position = NULL, n = 10) {
+  kind <- match.arg(kind)
+  if (identical(min_level, "all")) min_level <- "low"
+  spec <- LEADER_STATS[[kind]][[stat]]
+  if (is.null(spec)) stop("Unknown leader category: ", stat)
+  tbl <- paste0("player_", kind)
+  w <- build_where(c(
+    list(
+      list(clause = "p.Year = ?",    value = as.character(season)),
+      list(clause = "t.team_id = ?", value = if (is_active_filter(team_id)) as.integer(team_id)),
+      list(clause = "p.POS = ?",     value = if (kind == "hitting") position),
+      list(clause = sprintf('isfinite(p."%s") AND p.PlayerId NOT IN (SELECT team_id FROM gold.dim_team) AND ?', stat),
+           value = TRUE)
+    ),
+    if (spec$rate) Filter(Negate(is.null), list(min_level_clause(tbl, min_level)))
+  ))
+  dir <- if (spec$desc) "DESC" else "ASC"
+  sql <- sprintf('
+    SELECT * FROM (
+      SELECT rank() OVER (ORDER BY p."%1$s" %2$s) AS rank,
+             p.PlayerId AS player_id, p.Name, p.Team, t.team_id, p."%1$s" AS value
+      FROM gold.%3$s p
+      LEFT JOIN gold.dim_team t
+        ON t.abbreviation = p.Team AND t.year = CAST(left(p.Year, 4) AS INTEGER)
+      %4$s
+    ) WHERE rank <= ? ORDER BY rank, Name', stat, dir, tbl, w$sql)
+  db_get(sql, c(w$params, list(as.integer(n))))
+}
+
+# ---- Player profile ---------------------------------------------------------
+
+get_player_bio <- function(player_id) {
+  db_get("
+    SELECT player_id, full_name, birth_date, birth_country_norm AS birth_country,
+           height, weight, bat_side, pitch_hand, primary_position, origen,
+           first_season_loaded, last_season_loaded, seasons_loaded, is_active
+    FROM gold.dim_player WHERE player_id = ?", list(as.integer(player_id)))
+}
+
+# Every player in dim_player with Gold rows, for the profile search box.
+get_profile_index <- function() {
+  db_get("
+    SELECT p.player_id, p.full_name AS name, p.primary_position AS pos,
+           p.first_season_loaded AS first_year, p.last_season_loaded AS last_year
+    FROM gold.dim_player p
+    WHERE p.player_id IN (SELECT PlayerId FROM gold.player_hitting
+                          UNION SELECT PlayerId FROM gold.player_pitching)
+    ORDER BY p.full_name")
+}
+
+# Percentiles of a player-season (one team row) against the league's
+# qualified players that season. Percentile = share of the pool below the
+# player's value (ties count half), reversed where lower is better.
+PROFILE_METRICS <- list(
+  hitting  = list(high = c("AVG", "OBP", "SLG", "OPS", "wOBA", "wRC+", "ISO", "BB%", "mWAR"),
+                  low  = c("K%")),
+  pitching = list(high = c("K%", "K-BB%", "mWAR"),
+                  low  = c("ERA", "FIP", "xFIP", "WHIP", "BB%", "HR/9"))
+)
+
+PCT_MIN_POOL <- 20
+
+get_player_percentiles <- function(player_id, season, team, kind = c("hitting", "pitching")) {
+  kind <- match.arg(kind)
+  m <- PROFILE_METRICS[[kind]]
+  cols <- c(m$high, m$low)
+  tbl <- paste0("player_", kind)
+  sel <- paste(sprintf('"%s"', cols), collapse = ", ")
+  me <- db_get(sprintf('SELECT %s FROM gold.%s WHERE PlayerId = ? AND Year = ? AND Team = ?', sel, tbl),
+               list(as.integer(player_id), as.character(season), as.character(team)))
+  pool_basis <- "qual"
+  pool <- db_get(sprintf("SELECT %s FROM gold.%s WHERE Year = ? AND Qualified = 'YES'", sel, tbl),
+                 list(as.character(season)))
+  if (nrow(pool) < PCT_MIN_POOL) {
+    pool_basis <- "mid"
+    pool <- db_get(sprintf("SELECT %s FROM gold.%s p WHERE Year = ? AND %s", sel, tbl,
+                           min_level_clause(tbl, "mid")$clause),
+                   list(as.character(season), min_level_clause(tbl, "mid")$value))
+  }
+  if (!nrow(me)) return(data.frame(metric = character(), value = numeric(), percentile = numeric(),
+                                   pool = integer(), basis = character()))
+  out <- lapply(cols, function(cn) {
+    v <- me[[cn]][1]; x <- pool[[cn]]; x <- x[!is.na(x)]
+    pct <- if (is.na(v) || !length(x)) NA_real_ else (sum(x < v) + 0.5 * sum(x == v)) / length(x)
+    if (cn %in% m$low && !is.na(pct)) pct <- 1 - pct
+    data.frame(metric = cn, value = v, percentile = round(100 * pct), pool = length(x),
+               basis = pool_basis)
+  })
+  do.call(rbind, out)
+}
+
+# Running season line game by game (for the trend chart). Gold accumulates
+# over the whole season, across every team the player played for.
+get_player_trend <- function(player_id, season, kind = c("hitting", "pitching")) {
+  kind <- match.arg(kind)
+  sql <- if (kind == "hitting") "
+      SELECT game_date, team_id, cum_g, cum_pa, cum_avg, cum_obp, cum_slg, cum_ops
+      FROM gold.hitting_game_cumulative
+      WHERE player_id = ? AND season_key = ?
+      ORDER BY game_date, cum_g" else "
+      SELECT game_date, team_id, cum_g, cum_outs, cum_era, cum_whip
+      FROM gold.pitching_game_cumulative
+      WHERE player_id = ? AND season_key = ?
+      ORDER BY game_date, cum_g"
+  db_get(sql, list(as.integer(player_id), as.character(season)))
 }
 
 # ---- Static assets -------------------------------------------------------
