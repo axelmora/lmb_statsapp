@@ -9,14 +9,24 @@ ui_guts <- function(id) {
   )
 }
 
-server_guts <- function(id, guts_data, pf_data) {
+server_guts <- function(id) {
   moduleServer(id, function(input, output, session) {
+
+    season <- get_current_season()
+    guts <- reactive(get_guts()) |> bindCache(snapshot_key())
+    pf   <- reactive(get_park_factors(season)) |> bindCache(snapshot_key(), season)
+
     output$pf_dt <- renderDT({
-      lmb_dt(pf_data, page_length = 20, escape = FALSE)
+      p <- pf()
+      p$team_id <- NULL
+      names(p)[names(p) == "abbreviation"] <- "Team"
+      names(p)[names(p) == "full_name"]    <- "Team Full Name"
+      names(p)[names(p) == "avg_5"]        <- "Prom. simple 5 temporadas"
+      lmb_dt(p, page_length = 20, escape = FALSE)
     })
 
     output$woba_fip_dt <- renderDT({
-      lmb_dt(guts_data) %>%
+      lmb_dt(guts()) %>%
         formatRound(columns = 2:11, digits = 3)
     })
   })

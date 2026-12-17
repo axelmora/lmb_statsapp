@@ -1,3 +1,6 @@
+# Attendance from gold.team_attendance_season; capacity from the hand-kept
+# static file by venue_id (decision D9).
+
 ui_att <- function(id) {
   ns <- NS(id)
   tagList(
@@ -12,11 +15,27 @@ ui_att <- function(id) {
   )
 }
 
-server_att <- function(id, att_data) {
+server_att <- function(id) {
   moduleServer(id, function(input, output, session) {
+
+    season <- get_current_season()
+    att <- reactive(get_attendance(season)) |> bindCache(snapshot_key(), season)
+
     output$game_att_table <- renderDT({
+      a <- att()
       lmb_dt(
-        att_data,
+        data.frame(
+          Team                    = a$full_name,
+          `Home Openings`         = a$games_with_att,
+          `Avg Away Attendance`   = round(a$avg_away_attendance),
+          `High Home Attendance`  = a$high_attendance,
+          `Low Home Attendance`   = a$low_attendance,
+          `Avg Home Attendance`   = round(a$avg_attendance),
+          `Total Home Attendance` = a$total_attendance,
+          Capacity                = a$capacity,
+          `Avg Capacity%`         = a$capacity_pct,
+          check.names = FALSE
+        ),
         page_length = 20,
         scroll_x = FALSE,
         escape = FALSE,
@@ -30,18 +49,18 @@ server_att <- function(id, att_data) {
     })
 
     output$lmb_att_avg <- renderText({
-      round(sum(att_data$`Total Home Attendance`) /
-              sum(att_data$`Home Openings`), 1)
+      a <- att()
+      round(sum(a$total_attendance) / sum(a$games_with_att), 1)
     })
 
     output$lmb_cap_pct <- renderText({
-      round(((sum(att_data$`Total Home Attendance`) /
-                sum(att_data$`Home Openings`)) * 100) /
-              mean(att_data$Capacity), 1)
+      a <- att()
+      round((sum(a$total_attendance) / sum(a$games_with_att)) * 100 /
+              mean(a$capacity, na.rm = TRUE), 1)
     })
 
     output$lmb_max_att <- renderText({
-      max(att_data$`High Home Attendance`)
+      max(att()$high_attendance, na.rm = TRUE)
     })
   })
 }

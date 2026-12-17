@@ -526,7 +526,7 @@ get_guts <- function() {
 # a simple mean of the last 5 seasons with data (decision D6).
 get_park_factors <- function(season, n_seasons = 6) {
   pf <- db_get("
-    SELECT t_now.team_id, t_now.full_name, p.season_key, p.PF
+    SELECT t_now.team_id, t_now.abbreviation, t_now.full_name, p.season_key, p.PF
     FROM gold.park_factors p
     JOIN gold.dim_team t_then
       ON t_then.abbreviation = p.team_id AND t_then.year = CAST(left(p.season_key, 4) AS INTEGER)
@@ -537,11 +537,12 @@ get_park_factors <- function(season, n_seasons = 6) {
   seasons <- unique(pf$season_key)
   seasons <- seasons[order(as.numeric(seasons), decreasing = TRUE)]
   shown   <- head(seasons, n_seasons)
-  wide <- stats::reshape(pf[pf$season_key %in% shown, c("team_id", "full_name", "season_key", "PF")],
-                         idvar = c("team_id", "full_name"), timevar = "season_key",
-                         direction = "wide")
+  wide <- stats::reshape(pf[pf$season_key %in% shown,
+                            c("team_id", "abbreviation", "full_name", "season_key", "PF")],
+                         idvar = c("team_id", "abbreviation", "full_name"),
+                         timevar = "season_key", direction = "wide")
   names(wide) <- sub("^PF\\.", "PF ", names(wide))
-  wide <- wide[, c("team_id", "full_name", paste("PF", shown))]
+  wide <- wide[, c("team_id", "abbreviation", "full_name", paste("PF", shown))]
   avg5 <- vapply(wide$team_id, function(id) {
     x <- pf[pf$team_id == id, ]
     x <- x[order(as.numeric(x$season_key), decreasing = TRUE), ]

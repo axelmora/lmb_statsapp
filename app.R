@@ -281,7 +281,7 @@ server <- function(input, output, session) {
   teamComparisonServer("team_comp")
 
   # Game logs
-  server_game_logs("ui_game_logs_1", game_logs)
+  server_game_logs("ui_game_logs_1")
 
   # Posiciones
   server_std("ui_zone_std_1", scope = "division")
@@ -290,9 +290,9 @@ server <- function(input, output, session) {
   server_std_evol("ui_std_evol_1")
 
   # Más
-  server_game_pace("ui_game_pace_1", lmb_pace_venue, lmb_pace)
-  server_att("ui_att_1", lmb_att)
-  server_guts("ui_guts_1", guts, pf)
+  server_game_pace("ui_game_pace_1")
+  server_att("ui_att_1")
+  server_guts("ui_guts_1")
   server_reports("ui_reports_1", player_data = hitting, team_data = team_hitting)
 
   # Asistente

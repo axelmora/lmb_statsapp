@@ -107,3 +107,23 @@ test_that("standings, head-to-head and evolution render for the current season",
     expect_type(output$rank_plot_nte, "character")
   })
 })
+
+test_that("game logs, pace, attendance and guts render", {
+  testServer(server_game_logs, {
+    expect_gt(nrow(logs()), 0)
+    expect_type(output$game_logs_table, "character")
+  })
+  testServer(server_game_pace, {
+    expect_type(output$game_pace_table, "character")
+    expect_match(output$time_game, "^[0-9]+:[0-9]{2}$")
+  })
+  testServer(server_att, {
+    expect_false(anyNA(att()$capacity))
+    expect_type(output$game_att_table, "character")
+  })
+  testServer(server_guts, {
+    expect_equal(nrow(pf()), 20)
+    expect_type(output$pf_dt, "character")
+    expect_type(output$woba_fip_dt, "character")
+  })
+})
