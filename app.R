@@ -277,13 +277,7 @@ server <- function(input, output, session) {
   server_transactions("ui_transactions_1", filters)
 
   # Comparar
-  playerComparisonServer(
-    id = "comparison",
-    hit_cp = hitting_cp,
-    pit_cp = pitching_cp,
-    hit_cp_cum = hitting_cp_cum,
-    pit_cp_cum = pitching_cp_cum
-  )
+  playerComparisonServer("comparison")
   teamComparisonServer("team_comp", team_hitting, team_pitching, teams_ref, logos,
                        lmb_std, current_season = reactive(2026L))
 

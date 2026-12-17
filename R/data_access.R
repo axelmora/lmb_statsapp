@@ -595,13 +595,17 @@ get_players_used <- function(season, team_id = NULL) {
 
 # Players with at least one season of the given kind, labelled with their
 # span so namesakes can be told apart. Values are player_id.
+# Gold publishes some rows whose PlayerId is a team_id (decisions credited to
+# a team, no player behind them); those are not selectable as players.
 get_player_index <- function(kind = c("hitting", "pitching")) {
   kind <- match.arg(kind)
   tbl <- if (kind == "hitting") "player_hitting" else "player_pitching"
   db_get(sprintf("
     SELECT PlayerId AS player_id, any_value(Name) AS name,
            min(left(Year, 4)) AS first_year, max(left(Year, 4)) AS last_year
-    FROM gold.%s GROUP BY PlayerId ORDER BY name", tbl))
+    FROM gold.%s
+    WHERE PlayerId NOT IN (SELECT team_id FROM gold.dim_team)
+    GROUP BY PlayerId ORDER BY name", tbl))
 }
 
 # Season rows (one per team) of a player, for the season selector.
@@ -637,7 +641,7 @@ get_hitter_career <- function(player_id) {
     WITH s AS (
       SELECT h.*, w.wBB, w.wHBP, w.w1B, w.w2B, w.w3B, w.wHR
       FROM gold.player_hitting h
-      JOIN gold.weights_master w ON w.Season = h.Year
+      LEFT JOIN gold.weights_master w ON w.Season = h.Year
       WHERE h.PlayerId = ?
     )
     SELECT any_value(Name) AS Name,
@@ -647,8 +651,9 @@ get_hitter_career <- function(player_id) {
            sum(H) / nullif(sum(AB), 0) AS AVG,
            (sum(H) + sum(BB) + sum(HBP)) / nullif(sum(AB) + sum(BB) + sum(HBP) + sum(SF), 0) AS OBP,
            sum(TB) / nullif(sum(AB), 0) AS SLG,
+           -- wOBA only over seasons that have league weights
            sum(wBB * (BB - IBB) + wHBP * HBP + w1B * "1B" + w2B * "2B" + w3B * "3B" + wHR * HR)
-             / nullif(sum(AB + BB - IBB + SF + HBP), 0) AS wOBA
+             / nullif(sum(CASE WHEN wBB IS NOT NULL THEN AB + BB - IBB + SF + HBP END), 0) AS wOBA
     FROM s',
     list(as.integer(player_id))) |>
     transform(OPS = OBP + SLG)

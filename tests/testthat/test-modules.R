@@ -55,3 +55,25 @@ test_that("team filters return team ids", {
     expect_equal(session$returned$team(), "5010")
   })
 })
+
+test_that("player comparison renders season and career for hitters and pitchers", {
+  testServer(playerComparisonServer, {
+    # Abraham Almonte (501659) played for two teams in 2026
+    session$setInputs(hitter_mode = "season", player1 = "501659", player2 = "477399",
+                      season1 = "2026|CAM", season2 = "2026|LAR")
+    expect_s3_class(output$hitter_comparison_table, "json")
+    session$setInputs(hitter_mode = "career")
+    expect_s3_class(output$hitter_comparison_table, "json")
+
+    p <- get_player_index("pitching")$player_id[1:2]
+    s1 <- get_player_seasons(p[1], "pitching")[1, ]
+    s2 <- get_player_seasons(p[2], "pitching")[1, ]
+    session$setInputs(pitcher_mode = "season", pitcher1 = as.character(p[1]),
+                      pitcher2 = as.character(p[2]),
+                      pitcher_season1 = paste(s1$season, s1$team, sep = "|"),
+                      pitcher_season2 = paste(s2$season, s2$team, sep = "|"))
+    expect_s3_class(output$pitcher_comparison_table, "json")
+    session$setInputs(pitcher_mode = "career")
+    expect_s3_class(output$pitcher_comparison_table, "json")
+  })
+})
