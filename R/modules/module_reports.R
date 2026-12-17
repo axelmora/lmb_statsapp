@@ -46,8 +46,7 @@ ui_reports <- function(id) {
           selectInput(ns("y_var"), "Eje Y:", choices = NULL),
           selectInput(ns("color_var"), "Color por:",
                       choices = c("% de victorias (wPct)" = "wPct")),
-          selectInput(ns("year_filter"), "Temporada:",
-                      choices = 2024:2025, selected = 2025),
+          selectInput(ns("year_filter"), "Temporada:", choices = NULL),
           uiOutput(ns("team_filter")),
           actionButton(ns("generate_chart"), "Generar gráfica", class = "btn-primary"),
           br(), br(),
@@ -64,62 +63,53 @@ ui_reports <- function(id) {
 
 
 # ---- SERVER ----
-server_reports <- function(id, player_data, team_data) {
+server_reports <- function(id) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
-    
-    # Reactive dataset
-    dataset <- reactive({
-      if (input$data_source == "Player Stats") player_data else team_data
-    })
-    
-    # Fields based on dataset
+
+    is_player <- reactive(identical(input$data_source, "Player Stats"))
+    hidden_fields <- c("team_id", "abbreviation", "IP_display")
+
+    # Available fields: columns of the chosen table (from the latest season)
+    fields <- reactive({
+      df <- if (is_player()) get_player_hitting(get_seasons("player")[1])
+            else get_team_hitting(get_seasons("team")[1])
+      setdiff(names(df), hidden_fields)
+    }) |>
+      bindCache(snapshot_key(), input$data_source)
+
     output$field_selector <- renderUI({
-      req(dataset())
-      selectInput(ns("fields"), "Select Fields:", 
-                  choices = names(dataset()), 
-                  selected = names(dataset())[1:5], 
+      selectInput(ns("fields"), "Columnas:",
+                  choices = fields(),
+                  selected = fields()[1:5],
                   multiple = TRUE)
     })
-    
-    # Update sort field dynamically
+
     observe({
-      req(dataset())
       updateSelectInput(session, "sort_field",
-                        choices = names(dataset()),
-                        selected = names(dataset())[1])
+                        choices = fields(),
+                        selected = fields()[1])
     })
-    
-    # Filters
+
+    # Season and team filters, applied in DuckDB through the data layer
     output$filters_ui <- renderUI({
-      req(dataset())
-      cols <- names(dataset())
-      years <- if ("Year" %in% cols) sort(unique(dataset()$Year)) else NULL
-      teams <- if ("Team" %in% cols) sort(unique(dataset()$Team)) else NULL
-      players <- if ("Player" %in% cols) sort(unique(dataset()$Player)) else NULL
-      
+      seasons <- get_seasons(if (is_player()) "player" else "team")
       tagList(
-        if (!is.null(years)) selectInput(ns("filter_year"), "Filter by Year:", choices = c("All", years)),
-        if (!is.null(teams)) selectInput(ns("filter_team"), "Filter by Team:", choices = c("All", teams)),
-        if (!is.null(players)) selectInput(ns("filter_player"), "Filter by Player:", choices = c("All", players))
+        selectInput(ns("filter_year"), "Temporada:", choices = c("All", seasons)),
+        selectInput(ns("filter_team"), "Equipo:", choices = c("All" = "All", team_choices()))
       )
     })
-    
+
     # Filtered + sorted data
     filtered_data <- reactive({
-      df <- dataset()
-      req(df, input$fields)
-      
-      if (!is.null(input$filter_year) && input$filter_year != "All") {
-        df <- df %>% filter(Year == input$filter_year)
+      req(input$fields, input$filter_year, input$filter_team)
+      df <- if (is_player()) {
+        get_player_hitting(season = input$filter_year, team_id = input$filter_team)
+      } else {
+        get_team_hitting(season = input$filter_year, team_id = input$filter_team)
       }
-      if (!is.null(input$filter_team) && input$filter_team != "All") {
-        df <- df %>% filter(Team == input$filter_team)
-      }
-      if (!is.null(input$filter_player) && input$filter_player != "All") {
-        df <- df %>% filter(Player == input$filter_player)
-      }
-      
+      req(all(input$fields %in% names(df)))
+
       # Select chosen fields
       df <- df[, input$fields, drop = FALSE]
       
@@ -234,43 +224,42 @@ server_reports <- function(id, player_data, team_data) {
         }
       )  
     
-    # Load cached data
-    team_hitting_25 <- readRDS("data/cache/team_hitting_2025.rds")
-    team_pitching_25 <- readRDS("data/cache/team_pitching_2025.rds")
-    teams <- readRDS("data/cache/teams.rds")
-    stan_lmb <- readRDS("data/cache/stan_lmb.rds")
-    
-    # Filter by selected year
-    team_data <- reactive({req(input$year_filter, input$x_var, input$y_var)
-      
-      hitting <- team_hitting_25 %>% filter(Year == input$year_filter)
-      pitching <- team_pitching_25 %>% filter(Year == input$year_filter)
+    # ---- Bateo vs Pitcheo ----
+    team_seasons <- get_seasons("team")
+    updateSelectInput(session, "year_filter", choices = team_seasons, selected = team_seasons[1])
 
+    output$team_filter <- renderUI({
+      req(input$year_filter)
+      t <- get_teams(input$year_filter)
+      selectizeInput(ns("team_filter"), "Equipos (vacío = todos):",
+                     choices = stats::setNames(t$abbreviation, t$full_name),
+                     multiple = TRUE)
+    })
+
+    team_data <- reactive({
+      req(input$year_filter, input$x_var, input$y_var)
+      hitting  <- get_team_hitting(input$year_filter)
+      pitching <- get_team_pitching(input$year_filter)
+      std      <- get_standings(input$year_filter, scope = "league")
       req(input$x_var %in% names(hitting), input$y_var %in% names(pitching))
-      
-      team_analyze <- hitting[,c("Team", input$x_var)] %>% 
-        inner_join(pitching[,c("Team", input$y_var)], by="Team") %>% 
-        left_join(stan_lmb[,c("Team","wPct")], by=c("Team"="Team")) %>% 
-        mutate(wPct = as.numeric(wPct)) %>% 
-        left_join(teams[,c("team_abbreviation","team_full_name")], by=c("Team"="team_full_name")) %>%
-        select(c(5,4,3,2)) %>%
-        rename("Team" = "team_abbreviation")
-      
+
+      team_analyze <- hitting[, c("team_id", "abbreviation", input$x_var)] %>%
+        inner_join(pitching[, c("team_id", input$y_var)], by = "team_id") %>%
+        left_join(std[, c("team_id", "pct")], by = "team_id") %>%
+        transmute(Team = abbreviation, wPct = pct,
+                  !!input$y_var := .data[[input$y_var]], !!input$x_var := .data[[input$x_var]])
+
       if (!is.null(input$team_filter) && length(input$team_filter) > 0) {
         team_analyze <- team_analyze %>% filter(Team %in% input$team_filter)
       }
-      
       team_analyze
-
-      print(team_analyze)
     })
 
-    # Populate variable selectors
+    # Populate variable selectors (numeric columns only)
     observe({
-      hitting <- team_hitting_25 
-      pitching <- team_pitching_25 
-      vars_hit <- setdiff(names(hitting), c("Year", "Team"))
-      vars_pit <- setdiff(names(pitching), c("Year", "Team"))
+      num_cols <- function(df) names(df)[vapply(df, is.numeric, TRUE)]
+      vars_hit <- setdiff(num_cols(get_team_hitting(team_seasons[1])), "team_id")
+      vars_pit <- setdiff(num_cols(get_team_pitching(team_seasons[1])), "team_id")
       updateSelectInput(session, "x_var", choices = vars_hit, selected = "OPS")
       updateSelectInput(session, "y_var", choices = vars_pit, selected = "ERA")
     })
@@ -283,7 +272,8 @@ server_reports <- function(id, player_data, team_data) {
       mean_x <- mean(df[[input$x_var]], na.rm=TRUE)
       mean_y <- mean(df[[input$y_var]], na.rm=TRUE)
       
-      ggplot(df, aes_string(x=input$x_var, y=input$y_var, label="Team", color=input$color_var)) +
+      ggplot(df, aes(x = .data[[input$x_var]], y = .data[[input$y_var]], label = Team,
+                     color = .data[[input$color_var]])) +
         geom_point(size=4) +
         geom_text(nudge_y = 0.002, check_overlap = TRUE) +
         geom_vline(xintercept = mean_x, linetype="dashed", color="gray50") +
@@ -296,7 +286,7 @@ server_reports <- function(id, player_data, team_data) {
           y = input$y_var,
           color = input$color_var
         ) +
-        theme_minimal()
+        theme_lmb()
     })
     
     output$dynamic_chart <- renderPlot({

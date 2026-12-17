@@ -127,3 +127,25 @@ test_that("game logs, pace, attendance and guts render", {
     expect_type(output$woba_fip_dt, "character")
   })
 })
+
+test_that("reports filter in the data layer and build the team chart", {
+  testServer(server_reports, {
+    session$setInputs(data_source = "Player Stats", fields = c("Name", "Team", "PA", "OPS"),
+                      filter_year = "2026", filter_team = "502",
+                      sort_field = "OPS", sort_order = "desc", num_records = 10,
+                      include_chart = TRUE)
+    df <- filtered_data()
+    expect_lte(nrow(df), 10)
+    expect_true(all(df$Team %in% c("SLW")))
+    expect_equal(names(df), c("Name", "Team", "PA", "OPS"))
+
+    session$setInputs(data_source = "Team Stats", fields = c("Season", "Team", "OPS"),
+                      filter_year = "2010", filter_team = "All", sort_field = "OPS")
+    expect_true(all(filtered_data()$Season == "2010"))
+
+    session$setInputs(year_filter = "2025", x_var = "OPS", y_var = "ERA", color_var = "wPct")
+    td <- team_data()
+    expect_equal(nrow(td), 20)
+    expect_named(td, c("Team", "wPct", "ERA", "OPS"))
+  })
+})

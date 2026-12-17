@@ -293,7 +293,7 @@ server <- function(input, output, session) {
   server_game_pace("ui_game_pace_1")
   server_att("ui_att_1")
   server_guts("ui_guts_1")
-  server_reports("ui_reports_1", player_data = hitting, team_data = team_hitting)
+  server_reports("ui_reports_1")
 
   # Asistente
   chatbotServer(
