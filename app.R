@@ -178,11 +178,12 @@ ui <- bslib::page_navbar(
   bslib::nav_panel(
     title = tagList(icon("people-group"), "Equipos"), value = "teams",
     lmb_page_header("Equipos", "Estadísticas, rosters y movimientos"),
-    teamFiltersUI("team_filters", season_condition = "input.team_sub == 'stats'"),
+    teamFiltersUI("team_filters", season_condition = "input.team_sub == 'stats' || input.team_sub == 'used'"),
     bslib::navset_pill(
       id = "team_sub",
       bslib::nav_panel("Estadísticas", value = "stats", ui_team_stats("ui_team_stats_1")),
       bslib::nav_panel("Rosters", value = "rosters", ui_rosters("ui_rosters_1")),
+      bslib::nav_panel("Jugadores utilizados", value = "used", ui_players_used("ui_players_used_1")),
       bslib::nav_panel("Transacciones", value = "trans", ui_transactions("ui_transactions_1"))
     )
   ),
@@ -270,9 +271,10 @@ server <- function(input, output, session) {
   server_player_stats("ui_player_stats_1", filters_player)
 
   # Equipos
-  server_team_stats("ui_team_stats_1", team_hitting, team_pitching, team_fielding, filters)
-  server_rosters("ui_rosters_1", rosters, filters)
-  server_transactions("ui_transactions_1", trans, filters)
+  server_team_stats("ui_team_stats_1", filters)
+  server_rosters("ui_rosters_1", filters)
+  server_players_used("ui_players_used_1", filters)
+  server_transactions("ui_transactions_1", filters)
 
   # Comparar
   playerComparisonServer(

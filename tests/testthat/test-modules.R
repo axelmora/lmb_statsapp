@@ -26,3 +26,32 @@ test_that("player filters offer Gold seasons and team ids", {
     expect_equal(session$returned$qualified_filter(), "YES")
   })
 })
+
+test_that("team stats render the three tables", {
+  f <- stub_filters(season = "2026", team = "All")
+  testServer(server_team_stats, args = list(filters = f), {
+    expect_s3_class(output$hitting_table, "json")
+    expect_s3_class(output$pitching_table, "json")
+    expect_s3_class(output$fielding_table, "json")
+  })
+})
+
+test_that("rosters, players used and transactions render for a team", {
+  f <- stub_filters(season = "2026", team = "502")
+  testServer(server_rosters, args = list(filters = f), {
+    expect_s3_class(output$rosters_table, "json")
+  })
+  testServer(server_players_used, args = list(filters = f), {
+    expect_s3_class(output$players_used_table, "json")
+  })
+  testServer(server_transactions, args = list(filters = f), {
+    expect_s3_class(output$transactions_table, "json")
+  })
+})
+
+test_that("team filters return team ids", {
+  testServer(teamFiltersServer, {
+    session$setInputs(season = "2026", team = "5010")
+    expect_equal(session$returned$team(), "5010")
+  })
+})

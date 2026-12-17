@@ -1,77 +1,44 @@
 # R/modules/server_team_stats.R
-server_team_stats <- function(id, data_hitting, data_pitching, data_fielding, filters) {
+server_team_stats <- function(id, filters) {
   moduleServer(id, function(input, output, session) {
-    ns <- session$ns
-    
-    output$hitting_table <- renderReactable({
-      req(filters$team(), filters$season())
-      df <- data_hitting
-      if (filters$team() != "All") df <- df %>% filter(Team == filters$team())
-      if (filters$season() != "All") df <- df %>% filter(Season == filters$season())
+
+    fetchers <- list(
+      hitting  = get_team_hitting,
+      pitching = get_team_pitching,
+      fielding = get_team_fielding
+    )
+
+    hidden_cols <- c("team_id", "abbreviation", "IP_display", "Year")
+
+    render_team_table <- function(df) {
+      columns <- stat_col_defs(df)
+      columns$Team <- colDef(sticky = "left",
+                             style = list(borderRight = "1px solid #eee"),
+                             headerStyle = list(borderRight = "1px solid #eee"),
+                             width = 230)
+      # Team pitching publishes outs as "O"
+      if (all(c("IP", "O") %in% names(df))) columns$IP <- ip_col_def(df, outs_col = "O")
+      for (col in intersect(hidden_cols, names(df))) columns[[col]] <- colDef(show = FALSE)
+
       reactable(df,
                 sortable = TRUE,
                 highlight      = TRUE,
                 striped        = TRUE,
                 compact        = TRUE,
                 defaultPageSize = 20,
-                defaultColDef  = colDef(
-                  minWidth = 65
-                ),
-                columns = list(
-                  Team = colDef(sticky = "left",
-                                style = list(borderRight = "1px solid #eee"),
-                                headerStyle = list(borderRight = "1px solid #eee"),
-                                width = 230)
-                )
+                defaultColDef  = colDef(minWidth = 65),
+                columns = columns
       )
-    })
-    
-    output$pitching_table <- renderReactable({
-      req(filters$team(), filters$season())
-      df <- data_pitching
-      if (filters$team() != "All") df <- df %>% filter(Team == filters$team())
-      if (filters$season() != "All") df <- df %>% filter(Season == filters$season())
-      reactable(df,
-                sortable = TRUE,
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 20,
-                defaultColDef  = colDef(
-                  minWidth = 65
-                ),
-                columns = list(
-                  Team = colDef(sticky = "left",
-                                style = list(borderRight = "1px solid #eee"),
-                                headerStyle = list(borderRight = "1px solid #eee"),
-                                width = 230)
-                )
-      )
-    })
-    
-    output$fielding_table <- renderReactable({
-      req(filters$team(), filters$season())
-      df <- data_fielding
-      if (filters$team() != "All") df <- df %>% filter(Team == filters$team())
-      if (filters$season() != "All") df <- df %>% filter(Season == filters$season())
-      reactable(df,
-                sortable = TRUE,
-                highlight      = TRUE,
-                striped        = TRUE,
-                compact        = TRUE,
-                defaultPageSize = 20,
-                defaultColDef  = colDef(
-                  minWidth = 65
-                ),
-                columns = list(
-                  Team = colDef(sticky = "left",
-                                style = list(borderRight = "1px solid #eee"),
-                                headerStyle = list(borderRight = "1px solid #eee"),
-                                width = 230)
-                )
-      )
+    }
+
+    lapply(names(fetchers), function(name) {
+      data <- reactive({
+        req(filters$team(), filters$season())
+        fetchers[[name]](season = filters$season(), team_id = filters$team())
+      }) |>
+        bindCache(snapshot_key(), name, filters$season(), filters$team())
+
+      output[[paste0(name, "_table")]] <- renderReactable(render_team_table(data()))
     })
   })
 }
-
-
