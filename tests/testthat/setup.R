@@ -15,8 +15,7 @@ suppressPackageStartupMessages({
   library(ggimage)
 })
 
-# Sourced from the project root: modules not yet migrated still read files
-# with relative paths at load time.
+# Sourced from the project root, where the relative data paths resolve.
 src <- function(...) withr::with_dir(project_root, source(file.path(...), local = FALSE))
 src("R/data_access.R")
 src("R/helpers/theme.R")

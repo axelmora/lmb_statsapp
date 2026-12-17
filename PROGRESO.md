@@ -113,9 +113,16 @@ siguiente lo reemplaza por el hash.
 - Archivos de datos sin uso: 65 en `data/cache/` (3.6 MB), enlistados en `docs/unused_data_files.md`. **No se borró ninguno.**
 - Archivos: `app.R`, `R/helpers/plotting.R`, `R/helpers/format.R`, `www/lmb.css`, `docs/unused_data_files.md` (nuevo), `PROGRESO.md`, y los seis eliminados.
 
-**5.4 Paquetes sin uso** (este commit)
+**5.4 Paquetes sin uso** (`3fd9154`)
 - Quitados de `app.R` y de `tests/testthat/setup.R`: `DT`, `gt`, `data.table`, `shinyWidgets`, `shinyjs`. Ninguna función de esos paquetes se llamaba.
 - `renv.lock`: se quitaron 11 paquetes que ya no usa nada (`DT`, `gt`, `shinydashboard`, `shinyjs`, `shinyWidgets`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`). No se agregó ni se actualizó ninguno. `data.table` sigue instalado porque lo necesita `plotly`.
 - `DESCRIPTION`: descripción y lista de paquetes actualizadas (quitaba `shinydashboard`, `tidyr`, `stringr`, etc.; faltaban `bslib`, `duckdb`, `DBI`, `plotly`…). renv lee ese archivo para decidir qué conservar.
 - El arranque no cambió de forma apreciable (1.05–1.20 s).
 - Archivos: `app.R`, `tests/testthat/setup.R`, `DESCRIPTION`, `renv.lock`, `PROGRESO.md`
+
+**5.5 README, notas de despliegue y CLAUDE.md** (este commit)
+- `README.md` reescrito en español: qué incluye la app, requisitos, cómo correrla, de dónde salen los datos, cómo reemplazar el snapshot (hay que reiniciar la app), pruebas y mediciones, y notas de despliegue (tamaño del snapshot de 64.5 MB, paquete de unos 70 MB, `duckdb` 1.5.0 y formato de almacenamiento `v1.0.0+`).
+- `.rscignore` (nuevo): deja fuera del despliegue `docs/`, `scripts/`, `tests/`, `cache/` de la raíz, `.RData`, CSV sueltos y **`.secrets`**. El paquete pasa de 210 archivos (82.7 MB) a 135 (70.1 MB).
+- `CLAUDE.md` actualizado a la arquitectura actual (capa de datos, filtros compartidos, `lmb_table`, URL compartible, pruebas, despliegue).
+- Hallazgo, no resuelto aquí: `.secrets/` contiene un token OAuth de Google del ETL y **está en git**. Ya no se sube a shinyapps.io; sacarlo del historial o revocarlo queda a decisión del dueño.
+- Archivos: `README.md`, `.rscignore` (nuevo), `CLAUDE.md` (nuevo en git), `tests/testthat/setup.R` (comentario), `PROGRESO.md`

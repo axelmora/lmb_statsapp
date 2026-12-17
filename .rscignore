@@ -1,0 +1,16 @@
+.secrets
+.RData
+cache
+docs
+scripts
+tests
+app.zip
+daily_etl.R
+daily_etl.log
+renv 2.lock
+README 2.md
+teams_ref.csv
+team_hitting.csv
+team_pitching.csv
+stan_lmb.csv
+logos.csv
