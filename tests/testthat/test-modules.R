@@ -89,3 +89,21 @@ test_that("team comparison builds one point per team with logo and wPct", {
     expect_gt(nrow(team_analyze()), 0)
   })
 })
+
+test_that("standings, head-to-head and evolution render for the current season", {
+  testServer(server_std, args = list(scope = "division"), {
+    expect_type(output$standing_norte, "character")
+    expect_type(output$standing_sur, "character")
+  })
+  testServer(server_std, args = list(scope = "league"), {
+    expect_type(output$standing_lmb, "character")
+  })
+  testServer(server_h2h, {
+    expect_equal(nrow(nte()), 10)
+    expect_type(output$h2h_nte_matrix, "list")
+  })
+  testServer(server_std_evol, {
+    expect_gt(nrow(nte()), 0)
+    expect_type(output$rank_plot_nte, "character")
+  })
+})

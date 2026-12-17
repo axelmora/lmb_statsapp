@@ -284,15 +284,10 @@ server <- function(input, output, session) {
   server_game_logs("ui_game_logs_1", game_logs)
 
   # Posiciones
-  server_std("ui_zone_std_1", datasets = list(nte = nte_std, sur = sur_std))
-  server_h2h("ui_h2h_1", datasets = list(nte = nte_matrix, sur = sur_matrix))
-  server_std("ui_lg_std_1", datasets = list(lmb = lmb_std))
-  server_std_evol("ui_std_evol_1", datasets = list(
-    nte = nte_leader_long,
-    sur = sur_leader_long,
-    colors_nte = team_colors_nte,
-    colors_sur = team_colors_sur
-  ))
+  server_std("ui_zone_std_1", scope = "division")
+  server_h2h("ui_h2h_1")
+  server_std("ui_lg_std_1", scope = "league")
+  server_std_evol("ui_std_evol_1")
 
   # Más
   server_game_pace("ui_game_pace_1", lmb_pace_venue, lmb_pace)

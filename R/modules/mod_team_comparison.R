@@ -202,7 +202,9 @@ teamComparisonServer <- function(id) {
                   check_overlap = FALSE) +
         
         # Team logos in original colors, centred above the abbreviation
-        ggimage::geom_image(aes(y = hit_stat + logo_offset, image = logo),
+        # (teams without a logo, e.g. defunct franchises, keep only their label)
+        ggimage::geom_image(data = df[!is.na(df$logo), ],
+                            aes(y = hit_stat + logo_offset, image = logo),
                             size = logo_sz, by = "width", inherit.aes = TRUE) +
         
         # Reference lines

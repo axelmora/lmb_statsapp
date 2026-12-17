@@ -679,12 +679,30 @@ get_pitcher_career <- function(player_id) {
 get_logos <- function() {
   l <- as.data.frame(readRDS(legacy_path("logos")))
   l$team_id <- as.integer(l$team_id)
+  l$logo <- lmb_path(l$logo)   # image files live under the app root
   l[, c("team_id", "logo")]
 }
 
-get_team_colors <- function(zone = c("nte", "sur")) {
-  zone <- match.arg(zone)
-  readRDS(legacy_path(paste0("colors_", zone)))
+# Team colors (static asset keyed by abbreviation) resolved to team_id. An
+# abbreviation maps to the franchise that used it most recently, so a renamed
+# code (SLT -> SLW) still finds its team.
+get_team_colors <- function() {
+  cols <- c(readRDS(legacy_path("colors_nte")), readRDS(legacy_path("colors_sur")))
+  ids <- db_get("
+    SELECT abbreviation, team_id FROM gold.dim_team
+    QUALIFY row_number() OVER (PARTITION BY abbreviation ORDER BY year DESC) = 1")
+  out <- data.frame(team_id = ids$team_id[match(names(cols), ids$abbreviation)],
+                    color = unname(cols))
+  out[!is.na(out$team_id) & !duplicated(out$team_id), ]
+}
+
+# Most recent season with games.
+get_current_season <- function() get_seasons("games")[1]
+
+# division_id of the zone whose name contains `zone` ("Norte"/"Sur").
+get_zone_division <- function(season, zone) {
+  d <- get_divisions(season)
+  d$division_id[grepl(zone, d$division_name, fixed = TRUE)][1]
 }
 
 # ---- Assistant -------------------------------------------------------------

@@ -4,10 +4,20 @@ project_root <- normalizePath(file.path(testthat::test_path(), "..", ".."))
 old_opts <- options(lmb.root = project_root)
 withr::defer(options(old_opts), testthat::teardown_env())
 
+# Same packages app.R attaches
 suppressPackageStartupMessages({
   library(shiny)
-  library(reactable)
+  library(bslib)
   library(dplyr)
+  library(reactable)
+  library(ggplot2)
+  library(data.table)
+  library(DT)
+  library(gt)
+  library(plotly)
+  library(shinyWidgets)
+  library(shinyjs)
+  library(ggimage)
 })
 
 # Sourced from the project root: modules not yet migrated still read files
