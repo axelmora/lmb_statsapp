@@ -17,7 +17,7 @@ siguiente lo reemplaza por el hash.
 | 2. Pruebas y reporte de paridad v3 vs Gold | Hecha | `07ab1f7`, `6e00b52` |
 | 3. Paleta única y tablas homogéneas | Hecha | `6a09308`, `d990973` |
 | 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
-| 5. Verificación, limpieza y documentación | En curso | `a3e6cd2` … |
+| 5. Verificación, limpieza y documentación | Hecha | `a3e6cd2` … `f67ad95` |
 
 ---
 
@@ -127,10 +127,28 @@ siguiente lo reemplaza por el hash.
 - Hallazgo, no resuelto aquí: `.secrets/` contiene un token OAuth de Google del ETL y **está en git**. Ya no se sube a shinyapps.io; sacarlo del historial o revocarlo queda a decisión del dueño.
 - Archivos: `README.md`, `.rscignore` (nuevo), `CLAUDE.md` (nuevo en git), `tests/testthat/setup.R` (comentario), `PROGRESO.md`
 
-**5.6 `manifest.json` regenerado** (este commit)
+**5.6 `manifest.json` regenerado** (`f67ad95`)
 - Generado con `rsconnect::writeManifest(appPrimaryDoc = "app.R")` desde `renv.lock` (rsconnect 1.5.1, R 4.4.1).
 - El manifest anterior era de antes de la migración: **no incluía `duckdb` ni `DBI`**, así que un despliegue con él habría fallado.
 - Agregados: `duckdb` 1.5.0, `DBI`, y `testthat` con sus dependencias (están en `renv.lock`; el servidor los instala, pero la app no los carga).
 - Quitados (15): `bs4Dash`, `fresh`, `shinydashboard`, `shinythemes`, `waiter`, `DT`, `gt`, `shinyWidgets`, `shinyjs`, `bigD`, `bitops`, `juicyjuice`, `litedown`, `markdown`, `V8`.
 - Ningún paquete cambió de versión. Archivos registrados: de 163 a 135, sin `.secrets`.
 - Archivos: `manifest.json`, `PROGRESO.md`
+
+**5.7 Cierre de la Fase 5** (este commit)
+- Archivos: `PROGRESO.md`
+
+---
+
+## Pendiente (decisiones del dueño)
+
+Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
+
+- **`.secrets/` está en git**: contiene un token OAuth de Google del ETL. Conviene revocarlo y sacarlo del historial. Ya no se sube a shinyapps.io (`.rscignore`).
+- **`data/lmb_gold.duckdb` no está en git ni en `.gitignore`**: decidir si se ignora o se versiona (pesa 64.5 MB).
+- **Rama sin push ni merge**: `migrate-duckdb-gold` tiene todos los commits solo en local. Tampoco se ha desplegado.
+- **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): GO de 2019 inconsistente entre tablas; 110 W, 110 L y 44 SV acreditados a filas cuyo `PlayerId` es un ID de equipo; 4,431 filas de fildeo como DH que solo están en v3; muy pocos pitchers calificados por temporada (5 en 2026).
+- **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
+- **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
+- **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.
