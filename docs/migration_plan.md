@@ -212,6 +212,23 @@ Ninguna combina métricas de v3 con Gold. Cada una tiene mi recomendación.
 | **D11** | Alertas del ETL (§0) | Confirmar que el snapshot es el definitivo y que 2026 se publicó bien, a pesar de que su corrida no está en `etl_run_log`. | Confirmar antes de la Fase 2: la paridad depende de ello. |
 | **D12** | Despliegue | El `.duckdb` pesa 64.5 MB; shinyapps.io lo acepta. El servidor debe tener `duckdb` 1.5.x para leer el formato. | Incluir el archivo en el bundle. Lo detallo en el README en la Fase 5. |
 
+### 4.1 Decisiones aprobadas (2026-12-17)
+
+| # | Decisión | Consecuencia en la implementación |
+|---|---|---|
+| D1 | **(a)** Solo filas por equipo, como en Gold | No se crean filas totales. Un jugador con varios equipos aparece una vez por equipo. |
+| D2 | **(a)** | Sin efecto mientras no haya filas totales (D1a). Se usa `Qualified` de Gold tal cual. |
+| D3 | **(b)** wOBA de carrera con `weights_master` | Solo aplica a la vista de carrera del comparador: numerador ponderado con los pesos de cada temporada, sumado sobre temporadas y dividido entre la suma del denominador. La fórmula se valida contra el `wOBA` por temporada de Gold en las pruebas. |
+| D4 | **(b)** Pitágoras con exponente **1.83** | `PyWPct = RS^1.83 / (RS^1.83 + RA^1.83)`; `PyW = round(PyWPct·GP)`; `PyL = GP − PyW`; `LuckW = W − PyW`. |
+| D5 | **(a)** Métricas de `venue_pace_season` | Etiquetas "por juego". La liga se calcula con los mismos componentes desde `dim_game` y los game logs. |
+| D6 | **(a)** Promedio simple de 5 temporadas | Rotulado "Promedio simple, últimas 5 temporadas con dato". |
+| D7 | **(b)** por ahora, luego **(c)** | `trans.rds` (v3) se lee solo desde la capa de datos, rotulado como fuente v3. |
+| D8 | **(b)** + "Jugadores utilizados" | Se conserva `rosters.rds` (v3), leído desde la capa de datos. Se agrega la vista "Jugadores utilizados" desde Gold. |
+| D9 | **(b)** Archivo estático de capacidades | `data/static/venue_capacity.csv` (`venue_id`, `capacity`), mantenido a mano. La semilla sale de la columna `Capacity` de v3, asignada a `venue_id` mediante la sede local de 2026 en `dim_team`. Hay que revisarlo. |
+| D10 | OK | `duckdb`, `DBI` y `testthat` entran a `renv`; salen `bs4Dash`, `fresh`, `shinythemes` y `waiter`. |
+| D11 | Confirmado | El snapshot es el definitivo y 2026 está bien publicado. |
+| D12 | OK | El `.duckdb` va en el bundle de despliegue. |
+
 ---
 
 ## 5. Plan de interfaz por pestaña (Fases 3–4)
