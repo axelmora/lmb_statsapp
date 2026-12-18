@@ -1,6 +1,6 @@
 # Reporte de paridad: v3 vs Gold
 
-Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 19:06.
+Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 19:44.
 Gold: modelo **v4.2**, calculado 2026-12-18 02:51:30, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
 
 Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las métricas avanzadas pueden diferir por la nueva metodología; se reporta magnitud y casos extremos. No se ajustó ningún valor ni tolerancia.
@@ -9,12 +9,12 @@ Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las mét
 
 ## Resumen
 
-1. **Tablas de equipo.** `team_hitting` difiere en GP, PA, AB, H, 2B, HR, R, RBI, BB, IBB, HBP, K, SB, TB, GO, 1B; `team_pitching` difiere en GP, W, L, H, HR, R, BB, IBB, HBP, K, BF, WP, BK, HLD, GIDP, GO, AO, NP, O; `team_fielding` difiere en GP, TC, PO, A, E, TE, PB, PK, CS, SB. Celdas con diferencia: esperado 800, abierto 0, sin clasificar 0 (Gold suma a sus jugadores; v3 es el API de equipos). En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4). Tasas con diferencia máxima de 0.010; por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
+1. **Tablas de equipo.** `team_hitting` difiere en GP, PA, AB, H, 2B, HR, R, RBI, BB, IBB, HBP, K, SB, TB, GO, 1B; `team_pitching` difiere en GP, W, L, H, HR, R, BB, IBB, HBP, K, BF, WP, BK, HLD, GIDP, GO, AO, NP, O; `team_fielding` difiere en GP, TC, PO, A, E, TE, PB, PK, CS, SB. Celdas con diferencia: esperado 800, abierto 0, sin clasificar 0 (Gold suma a sus jugadores; v3 es el API de equipos). En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4). En `team_fielding`, PO de Gold es menor en 6,553 (v3 893,593, Gold 887,040; 71% en 2019) y TC en 6,964; el catálogo lo explica porque el API de equipos trae más PO que outs. Tasas: diferencia máxima de 0.001 en AVG/OBP/SLG y 0.01 en WHIP (ERA igual); por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
 2. **Posiciones 2026 y marcadores iguales; asistencia casi igual.** Diferencias: "Home Openings" (v3 no coincide con juegos en casa ni con juegos con asistencia), promedio de asistencia como visitante en 8 equipos, 3 totales con diferencia de 2 aficionados o menos, y 14 juegos que v3 repite con otra fecha.
 3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.48% de celdas iguales, pitcheo 99.57%. Totales de liga: en bateo difieren 5 temporadas (2007, 2016, 2017, 2018.1, 2021; suma absoluta 44) y en pitcheo 10 (suma absoluta 47). La mayor diferencia: 2016 (PA −11).
 4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (31 a 99 por temporada). **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en AO (29 a 99) por temporada; ver sección 7. Catalogado como abierto (W1 / Y3b).
 5. **Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: W en 2 filas, L en 2 filas, SV en 0 filas, SVO en 2 filas.
-6. **Fildeo**: v3 tiene 4,431 filas de DH que Gold no incluye. CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI coincide (231 en ambos). GS difiere en 2,172 filas.
+6. **Fildeo**: v3 tiene 4,431 filas de DH que Gold no incluye; además, 9 filas que no son DH están solo en v3 y 3 solo en Gold (sección 3.1). CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI coincide (231 en ambos). GS difiere en 2,172 filas.
 7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ con p95 de 0.001 y 1; mWAR de bateo con p95 0.4 y máximo 1.2 (PosAdj y TZR con correlación 0.85 y 0.89). En pitcheo, mWAR con máximo 0.10; FIP llega a 223.99 de diferencia solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11).
 8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.14 a −0.09, wOBAScale −0.09 a −0.06). No es error de paridad; es la metodología v4. Park factors: 74 de 110 iguales, máximo 51.
 

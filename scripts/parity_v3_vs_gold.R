@@ -460,17 +460,39 @@ team_txt <- if (team_all_equal) {
     if (length(ao_by)) paste0("AO es ", if (all(ao_by < 0)) "menor" else "distinto", " en Gold en ", length(ao_by),
                               " temporadas (", round(min(abs(ao_by))), " a ", round(max(abs(ao_by))), " por temporada)")
   )
+  # PO/TC of team_fielding: Gold sums players, v3 is the team API
+  tfd <- team_res$team_fielding$diffs
+  po_by <- if (!is.null(tfd)) tapply(tfd$diff[tfd$stat == "PO"], tfd$Season[tfd$stat == "PO"], sum) else NULL
+  tf_sum <- team_res$team_fielding$summary
+  fld_detail <- if (length(po_by)) {
+    tc <- tf_sum[tf_sum$stat == "TC", ]; po <- tf_sum[tf_sum$stat == "PO", ]
+    top <- names(which.max(abs(po_by)))
+    paste0(" En `team_fielding`, PO de Gold es ", if (sum(po_by) < 0) "menor" else "mayor", " en ",
+           fmt_n(abs(po$gold_total - po$v3_total)), " (v3 ", fmt_n(po$v3_total), ", Gold ", fmt_n(po$gold_total),
+           "; ", round(100 * abs(po_by[[top]]) / sum(abs(po_by))), "% en ", top, ") y TC en ",
+           fmt_n(abs(tc$gold_total - tc$v3_total)), "; el catálogo lo explica porque el API de equipos trae más PO que outs.")
+  } else ""
   team_cls <- parity_state_counts(unlist(lapply(team_res, function(r) r$diffs$estado)))
   paste0("**Tablas de equipo.** ", paste(parts, collapse = "; "), ". Celdas con diferencia: esperado ",
          team_cls[["esperado"]], ", abierto ", team_cls[["abierto"]], ", sin clasificar ", team_cls[[PARITY_UNCLASSIFIED]],
          " (Gold suma a sus jugadores; v3 es el API de equipos).",
-         if (length(detail)) paste0(" En `team_hitting`, ", paste(detail, collapse = "; "), ".") else "")
+         if (length(detail)) paste0(" En `team_hitting`, ", paste(detail, collapse = "; "), ".") else "",
+         fld_detail)
 }
 adv_max <- function(t, m) { x <- team_adv[[t]]$summary; x$max_abs[x$metric == m] }
-rates_max <- max(adv_max("team_hitting", "AVG"), adv_max("team_hitting", "OBP"), adv_max("team_hitting", "SLG"),
-                 adv_max("team_pitching", "ERA"), adv_max("team_pitching", "WHIP"))
-team_rates_txt <- paste0(if (rates_max < 0.0005) "Tasas (AVG, OBP, SLG, ERA, WHIP) iguales" else
-                           paste0("Tasas con diferencia máxima de ", round_to(rates_max, 3)),
+# Each rate is compared at its display precision (AVG/OBP/SLG 3 decimals, ERA/WHIP 2)
+rate_def <- data.frame(t = rep(c("team_hitting", "team_pitching"), c(3, 2)),
+                       m = c("AVG", "OBP", "SLG", "ERA", "WHIP"), d = c(3, 3, 3, 2, 2))
+rate_def$max <- mapply(adv_max, rate_def$t, rate_def$m)
+rate_def$max <- round(rate_def$max, rate_def$d)
+rate_diff <- rate_def[rate_def$max > 0, ]
+rate_groups <- split(rate_diff, sprintf("%.*f", rate_diff$d, rate_diff$max))
+team_rates_txt <- paste0(if (!nrow(rate_diff)) "Tasas (AVG, OBP, SLG, ERA, WHIP) iguales" else
+                           paste0("Tasas: diferencia máxima de ",
+                                  paste(vapply(names(rate_groups), function(v)
+                                    paste0(v, " en ", paste(rate_groups[[v]]$m, collapse = "/")), ""), collapse = " y "),
+                                  if (any(rate_def$max == 0)) paste0(" (", paste(rate_def$m[rate_def$max == 0], collapse = "/"),
+                                                                     if (sum(rate_def$max == 0) > 1) " iguales)" else " igual)") else ""),
                          "; por las constantes nuevas, wRAA y wRC difieren hasta ",
                          round_to(adv_max("team_hitting", "wRAA"), 1), " y ", round_to(adv_max("team_hitting", "wRC"), 1),
                          " carreras, y FIP hasta ", round_to(adv_max("team_pitching", "FIP"), 2), ".")
@@ -527,7 +549,11 @@ dec_txt <- if (nrow(an_p) > 0) {
 
 # 6. Fielding
 ci <- stat_row(r_fld, "CI"); gs <- stat_row(r_fld, "GS")
-fld_txt <- paste0("**Fildeo**: v3 tiene ", fmt_n(sum(f3$POS == "DH")), " filas de DH que Gold no incluye. ",
+fld_only_v3_dh <- sum(merge(r_fld$only_v3, f3[, c("Year", "PlayerId", "POS")])$POS == "DH")
+fld_other <- c(nrow(r_fld$only_v3) - fld_only_v3_dh, nrow(r_fld$only_gold))
+fld_txt <- paste0("**Fildeo**: v3 tiene ", fmt_n(sum(f3$POS == "DH")), " filas de DH que Gold no incluye",
+  if (any(fld_other > 0)) paste0("; además, ", fld_other[1], " filas que no son DH están solo en v3 y ",
+                                 fld_other[2], " solo en Gold (sección 3.1)") else "", ". ",
   "CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). ",
   if (ci$different > 0) paste0("CI difiere en ", ci$different, " receptores (v3 ", fmt_n(ci$v3_total),
                                " vs Gold ", fmt_n(ci$gold_total), "). ")

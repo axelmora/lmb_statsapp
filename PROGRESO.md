@@ -182,7 +182,7 @@ siguiente lo reemplaza por el hash.
 - Sin commit: `data/lmb_gold.duckdb` y `manifest.json`, igual que en 6.4.
 
 
-**6.6 Reporte de paridad con catálogo de diferencias conocidas** (este commit)
+**6.6 Reporte de paridad con catálogo de diferencias conocidas** (`e891570`)
 - Snapshot: el mismo md5 que el publicado por el ETL (Fases O2 y Z; `team_*` ya trae 2018.1 y 2018.2).
 - `scripts/parity_known_issues.csv` (nuevo, 34 reglas): solo causas verificadas en el ETL (PROGRESO del ETL y `docs/parity_tratamientos.md` allá).
   - Cada regla da tabla, tipo (diff, na_vs_value, only_v3, only_gold), temporadas, llaves, posición, estadísticas, cota `max_abs`, estado, referencia y nota.
@@ -201,12 +201,19 @@ siguiente lo reemplaza por el hash.
 - Pruebas: `tests/testthat/test-parity_catalog.R` (nuevo). Encontró que `classify_parity` fallaba con vectores más largos que `season`; corregido. `test_dir`: 255 PASS, 0 FAIL.
 - Archivos: `scripts/parity_known_issues.csv`, `scripts/parity_catalog.R`, `scripts/parity_v3_vs_gold.R`, `tests/testthat/test-parity_catalog.R`, `docs/parity_report.md`, `docs/parity/*.csv`, `PROGRESO.md`.
 
-**6.7 Publicación del snapshot del 18/12 02:51 y push** (este commit)
+**6.7 Publicación del snapshot del 18/12 02:51 y push** (`e891570`)
 - `data/lmb_gold.duckdb` actualizado en git (md5 `affe2f17…`, recalculado el 18/12/2026 02:51, modelo v4.2). Pasa `validate_gold()` (0 problemas) y las 255 pruebas.
 - `manifest.json` regenerado con la suma de verificación nueva, para que Posit Cloud publique este snapshot.
 - `data/cache/.rscignore` (nuevo): deja fuera del bundle la carpeta `.claude` que Claude Code crea en `data/cache/`. Una ruta anidada no funciona en el `.rscignore` de la raíz; cada carpeta necesita el suyo.
 - Push a `origin/master` de 6.4 a 6.7.
 - Archivos: `data/lmb_gold.duckdb`, `manifest.json`, `data/cache/.rscignore`, `PROGRESO.md`
+
+**6.8 Revisión del resumen del reporte de paridad** (este commit)
+- El reporte se reproduce igual con la base publicada (solo cambia la hora). No había afirmaciones falsas; tres puntos quedaban incompletos:
+  - Punto 1: la frase "tasas con diferencia máxima de 0.010" mezclaba precisiones. Ahora nombra cada tasa a su precisión: 0.001 en AVG/OBP/SLG, 0.01 en WHIP, ERA igual.
+  - Punto 1: ahora menciona el PO de `team_fielding` (Gold −6,553, el 71% en 2019) y el TC (−6,964), que antes solo aparecían en la sección 5.3.
+  - Punto 6: ahora cuenta también las 9 filas de fildeo que no son DH y están solo en v3, y las 3 que están solo en Gold.
+- Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `PROGRESO.md`
 
 ---
 
