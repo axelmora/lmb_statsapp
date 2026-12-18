@@ -39,9 +39,7 @@
 "2015",622009,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Jaime Lugo","PUE",33,0
 "2015",641241,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Hector Galvan","PUE",23,0
 "2015",655127,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Sergio Sierra","CDC",3,0
-"2016",576248,"sin clasificar",NA,NA,NA,"Gerardo Garcia","TAB",1,0
-"2016",576248,"sin clasificar",NA,NA,NA,"Gerardo Garcia","CDC",21,1
-"2016",662931,"abierto","H-PA0","Filas con PA = 0","Apariciones sin PA (corredor o defensivo) que v3 no tiene. Sin decisión.","Juan Rodriguez Savin","MTY",1,0
+"2016",576248,"esperado","H-GHOST","DECISIÓN AB2","v3 no tiene el bateo de 576248 (lanzador). Gold = API de temporada: CDC, GP 21, PA 1. La fila fantasma de TAB (boxscore 469245) se descarta en Silver desde AB2.","Gerardo Garcia","CDC",21,1
 "2018.2",444556,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Santiago Gutierrez","SLT",28,0
 "2018.2",447744,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Raul Valdes","SLT",0,0
 "2018.2",448842,"abierto","H-EMPTY","Juegos 'Final' vacíos","Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión.","Frankie De La Cruz","SLT",3,0

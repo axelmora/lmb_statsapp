@@ -175,7 +175,7 @@
 "2005",477616,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2005",477644,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2005",450988,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
-"2005",472355,"SS","sin clasificar",NA,NA,NA
+"2005",472355,"SS","esperado","F-ZERO-2005","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
 "2006",472378,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2006",439013,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2006",479899,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
@@ -791,7 +791,7 @@
 "2008",477614,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2008",124163,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2008",477644,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
-"2008",468864,"LF","sin clasificar",NA,NA,NA
+"2008",468864,"LF","esperado","F-ZERO-2008","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
 "2009",425842,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2009",461342,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2009",538162,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
@@ -1695,7 +1695,7 @@
 "2013",477601,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2013",495992,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2013",500292,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
-"2014",611319,"CF","sin clasificar",NA,NA,NA
+"2014",611319,"CF","esperado","F-ZERO-2014","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
 "2014",425842,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2014",461342,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2014",458948,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
@@ -1888,8 +1888,8 @@
 "2014",132880,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2014",444882,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2014",570151,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
-"2014",510721,"RF","sin clasificar",NA,NA,NA
-"2015",467818,"1B","sin clasificar",NA,NA,NA
+"2014",510721,"RF","esperado","F-ZERO-2014","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
+"2015",467818,"1B","esperado","F-ZERO-2015","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
 "2015",458948,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2015",496058,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2015",591572,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
@@ -3939,9 +3939,9 @@
 "2024",608380,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2024",656029,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2024",519434,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
-"2024",655212,"LF","sin clasificar",NA,NA,NA
-"2025",634739,"2B","sin clasificar",NA,NA,NA
-"2025",653001,"C","sin clasificar",NA,NA,NA
+"2024",655212,"LF","esperado","F-ZERO-2024","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
+"2025",634739,"2B","esperado","F-ZERO-2025","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
+"2025",653001,"C","esperado","F-ZERO-2025","Clasificación 13 (2026-12-17)","API de temporada (stats=season&group=fielding) trae la posición con GP 1, INN 0.0 y 0 oportunidades (verificado el 2026-12-17); Gold solo cuenta un juego en una posición si hubo outs > 0 o un crédito defensivo."
 "2025",542436,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2025",591572,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."
 "2025",593643,"DH","esperado","F-DH","R2","Gold no publica el DH como posición defensiva."

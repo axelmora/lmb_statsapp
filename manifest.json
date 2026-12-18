@@ -3996,7 +3996,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "8ccba7e259d72d0f3cf4edd2257407ee"
+      "checksum": "b06a03ace36ac105fe099ec00d51e057"
     },
     "app.R": {
       "checksum": "67d7903824cfc1dbe1fd8a786fa29b46"
@@ -4218,7 +4218,7 @@
       "checksum": "af5fc0eba17ac1f92763bd6fce8080ee"
     },
     "data/lmb_gold.duckdb": {
-      "checksum": "affe2f175b07667fdadd2c0e63860cd9"
+      "checksum": "1c802c34ca7feac63620b8409287f834"
     },
     "data/static/venue_capacity.csv": {
       "checksum": "2d02bf5ecdfba45d80513c09ae21ef41"
@@ -4230,7 +4230,7 @@
       "checksum": "901514ec50ada15477217d77dd0503f9"
     },
     "PROGRESO.md": {
-      "checksum": "e4bb15e6126f854141c4d29ece3ce7c1"
+      "checksum": "db5a3b69061b34d0bea0b22aedf43bb9"
     },
     "R/data_access.R": {
       "checksum": "fb11641b9a8ae2d6b15f5c27af10d06d"

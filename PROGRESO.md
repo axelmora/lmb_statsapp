@@ -208,12 +208,25 @@ siguiente lo reemplaza por el hash.
 - Push a `origin/master` de 6.4 a 6.7.
 - Archivos: `data/lmb_gold.duckdb`, `manifest.json`, `data/cache/.rscignore`, `PROGRESO.md`
 
-**6.8 Revisión del resumen del reporte de paridad** (este commit)
+**6.8 Revisión del resumen del reporte de paridad** (`f82b968`)
 - El reporte se reproduce igual con la base publicada (solo cambia la hora). No había afirmaciones falsas; tres puntos quedaban incompletos:
   - Punto 1: la frase "tasas con diferencia máxima de 0.010" mezclaba precisiones. Ahora nombra cada tasa a su precisión: 0.001 en AVG/OBP/SLG, 0.01 en WHIP, ERA igual.
   - Punto 1: ahora menciona el PO de `team_fielding` (Gold −6,553, el 71% en 2019) y el TC (−6,964), que antes solo aparecían en la sección 5.3.
   - Punto 6: ahora cuenta también las 9 filas de fildeo que no son DH y están solo en v3, y las 3 que están solo en Gold.
 - Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `PROGRESO.md`
+
+**6.9 Snapshot del 18/12 04:00, catálogo ampliado y push** (este commit)
+- `data/lmb_gold.duckdb` actualizado (69.5 MB, recalculado el 18/12/2026 04:00). Pasa `validate_gold()` (0 problemas) y las pruebas. `manifest.json` regenerado con la suma de verificación nueva.
+- `scripts/parity_known_issues.csv` pasa de 34 a 43 reglas, que vienen de la sesión del ETL:
+  - F-ZERO: posiciones con GP 1 y 0 outs que el API de temporada lista y Gold no cuenta.
+  - F-PBPPOS: posiciones que siguen el play-by-play (decisión AA3).
+  - H-GHOST: 576248 en 2016 (decisión AB2).
+  - 439664 se incluye en F-API2-2012.
+- Reporte (verificado: se reproduce igual con esta base):
+  - 128,991 diferencias: 127,067 esperadas, 1,924 abiertas, **0 sin causa verificada** (antes 13).
+  - PO de `team_fielding`: −6,672 (antes −6,553).
+  - AO interno: 45 a 99 por temporada.
+- Archivos: `data/lmb_gold.duckdb`, `manifest.json`, `scripts/parity_known_issues.csv`, `docs/parity_report.md`, `docs/parity/*.csv`, `PROGRESO.md`
 
 ---
 
@@ -225,7 +238,7 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Crecimiento del repositorio**: cada snapshot nuevo suma unos 65 MB al historial de git, y GitHub rechaza archivos de más de 100 MB. Si el snapshot crece o se actualiza seguido, conviene Git LFS o alojarlo fuera (`LMB_GOLD_PATH` permite apuntar a otra ruta).
 - **`OPENAI_API_KEY` en Posit Cloud**: hay que definirla en la configuración del contenido, porque `.Renviron` no está en git.
 - **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
-- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`, clasificados con `scripts/parity_known_issues.csv`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada, abierto: W1/W2); 13 diferencias sin causa verificada (sección 1 y 3 del reporte); 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`, clasificados con `scripts/parity_known_issues.csv`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada, abierto: W1/W2); 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

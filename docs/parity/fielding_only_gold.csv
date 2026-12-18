@@ -1,4 +1,4 @@
 "Year","PlayerId","POS","estado","catalog_id","ref","nota"
-"2024",616404,"CF","sin clasificar",NA,NA,NA
-"2024",672378,"1B","sin clasificar",NA,NA,NA
-"2026",554031,"SS","sin clasificar",NA,NA,NA
+"2024",616404,"CF","esperado","F-PBPPOS-2024","DECISIÓN AA3","El PBP del API pone al jugador en una posición que el boxscore (allPositions) y el API de temporada no registran (769681: 2B->CF en el 9.º; 769668: 1B->RF). Gold sigue el PBP; el DQ pbp_defense_slot_empty lista estos juegos."
+"2024",672378,"1B","esperado","F-PBPPOS-2024","DECISIÓN AA3","El PBP del API pone al jugador en una posición que el boxscore (allPositions) y el API de temporada no registran (769681: 2B->CF en el 9.º; 769668: 1B->RF). Gold sigue el PBP; el DQ pbp_defense_slot_empty lista estos juegos."
+"2026",554031,"SS","esperado","F-PBPPOS-2026","DECISIÓN AA3","846128: el PBP manda a Campoy y a Orozco a SS en la misma jugada y deja la 1B vacía; allPositions = PH/1B/LF. Gold sigue el PBP; el DQ pbp_defense_slot_empty lista estos juegos."

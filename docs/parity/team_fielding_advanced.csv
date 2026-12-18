@@ -7,20 +7,17 @@
 "2012","Delfines de Ciudad del Carmen",111,"F%",0.968,0.969,0.001
 "2013","Petroleros de Minatitlan",108,"F%",0.972,0.971,-0.001
 "2014","Delfines de Ciudad del Carmen",111,"F%",0.977,0.978,0.001
-"2016","Saraperos de Saltillo",111,"F%",0.98,0.979,-0.001
-"2016","Olmecas de Tabasco",111,"F%",0.975,0.976,0.001
 "2019","Sultanes de Monterrey",118,"F%",0.981,0.98,-0.001
 "2019","Saraperos de Saltillo",119,"F%",0.977,0.978,0.001
 "2019","Bravos de Leon",117,"F%",0.977,0.976,-0.001
 "2024","Conspiradores de Queretaro",89,"F%",0.972,0.973,0.001
 "2026","Dorados de Chihuahua",93,"F%",0.973,0.974,0.001
-"2005","Diablos Rojos del Mexico",107,"RF/9",4.4,4.41,0.00999999999999979
 "2005","Sultanes de Monterrey",106,"RF/9",4.25,4.24,-0.00999999999999979
 "2005","Vaqueros Laguna",109,"RF/9",4.18,4.2,0.0200000000000005
 "2005","Piratas de Campeche",105,"RF/9",4.28,4.29,0.00999999999999979
 "2005","Langosteros de Cancun",108,"RF/9",4.2,4.21,0.00999999999999979
 "2005","Tuneros de San Luis",108,"RF/9",4.25,4.27,0.0199999999999996
-"2005","Rojos del Aguila de Veracruz",109,"RF/9",4.26,4.31,0.0499999999999998
+"2005","Rojos del Aguila de Veracruz",109,"RF/9",4.26,4.28,0.0200000000000005
 "2006","Diablos Rojos del Mexico",107,"RF/9",4.36,4.39,0.0299999999999994
 "2006","Sultanes de Monterrey",109,"RF/9",4.29,4.32,0.0300000000000002
 "2006","Pericos de Puebla",108,"RF/9",4.38,4.43,0.0499999999999998
@@ -113,12 +110,8 @@
 "2014","Broncos de Reynosa",112,"RF/9",4.27,4.29,0.0200000000000005
 "2014","Delfines de Ciudad del Carmen",111,"RF/9",4.28,4.29,0.00999999999999979
 "2014","Pericos de Puebla",109,"RF/9",4.3,4.31,0.00999999999999979
-"2016","Sultanes de Monterrey",112,"RF/9",4.26,4.29,0.0300000000000002
-"2016","Toros de Tijuana",112,"RF/9",4.36,4.37,0.00999999999999979
-"2016","Saraperos de Saltillo",111,"RF/9",4.36,4.42,0.0599999999999996
-"2016","Rojos del Aguila de Veracruz",110,"RF/9",4.25,4.26,0.00999999999999979
-"2016","Olmecas de Tabasco",111,"RF/9",4.32,4.34,0.0199999999999996
-"2016","Delfines de Ciudad del Carmen",108,"RF/9",4.16,4.17,0.00999999999999979
+"2016","Sultanes de Monterrey",112,"RF/9",4.26,4.27,0.00999999999999979
+"2016","Saraperos de Saltillo",111,"RF/9",4.36,4.38,0.0199999999999996
 "2019","Diablos Rojos del Mexico",116,"RF/9",3.66,4.19,0.53
 "2019","Piratas de Campeche",115,"RF/9",3.65,4.15,0.5
 "2019","Sultanes de Monterrey",118,"RF/9",3.68,4.22,0.54

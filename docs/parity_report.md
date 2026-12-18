@@ -1,7 +1,7 @@
 # Reporte de paridad: v3 vs Gold
 
-Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 19:44.
-Gold: modelo **v4.2**, calculado 2026-12-18 02:51:30, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
+Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 20:04.
+Gold: modelo **v4.2**, calculado 2026-12-18 04:00:52, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
 
 Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las métricas avanzadas pueden diferir por la nueva metodología; se reporta magnitud y casos extremos. No se ajustó ningún valor ni tolerancia.
 
@@ -9,18 +9,17 @@ Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las mét
 
 ## Resumen
 
-1. **Tablas de equipo.** `team_hitting` difiere en GP, PA, AB, H, 2B, HR, R, RBI, BB, IBB, HBP, K, SB, TB, GO, 1B; `team_pitching` difiere en GP, W, L, H, HR, R, BB, IBB, HBP, K, BF, WP, BK, HLD, GIDP, GO, AO, NP, O; `team_fielding` difiere en GP, TC, PO, A, E, TE, PB, PK, CS, SB. Celdas con diferencia: esperado 800, abierto 0, sin clasificar 0 (Gold suma a sus jugadores; v3 es el API de equipos). En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4). En `team_fielding`, PO de Gold es menor en 6,553 (v3 893,593, Gold 887,040; 71% en 2019) y TC en 6,964; el catálogo lo explica porque el API de equipos trae más PO que outs. Tasas: diferencia máxima de 0.001 en AVG/OBP/SLG y 0.01 en WHIP (ERA igual); por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
+1. **Tablas de equipo.** `team_hitting` difiere en GP, PA, AB, H, 2B, HR, R, RBI, BB, IBB, HBP, K, SB, TB, GO, 1B; `team_pitching` difiere en GP, W, L, H, HR, R, BB, IBB, HBP, K, BF, WP, BK, HLD, GIDP, GO, AO, NP, O; `team_fielding` difiere en GP, TC, PO, A, E, TE, PB, PK, CS, SB. Celdas con diferencia: esperado 772, abierto 0, sin clasificar 0 (Gold suma a sus jugadores; v3 es el API de equipos). En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4). En `team_fielding`, PO de Gold es menor en 6,672 (v3 893,593, Gold 886,921; 71% en 2019) y TC en 7,137; el catálogo lo explica porque el API de equipos trae más PO que outs. Tasas: diferencia máxima de 0.001 en AVG/OBP/SLG y 0.01 en WHIP (ERA igual); por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
 2. **Posiciones 2026 y marcadores iguales; asistencia casi igual.** Diferencias: "Home Openings" (v3 no coincide con juegos en casa ni con juegos con asistencia), promedio de asistencia como visitante en 8 equipos, 3 totales con diferencia de 2 aficionados o menos, y 14 juegos que v3 repite con otra fecha.
-3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.48% de celdas iguales, pitcheo 99.57%. Totales de liga: en bateo difieren 5 temporadas (2007, 2016, 2017, 2018.1, 2021; suma absoluta 44) y en pitcheo 10 (suma absoluta 47). La mayor diferencia: 2016 (PA −11).
-4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (31 a 99 por temporada). **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en AO (29 a 99) por temporada; ver sección 7. Catalogado como abierto (W1 / Y3b).
+3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.5% de celdas iguales, pitcheo 99.57%. Totales de liga: en bateo difieren 5 temporadas (2007, 2016, 2017, 2018.1, 2021; suma absoluta 44) y en pitcheo 10 (suma absoluta 47). La mayor diferencia: 2016 (PA −11).
+4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (45 a 99 por temporada). **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en AO (45 a 99) por temporada; ver sección 7. Catalogado como abierto (W1 / Y3b).
 5. **Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: W en 2 filas, L en 2 filas, SV en 0 filas, SVO en 2 filas.
 6. **Fildeo**: v3 tiene 4,431 filas de DH que Gold no incluye; además, 9 filas que no son DH están solo en v3 y 3 solo en Gold (sección 3.1). CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI coincide (231 en ambos). GS difiere en 2,172 filas.
 7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ con p95 de 0.001 y 1; mWAR de bateo con p95 0.4 y máximo 1.2 (PosAdj y TZR con correlación 0.85 y 0.89). En pitcheo, mWAR con máximo 0.10; FIP llega a 223.99 de diferencia solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11).
 8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.14 a −0.09, wOBAScale −0.09 a −0.06). No es error de paridad; es la metodología v4. Park factors: 74 de 110 iguales, máximo 51.
 
-**Clasificación con el catálogo** (`scripts/parity_known_issues.csv`, 34 reglas; causas verificadas en el ETL): de 129,177 diferencias (celdas y filas solo en una fuente), 127,233 son esperadas, 1,931 están abiertas y **13 no tienen causa verificada**.
-- Abiertas, por referencia: Filas con PA = 0 (9); Juegos 'Final' vacíos (71); N1 (4); W1 / W2 (1825); W1 / Y3b (22).
-- Sin clasificar, por tabla: `fielding` 12; `hitting` 1. Detalle en cada sección y en la columna `estado` de los CSV.
+**Clasificación con el catálogo** (`scripts/parity_known_issues.csv`, 43 reglas; causas verificadas en el ETL): de 128,991 diferencias (celdas y filas solo en una fuente), 127,067 son esperadas, 1,924 están abiertas y **0 no tienen causa verificada**.
+- Abiertas, por referencia: Filas con PA = 0 (8); Juegos 'Final' vacíos (71); N1 (4); W1 / W2 (1819); W1 / Y3b (22).
 
 Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL fuera del catálogo: 2 filas sin nombre en `dim_player` (sección 7).
 
@@ -28,14 +27,14 @@ Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos
 
 ### 1.1 Conteos por jugador-temporada
 
-- Filas emparejadas: **7,722**. Solo en v3: **0**. Solo en Gold: **81**.
-- Filas con al menos una diferencia: **2232**. Lista completa: [`parity/hitting_counts.csv`](parity/hitting_counts.csv).
+- Filas emparejadas: **7,722**. Solo en v3: **0**. Solo en Gold: **80**.
+- Filas con al menos una diferencia: **2218**. Lista completa: [`parity/hitting_counts.csv`](parity/hitting_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 7,682 | 40 | 0 | 392,724 | 392,770 | 46 |
+| GP | 7,710 | 12 | 0 | 392,724 | 392,742 | 18 |
 | PA | 7,702 | 20 | 0 | 1,394,549 | 1,394,533 | 20 |
 | AB | 7,700 | 22 | 0 | 1,224,438 | 1,224,424 | 22 |
 | H | 7,704 | 18 | 0 | 358,789 | 358,783 | 18 |
@@ -54,26 +53,20 @@ Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos
 | SH | 7,718 | 4 | 0 | 15,465 | 15,465 | 4 |
 | TB | 7,704 | 18 | 0 | 536,879 | 536,870 | 29 |
 | GO | 7,230 | 492 | 0 | 344,924 | 362,730 | 18,160 |
-| AO | 5,897 | 1,825 | 0 | 310,146 | 308,628 | 2,206 |
+| AO | 5,903 | 1,819 | 0 | 310,146 | 308,600 | 2,190 |
 | LOB | 7,657 | 65 | 0 | 556,209 | 556,251 | 84 |
 | 1B | 7,709 | 13 | 0 | 254,354 | 254,349 | 13 |
 
 **Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):
 
-- Celdas con diferencia: esperado 750 · abierto 1825 · **sin clasificar 0**.
-- Filas solo en v3: esperado 0 · abierto 0 · **sin clasificar 0**. Filas solo en Gold: esperado 0 · abierto 80 · **sin clasificar 1**.
+- Celdas con diferencia: esperado 722 · abierto 1819 · **sin clasificar 0**.
+- Filas solo en v3: esperado 0 · abierto 0 · **sin clasificar 0**. Filas solo en Gold: esperado 1 · abierto 79 · **sin clasificar 0**.
 
 Abiertas (conocidas, sin resolver en Gold):
 
 | catalog_id | ref | stats | celdas | temporadas |
 |---|---|---|---|---|
-| H-AO | W1 / W2 | AO | 1,825 | 22 |
-
-Sin causa verificada en el catálogo (revisar; la lista completa está en los CSV, columna `estado`):
-
-| tipo | stat | temporada | celdas | max_abs |
-|---|---|---|---|---|
-| solo en Gold | - | 2016 | 1 | NA |
+| H-AO | W1 / W2 | AO | 1,819 | 22 |
 
 Solo en Gold (primeros 10):
 
@@ -96,22 +89,22 @@ Diferencia = Gold − v3. Lista completa: [`parity/hitting_advanced.csv`](parity
 
 | metric | n | mean_diff | median_abs | p95_abs | max_abs | corr |
 |---|---|---|---|---|---|---|
-| AVG | 6,351 | 0.000 | 0.0 | 0.000 | 0.014 | 1.000 |
-| OBP | 6,359 | 0.000 | 0.0 | 0.000 | 0.021 | 1.000 |
-| SLG | 6,351 | 0.000 | 0.0 | 0.000 | 0.015 | 1.000 |
-| OPS | 6,351 | 0.000 | 0.0 | 0.001 | 0.029 | 1.000 |
-| wOBA | 6,359 | 0.000 | 0.0 | 0.001 | 0.016 | 1.000 |
-| wRAA | 6,359 | -0.003 | 0.0 | 0.100 | 1.600 | 1.000 |
-| wRC | 6,359 | 0.003 | 0.0 | 0.000 | 2.000 | 1.000 |
-| wRC+ | 6,359 | -0.015 | 0.0 | 1.000 | 10.000 | 1.000 |
-| BatRuns | 6,359 | -0.002 | 0.0 | 0.100 | 1.600 | 1.000 |
-| BsR | 6,703 | -0.001 | 0.0 | 0.100 | 0.300 | 0.999 |
-| PosAdj | 6,703 | -0.237 | 0.6 | 4.490 | 13.900 | 0.853 |
-| mWAR_bat | 6,359 | 0.000 | 0.0 | 0.000 | 0.200 | 1.000 |
-| mWAR | 6,359 | -0.025 | 0.1 | 0.400 | 1.200 | 0.988 |
-| RE24 | 6,351 | 0.001 | 0.9 | 6.800 | 17.300 | 0.970 |
-| TZR | 6,574 | -0.236 | 0.4 | 3.900 | 11.400 | 0.904 |
-| TZR_final | 6,703 | -0.245 | 0.6 | 4.400 | 14.000 | 0.891 |
+| AVG | 6,375 | 0.000 | 0.0 | 0.000 | 0.014 | 1.000 |
+| OBP | 6,383 | 0.000 | 0.0 | 0.000 | 0.021 | 1.000 |
+| SLG | 6,375 | 0.000 | 0.0 | 0.000 | 0.015 | 1.000 |
+| OPS | 6,375 | 0.000 | 0.0 | 0.001 | 0.029 | 1.000 |
+| wOBA | 6,383 | 0.000 | 0.0 | 0.001 | 0.016 | 1.000 |
+| wRAA | 6,383 | -0.003 | 0.0 | 0.100 | 1.600 | 1.000 |
+| wRC | 6,383 | 0.003 | 0.0 | 0.000 | 2.000 | 1.000 |
+| wRC+ | 6,383 | -0.015 | 0.0 | 1.000 | 10.000 | 1.000 |
+| BatRuns | 6,383 | -0.002 | 0.0 | 0.100 | 1.600 | 1.000 |
+| BsR | 6,727 | -0.001 | 0.0 | 0.100 | 0.300 | 0.999 |
+| PosAdj | 6,727 | -0.238 | 0.6 | 4.400 | 13.900 | 0.854 |
+| mWAR_bat | 6,383 | 0.000 | 0.0 | 0.000 | 0.200 | 1.000 |
+| mWAR | 6,383 | -0.025 | 0.1 | 0.400 | 1.200 | 0.988 |
+| RE24 | 6,375 | 0.020 | 0.9 | 6.900 | 17.300 | 0.970 |
+| TZR | 6,598 | -0.237 | 0.4 | 3.900 | 11.400 | 0.904 |
+| TZR_final | 6,727 | -0.245 | 0.6 | 4.400 | 14.000 | 0.891 |
 
 Casos extremos con PA ≥ 200:
 
@@ -150,13 +143,13 @@ Casos extremos con PA ≥ 200:
 ### 2.1 Conteos por jugador-temporada
 
 - Filas emparejadas: **8,497**. Solo en v3: **3**. Solo en Gold: **3**.
-- Filas con al menos una diferencia: **806**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
+- Filas con al menos una diferencia: **805**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 8,486 | 11 | 0 | 166,551 | 166,551 | 12 |
+| GP | 8,487 | 10 | 0 | 166,551 | 166,550 | 11 |
 | GS | 8,497 | 0 | 0 | 35,890 | 35,890 | 0 |
 | Outs | 8,318 | 179 | 0 | 933,904 | 933,897 | 209 |
 | ER | 8,490 | 7 | 0 | 175,427 | 175,423 | 8 |
@@ -180,13 +173,13 @@ Casos extremos con PA ≥ 200:
 | BS | 8,495 | 2 | 0 | 5,802 | 5,804 | 2 |
 | CG | 8,497 | 0 | 0 | 703 | 703 | 0 |
 | SHO | 8,497 | 0 | 0 | 224 | 224 | 0 |
-| NP | 8,359 | 138 | 0 | 4,837,346 | 4,838,455 | 1,295 |
+| NP | 8,360 | 137 | 0 | 4,837,346 | 4,838,444 | 1,284 |
 | GO | 7,937 | 560 | 0 | 344,941 | 362,730 | 18,179 |
 | AO | 8,469 | 28 | 0 | 310,156 | 310,151 | 31 |
 
 **Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):
 
-- Celdas con diferencia: esperado 983 · abierto 4 · **sin clasificar 0**.
+- Celdas con diferencia: esperado 981 · abierto 4 · **sin clasificar 0**.
 - Filas solo en v3: esperado 3 · abierto 0 · **sin clasificar 0**. Filas solo en Gold: esperado 3 · abierto 0 · **sin clasificar 0**.
 
 Abiertas (conocidas, sin resolver en Gold):
@@ -217,18 +210,18 @@ Diferencia = Gold − v3. Lista completa: [`parity/pitching_advanced.csv`](parit
 
 | metric | n | mean_diff | median_abs | p95_abs | max_abs | corr |
 |---|---|---|---|---|---|---|
-| ERA | 7,123 | 0.000 | 0.00 | 0.00 | 0.73 | 1.000 |
-| WHIP | 7,123 | 0.000 | 0.00 | 0.00 | 0.17 | 1.000 |
-| K% | 7,153 | -0.001 | 0.00 | 0.00 | 2.20 | 1.000 |
-| BB% | 7,153 | 0.000 | 0.00 | 0.00 | 1.80 | 1.000 |
-| FIP | 7,123 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
-| xFIP | 7,116 | -0.457 | 0.02 | 0.50 | 112.00 | 0.900 |
-| pFIP | 7,123 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
-| ERA- | 7,123 | -0.338 | 0.00 | 1.00 | 19.00 | 1.000 |
-| FIP- | 7,123 | -15.241 | 0.00 | 8.00 | 3,988.00 | 0.912 |
-| RA9 | 7,123 | -2.174 | 0.03 | 1.14 | 504.00 | 0.928 |
-| mWAR | 7,123 | 0.005 | 0.00 | 0.00 | 0.10 | 1.000 |
-| RE24_pit | 7,143 | -0.042 | 0.60 | 5.90 | 16.80 | 0.953 |
+| ERA | 7,124 | 0.000 | 0.00 | 0.00 | 0.73 | 1.000 |
+| WHIP | 7,124 | 0.000 | 0.00 | 0.00 | 0.17 | 1.000 |
+| K% | 7,154 | -0.001 | 0.00 | 0.00 | 2.20 | 1.000 |
+| BB% | 7,154 | 0.000 | 0.00 | 0.00 | 1.80 | 1.000 |
+| FIP | 7,124 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
+| xFIP | 7,117 | -0.457 | 0.02 | 0.50 | 112.00 | 0.900 |
+| pFIP | 7,124 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
+| ERA- | 7,124 | -0.338 | 0.00 | 1.00 | 19.00 | 1.000 |
+| FIP- | 7,124 | -15.239 | 0.00 | 8.00 | 3,988.00 | 0.912 |
+| RA9 | 7,124 | -2.173 | 0.03 | 1.14 | 504.00 | 0.928 |
+| mWAR | 7,124 | 0.005 | 0.00 | 0.00 | 0.10 | 1.000 |
+| RE24_pit | 7,144 | -0.042 | 0.60 | 5.90 | 16.80 | 0.953 |
 
 Casos extremos con ≥ 150 outs (50 IP):
 
@@ -263,14 +256,14 @@ Casos extremos con ≥ 150 outs (50 IP):
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 24,620 | 185 | 0 | 504,312 | 504,243 | 199 |
+| GP | 24,658 | 147 | 0 | 504,312 | 504,193 | 149 |
 | GS | 22,633 | 2,172 | 0 | 323,013 | 322,967 | 2,442 |
-| TC | 24,607 | 198 | 0 | 1,353,543 | 1,353,717 | 374 |
-| PO | 24,682 | 123 | 0 | 933,958 | 934,074 | 250 |
-| A | 24,743 | 62 | 0 | 388,769 | 388,825 | 90 |
-| E | 24,759 | 46 | 0 | 30,816 | 30,818 | 46 |
-| TE | 24,797 | 8 | 0 | 14,303 | 14,307 | 8 |
-| DP | 24,594 | 211 | 0 | 110,735 | 110,577 | 216 |
+| TC | 24,636 | 169 | 0 | 1,353,543 | 1,353,544 | 211 |
+| PO | 24,700 | 105 | 0 | 933,958 | 933,955 | 139 |
+| A | 24,766 | 39 | 0 | 388,769 | 388,775 | 40 |
+| E | 24,763 | 42 | 0 | 30,816 | 30,814 | 42 |
+| TE | 24,800 | 5 | 0 | 14,303 | 14,304 | 5 |
+| DP | 24,600 | 205 | 0 | 110,735 | 110,570 | 209 |
 | TP | 24,802 | 3 | 0 | 160 | 157 | 3 |
 | CS | 1,376 | 1 | 23,428 | 12,567 | 12,566 | 1 |
 | SB | 1,373 | 4 | 23,428 | 23,166 | 23,162 | 4 |
@@ -280,22 +273,8 @@ Casos extremos con ≥ 150 outs (50 IP):
 
 **Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):
 
-- Celdas con diferencia: esperado 120166 · abierto 0 · **sin clasificar 1**.
-- Filas solo en v3: esperado 4432 · abierto 0 · **sin clasificar 8**. Filas solo en Gold: esperado 0 · abierto 0 · **sin clasificar 3**.
-
-Sin causa verificada en el catálogo (revisar; la lista completa está en los CSV, columna `estado`):
-
-| tipo | stat | temporada | celdas | max_abs |
-|---|---|---|---|---|
-| diferencia | DP | 2012 | 1 | 1 |
-| solo en Gold | - | 2024 | 2 | NA |
-| solo en Gold | - | 2026 | 1 | NA |
-| solo en v3 | - | 2005 | 1 | NA |
-| solo en v3 | - | 2008 | 1 | NA |
-| solo en v3 | - | 2014 | 2 | NA |
-| solo en v3 | - | 2015 | 1 | NA |
-| solo en v3 | - | 2024 | 1 | NA |
-| solo en v3 | - | 2025 | 2 | NA |
+- Celdas con diferencia: esperado 120046 · abierto 0 · **sin clasificar 0**.
+- Filas solo en v3: esperado 4440 · abierto 0 · **sin clasificar 0**. Filas solo en Gold: esperado 3 · abierto 0 · **sin clasificar 0**.
 
 Filas por posición:
 
@@ -480,7 +459,7 @@ Tasas y métricas avanzadas (Gold − v3):
 | GIDP | 330 | 6 | 0 | 32,504 | 32,506 | 6 |
 | GO | 256 | 80 | 0 | 326,847 | 344,633 | 18,162 |
 | AO | 314 | 22 | 0 | 294,536 | 294,531 | 25 |
-| NP | 297 | 39 | 0 | 4,581,727 | 4,582,812 | 1,159 |
+| NP | 297 | 39 | 0 | 4,581,727 | 4,582,801 | 1,162 |
 | O | 323 | 13 | 0 | 886,875 | 886,863 | 16 |
 
 **Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):
@@ -505,18 +484,18 @@ Tasas y métricas avanzadas (Gold − v3):
 ### 5.3 team_fielding: conteos por equipo-temporada
 
 - Filas emparejadas: **336**. Solo en v3: **0**. Solo en Gold: **32**.
-- Filas con al menos una diferencia: **147**. Lista completa: [`parity/team_fielding_counts.csv`](parity/team_fielding_counts.csv).
+- Filas con al menos una diferencia: **138**. Lista completa: [`parity/team_fielding_counts.csv`](parity/team_fielding_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
 | GP | 334 | 2 | 0 | 34,098 | 34,100 | 2 |
-| TC | 200 | 136 | 0 | 1,292,755 | 1,285,791 | 7,310 |
-| PO | 208 | 128 | 0 | 893,593 | 887,040 | 6,803 |
-| A | 253 | 83 | 0 | 369,734 | 369,481 | 357 |
-| E | 285 | 51 | 0 | 29,428 | 29,270 | 168 |
-| TE | 309 | 27 | 0 | 13,615 | 13,566 | 57 |
+| TC | 209 | 127 | 0 | 1,292,755 | 1,285,618 | 7,179 |
+| PO | 213 | 123 | 0 | 893,593 | 886,921 | 6,714 |
+| A | 263 | 73 | 0 | 369,734 | 369,431 | 311 |
+| E | 287 | 49 | 0 | 29,428 | 29,266 | 164 |
+| TE | 311 | 25 | 0 | 13,615 | 13,563 | 54 |
 | DP | 336 | 0 | 0 | 38,935 | 38,935 | 0 |
 | TP | 336 | 0 | 0 | 53 | 53 | 0 |
 | PB | 325 | 11 | 0 | 2,825 | 2,814 | 11 |
@@ -527,14 +506,14 @@ Tasas y métricas avanzadas (Gold − v3):
 
 **Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):
 
-- Celdas con diferencia: esperado 446 · abierto 0 · **sin clasificar 0**.
+- Celdas con diferencia: esperado 418 · abierto 0 · **sin clasificar 0**.
 - Filas solo en v3: esperado 0 · abierto 0 · **sin clasificar 0**. Filas solo en Gold: esperado 32 · abierto 0 · **sin clasificar 0**.
 
 Tasas y métricas avanzadas (Gold − v3):
 
 | metric | n | mean_diff | median_abs | p95_abs | max_abs | corr |
 |---|---|---|---|---|---|---|
-| F% | 336 | 0.000 | 0 | 0.00 | 0.001 | 0.998 |
+| F% | 336 | 0.000 | 0 | 0.00 | 0.001 | 0.999 |
 | RF/9 | 336 | 0.018 | 0 | 0.05 | 0.550 | 0.795 |
 
 ## 6. Otras tablas
@@ -683,7 +662,7 @@ Juegos repetidos en v3 (Gold tiene uno por game_id):
 | 2013 | 77 |
 | 2014 | 81 |
 | 2015 | 75 |
-| 2016 | 29 |
+| 2016 | 58 |
 | 2017 | 52 |
 | 2018.1 | 45 |
 | 2018.2 | 53 |
