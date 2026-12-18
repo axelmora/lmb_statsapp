@@ -153,11 +153,24 @@ siguiente lo reemplaza por el hash.
 - Archivos: `rsconnect/documents/app.R/shinyapps.io/axelmora/lmb_stats.dcf` (nuevo registro de despliegue), `PROGRESO.md`
 
 
-**6.3 Snapshot en git para Posit Cloud** (`a5f51d4`, hecho por el dueño; documentado en este commit)
+**6.3 Snapshot en git para Posit Cloud** (`a5f51d4`, hecho por el dueño; documentado en `c7d70a8`)
 - `data/lmb_gold.duckdb` (67.6 MB, archivo normal, sin Git LFS) se agregó a git porque Posit Cloud publica desde el repositorio. shinyapps.io se va a descontinuar.
 - `manifest.json` ya coincide con ese archivo (misma suma MD5), así que no hubo que regenerarlo.
 - Documentación actualizada: cómo publicar un snapshot nuevo (regenerar `manifest.json`, commit y push), límite de 100 MB por archivo en GitHub, y `OPENAI_API_KEY` en Posit Cloud.
 - Archivos: `README.md`, `CLAUDE.md`, `PROGRESO.md`
+
+
+**6.4 Reporte de paridad con el snapshot nuevo** (este commit)
+- Snapshot actualizado por el dueño: misma fecha de datos (06/08/2026) y modelo v4.2, recalculado el 18/12/2026 00:56. Pasa `validate_gold()` y las 236 pruebas.
+- `docs/parity_report.md` y `docs/parity/*.csv` regenerados. Gold corrigió:
+  - **GO de 2019** ahora es consistente: 18,129 tanto en `player_hitting` como en `team_hitting`.
+  - **Decisiones acreditadas a equipos**: ya no hay filas con `PlayerId` de equipo. W, L y SV casi coinciden con v3: solo difieren 3 filas de W y 3 de L.
+  - **CI de receptores** coincide (231 en ambas fuentes; antes Gold tenía 25).
+  - **Nombres faltantes**: de 112 filas sin nombre a 2.
+- Como Gold corrigió GO y AO, las tablas de equipo ya no son idénticas a v3 (difieren en GO y AO, que en v3 venían rotos).
+- El resumen del reporte tenía frases fijas que dejaron de ser ciertas, como "inconsistencia interna de Gold" o "conteos idénticos". Ahora cada frase se calcula a partir de los resultados, incluida la lista de puntos abiertos para el ETL.
+- Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `docs/parity/*.csv` (dos nuevos: `team_hitting_counts.csv` y `team_pitching_counts.csv`), `PROGRESO.md`
+- No incluidos en este commit: `data/lmb_gold.duckdb` (el snapshot nuevo) y `manifest.json`, que hay que regenerar para que su suma de verificación coincida con el snapshot nuevo.
 
 ---
 
@@ -169,7 +182,7 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Crecimiento del repositorio**: cada snapshot nuevo suma unos 65 MB al historial de git, y GitHub rechaza archivos de más de 100 MB. Si el snapshot crece o se actualiza seguido, conviene Git LFS o alojarlo fuera (`LMB_GOLD_PATH` permite apuntar a otra ruta).
 - **`OPENAI_API_KEY` en Posit Cloud**: hay que definirla en la configuración del contenido, porque `.Renviron` no está en git.
 - **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
-- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): GO de 2019 inconsistente entre tablas; 110 W, 110 L y 44 SV acreditados a filas cuyo `PlayerId` es un ID de equipo; 4,431 filas de fildeo como DH que solo están en v3; muy pocos pitchers calificados por temporada (5 en 2026).
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): 4,431 filas de fildeo como DH que solo están en v3; 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

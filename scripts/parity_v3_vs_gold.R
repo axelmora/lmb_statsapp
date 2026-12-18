@@ -235,11 +235,12 @@ team_cfg <- list(
   team_fielding = list(c("GP", "TC", "PO", "A", "E", "TE", "DP", "TP", "PB", "PK", "CS", "SB", "CI"),
                        c("F%", "RF/9"))
 )
+team_res <- list(); team_adv <- list()
 for (t in names(team_cfg)) {
   a <- v3(t); b <- gold(t)
-  r <- compare_counts(a, b, c("Season", "Team"), team_cfg[[t]][[1]], t, paste0(t, "_counts.csv"))
+  r <- team_res[[t]] <- compare_counts(a, b, c("Season", "Team"), team_cfg[[t]][[1]], t, paste0(t, "_counts.csv"))
   report_counts(r, paste0("5.", match(t, names(team_cfg)), " ", t, ": conteos por equipo-temporada"))
-  ad <- compare_adv(a, b, c("Season", "Team"), team_cfg[[t]][[2]], "GP", paste0(t, "_advanced.csv"))
+  ad <- team_adv[[t]] <- compare_adv(a, b, c("Season", "Team"), team_cfg[[t]][[2]], "GP", paste0(t, "_advanced.csv"))
   add("Tasas y métricas avanzadas (Gold − v3):\n\n", md_table(ad$summary, 3))
 }
 
@@ -325,39 +326,147 @@ add("- Filas de pitcheo con `GP = 0`: **", sum(pg$GP == 0), "**.")
 add("")
 
 # ---- Summary (placed after the header) ----------------------------------------------
+# Every sentence is built from the results above, so the summary stays true
+# when the snapshot changes.
+fmt_n <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+stat_row <- function(r, stat) r$summary[r$summary$stat == stat, ]
+diff_stats <- function(r) r$summary$stat[r$summary$different > 0]
+adv_row <- function(a, metric) a$summary[a$summary$metric == metric, ]
+round_to <- function(x, d) format(round(x, d), nsmall = d, trim = TRUE)
+pct <- function(r) round(100 * sum(r$summary$equal) / (sum(r$summary$rows)), 2)
+
+# 1. Team tables
+team_diff <- lapply(team_res, diff_stats)
+team_all_equal <- all(lengths(team_diff) == 0)
+team_txt <- if (team_all_equal) {
+  "**Tablas de equipo (bateo, pitcheo, fildeo): conteos idénticos** en los 336 equipo-temporada."
+} else {
+  parts <- vapply(names(team_res), function(t) {
+    st <- team_diff[[t]]
+    if (!length(st)) return(paste0("`", t, "` idéntica"))
+    paste0("`", t, "` difiere en ", paste(st, collapse = ", "))
+  }, "")
+  # How the GO/AO differences of team_hitting spread over seasons
+  thd <- team_res$team_hitting$diffs
+  go_by <- if (!is.null(thd)) tapply(thd$diff[thd$stat == "GO"], thd$Season[thd$stat == "GO"], sum) else NULL
+  ao_by <- if (!is.null(thd)) tapply(thd$diff[thd$stat == "AO"], thd$Season[thd$stat == "AO"], sum) else NULL
+  detail <- c(
+    if (length(go_by)) paste0("GO difiere en ", length(go_by), " temporadas; el ",
+                              round(100 * abs(go_by[["2019"]] %||% 0) / sum(abs(go_by))), "% del volumen es 2019 (punto 4)"),
+    if (length(ao_by)) paste0("AO es ", if (all(ao_by < 0)) "menor" else "distinto", " en Gold en ", length(ao_by),
+                              " temporadas (", round(min(abs(ao_by))), " a ", round(max(abs(ao_by))), " por temporada)")
+  )
+  paste0("**Tablas de equipo: conteos casi idénticos.** ", paste(parts, collapse = "; "), ".",
+         if (length(detail)) paste0(" En `team_hitting`, ", paste(detail, collapse = "; "), ".") else "")
+}
+adv_max <- function(t, m) { x <- team_adv[[t]]$summary; x$max_abs[x$metric == m] }
+rates_max <- max(adv_max("team_hitting", "AVG"), adv_max("team_hitting", "OBP"), adv_max("team_hitting", "SLG"),
+                 adv_max("team_pitching", "ERA"), adv_max("team_pitching", "WHIP"))
+team_rates_txt <- paste0(if (rates_max < 0.0005) "Tasas (AVG, OBP, SLG, ERA, WHIP) iguales" else
+                           paste0("Tasas con diferencia máxima de ", round_to(rates_max, 3)),
+                         "; por las constantes nuevas, wRAA y wRC difieren hasta ",
+                         round_to(adv_max("team_hitting", "wRAA"), 1), " y ", round_to(adv_max("team_hitting", "wRC"), 1),
+                         " carreras, y FIP hasta ", round_to(adv_max("team_pitching", "FIP"), 2), ".")
+
+# 3. League totals by season
+lt_h_d <- diff_cols(lt_h, lt_cols_h); lt_p_d <- diff_cols(lt_p, lt_cols_p)
+years_with_diff <- function(d) d$Year[rowSums(abs(as.matrix(d[, -1]))) > 0]
+lt_h_diff <- sum(abs(as.matrix(lt_h_d[, -1]))); lt_p_diff <- sum(abs(as.matrix(lt_p_d[, -1])))
+biggest <- function(d) {
+  m <- abs(as.matrix(d[, -1])); if (!any(m > 0)) return("")
+  k <- which(m == max(m), arr.ind = TRUE)[1, ]
+  v <- as.matrix(d[, -1])[k[1], k[2]]
+  paste0(" La mayor diferencia: ", d$Year[k[1]], " (", sub("^Δ", "", colnames(m)[k[2]]), " ",
+         if (v > 0) "+" else "−", abs(v), ").")
+}
+yh <- years_with_diff(lt_h_d); yp <- years_with_diff(lt_p_d)
+
+# 4. GO 2019
 go19 <- db_get("SELECT (SELECT sum(GO) FROM gold.player_hitting WHERE Year = '2019') AS player_go,
                        (SELECT sum(GO) FROM gold.team_hitting WHERE Season = '2019') AS team_go")
-pct <- function(r) round(100 * sum(r$summary$equal) / (sum(r$summary$rows)), 2)
-lt_h_diff <- sum(abs(as.matrix(diff_cols(lt_h, lt_cols_h)[, -1])))
-lt_p_diff <- sum(abs(as.matrix(diff_cols(lt_p, lt_cols_p)[, -1])))
+go19_v3 <- sum(h3$GO[h3$Year == "2019"], na.rm = TRUE)
+go_consistent <- isTRUE(abs(go19$player_go - go19$team_go) <= 0.01 * go19$player_go)
+hd <- r_hit$diffs
+ao_season <- tapply(hd$diff[hd$stat == "AO"], hd$Year[hd$stat == "AO"], sum)
+ao_txt <- if (length(ao_season)) paste0(" AO de Gold es ", if (all(ao_season < 0)) "menor" else "distinto",
+  " en ", length(ao_season), " temporadas (", round(min(abs(ao_season))), " a ", round(max(abs(ao_season))),
+  " por temporada).") else ""
+go_txt <- paste0("**GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = ", fmt_n(go19_v3),
+  " para toda la liga (dato roto en origen). ",
+  if (go_consistent) paste0("Gold lo corrige tanto en `player_hitting` (", fmt_n(go19$player_go),
+                            ") como en `team_hitting` (", fmt_n(go19$team_go), ").")
+  else paste0("Gold lo corrige en `player_hitting` (", fmt_n(go19$player_go), ") pero **no** en `team_hitting` (",
+              fmt_n(go19$team_go), "): inconsistencia interna de Gold."))
+
+# 5. Pitching decisions
+wlsv <- c("W", "L", "SV", "SVO")
+wlsv_rows <- vapply(wlsv, function(s) { x <- stat_row(r_pit, s); if (nrow(x)) x$different else 0L }, 1)
+dec_txt <- if (nrow(an_p) > 0) {
+  paste0("**Decisiones de pitcheo**: Gold acredita ", sum(an_p$W), " W, ", sum(an_p$L), " L y ", sum(an_p$SV),
+         " SV a ", nrow(an_p), " filas cuyo `PlayerId` es un `team_id`; v3 las tenía en jugadores reales. ",
+         "Filas con diferencia: ", paste0(wlsv, " ", wlsv_rows, collapse = ", "), ".")
+} else {
+  paste0("**Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: ",
+         paste0(wlsv, " en ", wlsv_rows, " filas", collapse = ", "), ".")
+}
+
+# 6. Fielding
+ci <- stat_row(r_fld, "CI"); gs <- stat_row(r_fld, "GS")
+fld_txt <- paste0("**Fildeo**: v3 tiene ", fmt_n(sum(f3$POS == "DH")), " filas de DH que Gold no incluye. ",
+  "CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). ",
+  if (ci$different > 0) paste0("CI difiere en ", ci$different, " receptores (v3 ", fmt_n(ci$v3_total),
+                               " vs Gold ", fmt_n(ci$gold_total), "). ")
+  else paste0("CI coincide (", fmt_n(ci$v3_total), " en ambos). "),
+  "GS difiere en ", fmt_n(gs$different), " filas.")
+
+# 7. Advanced metrics
+woba <- adv_row(a_hit, "wOBA"); wrc <- adv_row(a_hit, "wRC+"); mwb <- adv_row(a_hit, "mWAR")
+pos <- adv_row(a_hit, "PosAdj"); tzr <- adv_row(a_hit, "TZR_final"); mwp <- adv_row(a_pit, "mWAR")
+fip_50 <- a_pit$long[a_pit$long$metric == "FIP" & a_pit$long$Outs >= 150, ]
+fip_max <- adv_row(a_pit, "FIP")$max_abs
+adv_txt <- paste0("**Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ con p95 de ",
+  round_to(woba$p95_abs, 3), " y ", round_to(wrc$p95_abs, 0), "; mWAR de bateo con p95 ", round_to(mwb$p95_abs, 1),
+  " y máximo ", round_to(mwb$max_abs, 1), " (PosAdj y TZR con correlación ", round_to(pos$corr, 2), " y ",
+  round_to(tzr$corr, 2), "). En pitcheo, mWAR con máximo ", round_to(mwp$max_abs, 2), "; FIP llega a ",
+  round_to(fip_max, 2), " de diferencia solo en relevistas con pocos outs (con ≥ 50 IP el máximo es ",
+  round_to(max(abs(fip_50$diff)), 2), ").")
+
+# 8. Constants
+rng <- function(c) { r <- range(cd[[c]], na.rm = TRUE); gsub("-", "−", sprintf("%+.2f a %+.2f", r[1], r[2])) }
+guts_txt <- paste0("**Constantes (Guts)**: Gold usa pesos lineales distintos (w2B ", rng("w2B"), ", wHR ", rng("wHR"),
+  ", wOBAScale ", rng("wOBAScale"), "). No es error de paridad; es la metodología v4. Park factors: ",
+  sum(jp$diff == 0, na.rm = TRUE), " de ", nrow(jp), " iguales, máximo ", max(abs(jp$diff), na.rm = TRUE), ".")
+
+# Open points for the ETL
+names_missing <- sum(!is.na(suppressWarnings(as.integer(pg$Name)))) + sum(!is.na(suppressWarnings(as.integer(hg$Name))))
+etl <- c(
+  if (!go_consistent) "GO de 2019 en `team_hitting` (4)",
+  if (nrow(an_p) > 0) "decisiones acreditadas a equipos (5)",
+  if (ci$different > 0) "CI de receptores (6)",
+  "filas de DH que solo están en v3 (6)",
+  if (names_missing > 0) paste0(names_missing, " filas sin nombre en `dim_player` (sección 7)")
+)
+
 summary_md <- c(
   "## Resumen\n",
-  paste0("1. **Tablas de equipo (bateo, pitcheo, fildeo): conteos idénticos** en los 336 equipo-temporada. ",
-         "Tasas iguales; wRAA/wRC/FIP difieren en décimas por constantes nuevas."),
+  paste0("1. ", team_txt, " ", team_rates_txt),
   paste0("2. **Posiciones ", cur, " y marcadores iguales; asistencia casi igual.** Diferencias: ",
          "\"Home Openings\" (v3 no coincide con juegos en casa ni con juegos con asistencia), ",
          "promedio de asistencia como visitante en ", sum(at$away_avg_v3 != at$away_avg_gold), " equipos, ",
          sum(at$total_v3 != at$total_gold), " totales con diferencia de ", max(abs(at$total_v3 - at$total_gold)),
          " aficionados o menos, y ", length(dup_ids), " juegos que v3 repite con otra fecha."),
   paste0("3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo ", pct(r_hit), "% de celdas iguales, ",
-         "pitcheo ", pct(r_pit), "%. Totales de liga: diferencias en 2007, 2016, 2017, 2018.1 y 2021 en bateo ",
-         "(suma absoluta ", lt_h_diff, ") y en varias temporadas en pitcheo (", lt_p_diff, "). 2016 concentra la mayor parte (−11 PA)."),
-  paste0("4. **GO/AO por jugador** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga ",
-         "(dato roto en origen). Gold lo corrige en `player_hitting` (", go19$player_go, ") pero **no** en `team_hitting` (",
-         go19$team_go, "): inconsistencia interna de Gold. AO de Gold es ~50-100 menor por temporada."),
-  paste0("5. **Decisiones de pitcheo**: Gold acredita ", sum(an_p$W), " W, ", sum(an_p$L), " L y ", sum(an_p$SV),
-         " SV a filas cuyo `PlayerId` es un `team_id`. v3 las tenía en jugadores reales. Es el origen de las ",
-         "diferencias en W/L/SV/SVO."),
-  paste0("6. **Fildeo**: v3 tiene ", sum(f3$POS == "DH"), " filas de DH que Gold no incluye. CS/SB/PB/PK/CI vienen vacíos en v3 ",
-         "para no receptores (`na_vs_value`). CI difiere en 197 receptores (v3 231 vs Gold 25). GS difiere en 2,172 filas."),
-  paste0("7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ prácticamente iguales (p95 ≤ 0.001 y ≤ 1); ",
-         "mWAR de bateo con p95 0.4 y máximo 1.2 por cambios en PosAdj/TZR (corr 0.85-0.90). En pitcheo, mWAR igual (máx 0.1); ",
-         "FIP/xFIP/RA9 tienen extremos enormes solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11)."),
-  paste0("8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.09 a −0.14, wOBAScale −0.06 a −0.09). ",
-         "No es error de paridad; es la metodología v4. Park factors: ", sum(jp$diff == 0, na.rm = TRUE), " de ", nrow(jp),
-         " iguales, máximo ", max(abs(jp$diff), na.rm = TRUE), "."),
+         "pitcheo ", pct(r_pit), "%. Totales de liga: en bateo difieren ", length(yh), " temporadas (",
+         paste(yh, collapse = ", "), "; suma absoluta ", lt_h_diff, ")", " y en pitcheo ", length(yp),
+         " (suma absoluta ", lt_p_diff, ").", biggest(lt_h_d)),
+  paste0("4. ", go_txt, ao_txt),
+  paste0("5. ", dec_txt),
+  paste0("6. ", fld_txt),
+  paste0("7. ", adv_txt),
+  paste0("8. ", guts_txt),
   "",
-  "Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos para el ETL: 4, 5, CI de 6 y nombres faltantes (sección 7).",
+  paste0("Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL: ",
+         paste(etl, collapse = "; "), "."),
   ""
 )
 md <- c(md[seq_len(header_len)], summary_md, md[-seq_len(header_len)])

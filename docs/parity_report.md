@@ -1,7 +1,7 @@
 # Reporte de paridad: v3 vs Gold
 
-Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 11:46.
-Gold: modelo **v4.2**, calculado 2026-12-17 01:37:44, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
+Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 17:02.
+Gold: modelo **v4.2**, calculado 2026-12-18 00:56:35, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
 
 Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las métricas avanzadas pueden diferir por la nueva metodología; se reporta magnitud y casos extremos. No se ajustó ningún valor ni tolerancia.
 
@@ -9,56 +9,50 @@ Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las mét
 
 ## Resumen
 
-1. **Tablas de equipo (bateo, pitcheo, fildeo): conteos idénticos** en los 336 equipo-temporada. Tasas iguales; wRAA/wRC/FIP difieren en décimas por constantes nuevas.
+1. **Tablas de equipo: conteos casi idénticos.** `team_hitting` difiere en GO, AO; `team_pitching` difiere en GO, AO; `team_fielding` idéntica. En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4); AO es menor en Gold en 20 temporadas (29 a 99 por temporada). Tasas (AVG, OBP, SLG, ERA, WHIP) iguales; por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
 2. **Posiciones 2026 y marcadores iguales; asistencia casi igual.** Diferencias: "Home Openings" (v3 no coincide con juegos en casa ni con juegos con asistencia), promedio de asistencia como visitante en 8 equipos, 3 totales con diferencia de 2 aficionados o menos, y 14 juegos que v3 repite con otra fecha.
-3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.48% de celdas iguales, pitcheo 99.43%. Totales de liga: diferencias en 2007, 2016, 2017, 2018.1 y 2021 en bateo (suma absoluta 44) y en varias temporadas en pitcheo (47). 2016 concentra la mayor parte (−11 PA).
-4. **GO/AO por jugador** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige en `player_hitting` (18129) pero **no** en `team_hitting` (160): inconsistencia interna de Gold. AO de Gold es ~50-100 menor por temporada.
-5. **Decisiones de pitcheo**: Gold acredita 110 W, 110 L y 44 SV a filas cuyo `PlayerId` es un `team_id`. v3 las tenía en jugadores reales. Es el origen de las diferencias en W/L/SV/SVO.
-6. **Fildeo**: v3 tiene 4431 filas de DH que Gold no incluye. CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI difiere en 197 receptores (v3 231 vs Gold 25). GS difiere en 2,172 filas.
-7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ prácticamente iguales (p95 ≤ 0.001 y ≤ 1); mWAR de bateo con p95 0.4 y máximo 1.2 por cambios en PosAdj/TZR (corr 0.85-0.90). En pitcheo, mWAR igual (máx 0.1); FIP/xFIP/RA9 tienen extremos enormes solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11).
-8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.09 a −0.14, wOBAScale −0.06 a −0.09). No es error de paridad; es la metodología v4. Park factors: 72 de 110 iguales, máximo 51.
+3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.48% de celdas iguales, pitcheo 99.57%. Totales de liga: en bateo difieren 5 temporadas (2007, 2016, 2017, 2018.1, 2021; suma absoluta 44) y en pitcheo 10 (suma absoluta 47). La mayor diferencia: 2016 (PA −11).
+4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (31 a 99 por temporada).
+5. **Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: W en 3 filas, L en 3 filas, SV en 0 filas, SVO en 2 filas.
+6. **Fildeo**: v3 tiene 4,431 filas de DH que Gold no incluye. CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI coincide (231 en ambos). GS difiere en 2,172 filas.
+7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ con p95 de 0.001 y 1; mWAR de bateo con p95 0.4 y máximo 1.2 (PosAdj y TZR con correlación 0.85 y 0.89). En pitcheo, mWAR con máximo 0.10; FIP llega a 223.99 de diferencia solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11).
+8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.14 a −0.09, wOBAScale −0.09 a −0.06). No es error de paridad; es la metodología v4. Park factors: 74 de 110 iguales, máximo 51.
 
-Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos para el ETL: 4, 5, CI de 6 y nombres faltantes (sección 7).
+Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL: filas de DH que solo están en v3 (6); 2 filas sin nombre en `dim_player` (sección 7).
 
 ## 1. Bateo por jugador
 
 ### 1.1 Conteos por jugador-temporada
 
-- Filas emparejadas: **7,721**. Solo en v3: **1**. Solo en Gold: **82**.
-- Filas con al menos una diferencia: **2231**. Lista completa: [`parity/hitting_counts.csv`](parity/hitting_counts.csv).
+- Filas emparejadas: **7,722**. Solo en v3: **0**. Solo en Gold: **81**.
+- Filas con al menos una diferencia: **2232**. Lista completa: [`parity/hitting_counts.csv`](parity/hitting_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 7,682 | 39 | 0 | 392,669 | 392,708 | 39 |
-| PA | 7,701 | 20 | 0 | 1,394,548 | 1,394,532 | 20 |
-| AB | 7,699 | 22 | 0 | 1,224,437 | 1,224,423 | 22 |
-| H | 7,703 | 18 | 0 | 358,789 | 358,783 | 18 |
-| 2B | 7,719 | 2 | 0 | 64,708 | 64,708 | 2 |
-| 3B | 7,721 | 0 | 0 | 5,799 | 5,799 | 0 |
-| HR | 7,718 | 3 | 0 | 33,928 | 33,927 | 3 |
-| R | 7,709 | 12 | 0 | 194,609 | 194,607 | 12 |
-| RBI | 7,708 | 13 | 0 | 180,623 | 180,619 | 14 |
-| BB | 7,712 | 9 | 0 | 126,047 | 126,046 | 9 |
-| IBB | 7,717 | 4 | 0 | 6,836 | 6,836 | 4 |
-| K | 7,711 | 10 | 0 | 219,137 | 219,131 | 10 |
-| HBP | 7,719 | 2 | 0 | 17,435 | 17,435 | 2 |
-| SB | 7,718 | 3 | 0 | 23,166 | 23,163 | 3 |
-| CS | 7,721 | 0 | 0 | 12,566 | 12,566 | 0 |
-| SF | 7,721 | 0 | 0 | 10,927 | 10,927 | 0 |
-| SH | 7,717 | 4 | 0 | 15,465 | 15,465 | 4 |
-| TB | 7,703 | 18 | 0 | 536,879 | 536,870 | 29 |
-| GO | 7,229 | 492 | 0 | 344,923 | 362,729 | 18,160 |
-| AO | 5,896 | 1,825 | 0 | 310,146 | 308,628 | 2,206 |
-| LOB | 7,656 | 65 | 0 | 556,207 | 556,249 | 84 |
-| 1B | 7,708 | 13 | 0 | 254,354 | 254,349 | 13 |
-
-Solo en v3 (primeros 10):
-
-| Year | PlayerId | Name | Team | PA |
-|---|---|---|---|---|
-| 2012 | 477,442 | Jose Luis Garcia | TAB | 1 |
+| GP | 7,682 | 40 | 0 | 392,724 | 392,770 | 46 |
+| PA | 7,702 | 20 | 0 | 1,394,549 | 1,394,533 | 20 |
+| AB | 7,700 | 22 | 0 | 1,224,438 | 1,224,424 | 22 |
+| H | 7,704 | 18 | 0 | 358,789 | 358,783 | 18 |
+| 2B | 7,720 | 2 | 0 | 64,708 | 64,708 | 2 |
+| 3B | 7,722 | 0 | 0 | 5,799 | 5,799 | 0 |
+| HR | 7,719 | 3 | 0 | 33,928 | 33,927 | 3 |
+| R | 7,710 | 12 | 0 | 194,609 | 194,607 | 12 |
+| RBI | 7,709 | 13 | 0 | 180,623 | 180,619 | 14 |
+| BB | 7,713 | 9 | 0 | 126,047 | 126,046 | 9 |
+| IBB | 7,718 | 4 | 0 | 6,836 | 6,836 | 4 |
+| K | 7,712 | 10 | 0 | 219,137 | 219,131 | 10 |
+| HBP | 7,720 | 2 | 0 | 17,435 | 17,435 | 2 |
+| SB | 7,719 | 3 | 0 | 23,166 | 23,163 | 3 |
+| CS | 7,722 | 0 | 0 | 12,566 | 12,566 | 0 |
+| SF | 7,722 | 0 | 0 | 10,927 | 10,927 | 0 |
+| SH | 7,718 | 4 | 0 | 15,465 | 15,465 | 4 |
+| TB | 7,704 | 18 | 0 | 536,879 | 536,870 | 29 |
+| GO | 7,230 | 492 | 0 | 344,924 | 362,730 | 18,160 |
+| AO | 5,897 | 1,825 | 0 | 310,146 | 308,628 | 2,206 |
+| LOB | 7,657 | 65 | 0 | 556,209 | 556,251 | 84 |
+| 1B | 7,709 | 13 | 0 | 254,354 | 254,349 | 13 |
 
 Solo en Gold (primeros 10):
 
@@ -70,10 +64,10 @@ Solo en Gold (primeros 10):
 | 2007 | 510,607 | Nemesio Hernandez | OAX | 0 |
 | 2010 | 477,470 | Julio Jimenez | TAB | 0 |
 | 2010 | 477,544 | Nestor Renovato | MIN | 0 |
-| 2012 | 529,900 | 529900 | TAB | 1 |
 | 2012 | 585,751 | Victor Hernandez | MIN | 0 |
 | 2013 | 576,028 | Jose Meraz | MIN | 0 |
 | 2015 | 425,510 | Francisco Cruceta | PUE | 0 |
+| 2015 | 425,656 | Wilfredo Ledezma | PUE | 0 |
 
 ### 1.2 Tasas y métricas avanzadas (jugadores con un solo equipo)
 
@@ -81,22 +75,22 @@ Diferencia = Gold − v3. Lista completa: [`parity/hitting_advanced.csv`](parity
 
 | metric | n | mean_diff | median_abs | p95_abs | max_abs | corr |
 |---|---|---|---|---|---|---|
-| AVG | 6,350 | 0.000 | 0.0 | 0.000 | 0.014 | 1.000 |
-| OBP | 6,358 | 0.000 | 0.0 | 0.000 | 0.021 | 1.000 |
-| SLG | 6,350 | 0.000 | 0.0 | 0.000 | 0.015 | 1.000 |
-| OPS | 6,350 | 0.000 | 0.0 | 0.001 | 0.029 | 1.000 |
-| wOBA | 6,358 | 0.000 | 0.0 | 0.001 | 0.016 | 1.000 |
-| wRAA | 6,358 | -0.003 | 0.0 | 0.100 | 1.600 | 1.000 |
-| wRC | 6,358 | 0.003 | 0.0 | 0.000 | 2.000 | 1.000 |
-| wRC+ | 6,358 | -0.015 | 0.0 | 1.000 | 10.000 | 1.000 |
-| BatRuns | 6,358 | -0.002 | 0.0 | 0.100 | 1.600 | 1.000 |
-| BsR | 6,702 | -0.001 | 0.0 | 0.100 | 0.300 | 0.999 |
-| PosAdj | 6,702 | -0.237 | 0.6 | 4.495 | 13.900 | 0.853 |
-| mWAR_bat | 6,358 | 0.000 | 0.0 | 0.000 | 0.200 | 1.000 |
-| mWAR | 6,358 | -0.025 | 0.1 | 0.400 | 1.200 | 0.988 |
+| AVG | 6,351 | 0.000 | 0.0 | 0.000 | 0.014 | 1.000 |
+| OBP | 6,359 | 0.000 | 0.0 | 0.000 | 0.021 | 1.000 |
+| SLG | 6,351 | 0.000 | 0.0 | 0.000 | 0.015 | 1.000 |
+| OPS | 6,351 | 0.000 | 0.0 | 0.001 | 0.029 | 1.000 |
+| wOBA | 6,359 | 0.000 | 0.0 | 0.001 | 0.016 | 1.000 |
+| wRAA | 6,359 | -0.003 | 0.0 | 0.100 | 1.600 | 1.000 |
+| wRC | 6,359 | 0.003 | 0.0 | 0.000 | 2.000 | 1.000 |
+| wRC+ | 6,359 | -0.015 | 0.0 | 1.000 | 10.000 | 1.000 |
+| BatRuns | 6,359 | -0.002 | 0.0 | 0.100 | 1.600 | 1.000 |
+| BsR | 6,703 | -0.001 | 0.0 | 0.100 | 0.300 | 0.999 |
+| PosAdj | 6,703 | -0.237 | 0.6 | 4.490 | 13.900 | 0.853 |
+| mWAR_bat | 6,359 | 0.000 | 0.0 | 0.000 | 0.200 | 1.000 |
+| mWAR | 6,359 | -0.025 | 0.1 | 0.400 | 1.200 | 0.988 |
 | RE24 | 6,351 | 0.001 | 0.9 | 6.800 | 17.300 | 0.970 |
-| TZR | 6,573 | -0.236 | 0.4 | 3.900 | 11.400 | 0.904 |
-| TZR_final | 6,702 | -0.245 | 0.6 | 4.400 | 14.000 | 0.891 |
+| TZR | 6,574 | -0.236 | 0.4 | 3.900 | 11.400 | 0.904 |
+| TZR_final | 6,703 | -0.245 | 0.6 | 4.400 | 14.000 | 0.891 |
 
 Casos extremos con PA ≥ 200:
 
@@ -134,55 +128,56 @@ Casos extremos con PA ≥ 200:
 
 ### 2.1 Conteos por jugador-temporada
 
-- Filas emparejadas: **8,500**. Solo en v3: **0**. Solo en Gold: **177**.
-- Filas con al menos una diferencia: **918**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
+- Filas emparejadas: **8,497**. Solo en v3: **3**. Solo en Gold: **3**.
+- Filas con al menos una diferencia: **812**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 8,486 | 14 | 0 | 166,553 | 166,548 | 21 |
-| GS | 8,500 | 0 | 0 | 35,890 | 35,890 | 0 |
-| Outs | 8,318 | 182 | 0 | 933,909 | 933,893 | 214 |
-| ER | 8,492 | 8 | 0 | 175,427 | 175,422 | 9 |
-| R | 8,491 | 9 | 0 | 194,611 | 194,605 | 10 |
-| H | 8,489 | 11 | 0 | 358,789 | 358,781 | 16 |
-| 2B | 8,499 | 1 | 0 | 64,708 | 64,707 | 1 |
-| 3B | 8,500 | 0 | 0 | 5,799 | 5,799 | 0 |
-| HR | 8,499 | 1 | 0 | 33,928 | 33,927 | 1 |
-| BB | 8,494 | 6 | 0 | 126,047 | 126,045 | 6 |
-| IBB | 8,498 | 2 | 0 | 6,836 | 6,836 | 2 |
-| K | 8,490 | 10 | 0 | 219,137 | 219,129 | 10 |
-| BF | 8,480 | 20 | 0 | 1,394,549 | 1,394,527 | 54 |
-| HBP | 8,498 | 2 | 0 | 17,435 | 17,435 | 2 |
-| WP | 8,498 | 2 | 0 | 21,935 | 21,933 | 2 |
-| BK | 8,499 | 1 | 0 | 1,781 | 1,782 | 1 |
-| W | 8,394 | 106 | 0 | 17,916 | 17,807 | 111 |
-| L | 8,392 | 108 | 0 | 17,915 | 17,806 | 111 |
-| SV | 8,459 | 41 | 0 | 8,134 | 8,090 | 44 |
-| SVO | 8,457 | 43 | 0 | 13,936 | 13,894 | 46 |
-| HLD | 8,498 | 2 | 0 | 18,460 | 18,462 | 2 |
-| BS | 8,498 | 2 | 0 | 5,802 | 5,804 | 2 |
-| CG | 8,498 | 2 | 0 | 703 | 705 | 2 |
-| SHO | 8,498 | 2 | 0 | 224 | 226 | 2 |
-| NP | 8,359 | 141 | 0 | 4,837,370 | 4,838,421 | 1,321 |
-| GO | 7,941 | 559 | 0 | 344,944 | 362,730 | 18,176 |
-| AO | 8,469 | 31 | 0 | 310,156 | 310,149 | 39 |
+| GP | 8,486 | 11 | 0 | 166,551 | 166,551 | 12 |
+| GS | 8,497 | 0 | 0 | 35,890 | 35,890 | 0 |
+| Outs | 8,318 | 179 | 0 | 933,904 | 933,897 | 209 |
+| ER | 8,490 | 7 | 0 | 175,427 | 175,423 | 8 |
+| R | 8,490 | 7 | 0 | 194,611 | 194,607 | 8 |
+| H | 8,490 | 7 | 0 | 358,789 | 358,783 | 12 |
+| 2B | 8,497 | 0 | 0 | 64,708 | 64,708 | 0 |
+| 3B | 8,497 | 0 | 0 | 5,799 | 5,799 | 0 |
+| HR | 8,496 | 1 | 0 | 33,928 | 33,927 | 1 |
+| BB | 8,491 | 6 | 0 | 126,046 | 126,046 | 6 |
+| IBB | 8,495 | 2 | 0 | 6,836 | 6,836 | 2 |
+| K | 8,489 | 8 | 0 | 219,137 | 219,131 | 8 |
+| BF | 8,480 | 17 | 0 | 1,394,544 | 1,394,534 | 44 |
+| HBP | 8,494 | 3 | 0 | 17,434 | 17,435 | 3 |
+| WP | 8,495 | 2 | 0 | 21,935 | 21,933 | 2 |
+| BK | 8,496 | 1 | 0 | 1,781 | 1,782 | 1 |
+| W | 8,494 | 3 | 0 | 17,916 | 17,915 | 3 |
+| L | 8,494 | 3 | 0 | 17,915 | 17,914 | 3 |
+| SV | 8,497 | 0 | 0 | 8,134 | 8,134 | 0 |
+| SVO | 8,495 | 2 | 0 | 13,936 | 13,938 | 2 |
+| HLD | 8,493 | 4 | 0 | 18,459 | 18,465 | 6 |
+| BS | 8,495 | 2 | 0 | 5,802 | 5,804 | 2 |
+| CG | 8,495 | 2 | 0 | 703 | 705 | 2 |
+| SHO | 8,495 | 2 | 0 | 224 | 226 | 2 |
+| NP | 8,359 | 138 | 0 | 4,837,346 | 4,838,455 | 1,295 |
+| GO | 7,937 | 560 | 0 | 344,941 | 362,730 | 18,179 |
+| AO | 8,469 | 28 | 0 | 310,156 | 310,151 | 31 |
 
 Solo en Gold (primeros 10):
 
 | Year | PlayerId | Name | Team | GP | Outs | W | L |
 |---|---|---|---|---|---|---|---|
-| 2005 | 447 | 447 | VAQ | 0 | 0 | 0 | 2 |
 | 2005 | 447,520 | Matthew Hammond | TIJ | 0 | 0 | 0 | 1 |
 | 2005 | 484,396 | 484396 | VAQ | 0 | 0 | 0 | 0 |
-| 2005 | 497 | 497 | CAN | 0 | 0 | 1 | 0 |
-| 2005 | 523 | 523 | CAM | 0 | 0 | 0 | 1 |
-| 2005 | 562 | 562 | MTY | 0 | 0 | 1 | 0 |
-| 2005 | 569 | 569 | TIG | 0 | 0 | 1 | 0 |
-| 2005 | 575 | 575 | SLP | 0 | 0 | 0 | 1 |
-| 2005 | 579 | 579 | OAX | 0 | 0 | 1 | 0 |
-| 2006 | 1,210 | 1210 | COR | 0 | 0 | 0 | 1 |
+| 2025 | 477,555 | Erick Rodriguez | MTY | 0 | 0 | 0 | 0 |
+
+Solo en v3 (primeros 10):
+
+| Year | PlayerId | Name | Team | GP | Outs |
+|---|---|---|---|---|---|
+| 2007 | 468,372 | Edgar Ahumada | SLT | 0 | 0 |
+| 2007 | 524,169 | Oscar Lemus | MTY | 0 | 0 |
+| 2012 | 529,900 | NA | TAB | 2 | 5 |
 
 ### 2.2 Tasas y métricas avanzadas (pitchers con un solo equipo)
 
@@ -190,18 +185,18 @@ Diferencia = Gold − v3. Lista completa: [`parity/pitching_advanced.csv`](parit
 
 | metric | n | mean_diff | median_abs | p95_abs | max_abs | corr |
 |---|---|---|---|---|---|---|
-| ERA | 7,111 | 0.000 | 0.00 | 0.000 | 0.73 | 1.000 |
-| WHIP | 7,111 | 0.000 | 0.00 | 0.000 | 0.17 | 1.000 |
-| K% | 7,141 | -0.001 | 0.00 | 0.000 | 2.20 | 1.000 |
-| BB% | 7,141 | -0.001 | 0.00 | 0.000 | 8.90 | 1.000 |
-| FIP | 7,111 | -0.784 | 0.02 | 0.390 | 223.99 | 0.912 |
-| xFIP | 7,104 | -0.459 | 0.02 | 0.508 | 112.00 | 0.900 |
-| pFIP | 7,111 | -0.784 | 0.02 | 0.390 | 223.99 | 0.912 |
-| ERA- | 7,111 | -0.337 | 0.00 | 1.000 | 19.00 | 1.000 |
-| FIP- | 7,111 | -15.275 | 0.00 | 8.000 | 3,988.00 | 0.912 |
-| RA9 | 7,111 | -2.177 | 0.03 | 1.140 | 504.00 | 0.928 |
-| mWAR | 7,111 | 0.005 | 0.00 | 0.050 | 0.10 | 1.000 |
-| RE24_pit | 7,131 | -0.040 | 0.60 | 5.900 | 16.80 | 0.953 |
+| ERA | 7,123 | 0.000 | 0.00 | 0.00 | 0.73 | 1.000 |
+| WHIP | 7,123 | 0.000 | 0.00 | 0.00 | 0.17 | 1.000 |
+| K% | 7,153 | -0.001 | 0.00 | 0.00 | 2.20 | 1.000 |
+| BB% | 7,153 | 0.000 | 0.00 | 0.00 | 1.80 | 1.000 |
+| FIP | 7,123 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
+| xFIP | 7,116 | -0.457 | 0.02 | 0.50 | 112.00 | 0.900 |
+| pFIP | 7,123 | -0.782 | 0.02 | 0.38 | 223.99 | 0.912 |
+| ERA- | 7,123 | -0.338 | 0.00 | 1.00 | 19.00 | 1.000 |
+| FIP- | 7,123 | -15.241 | 0.00 | 8.00 | 3,988.00 | 0.912 |
+| RA9 | 7,123 | -2.174 | 0.03 | 1.14 | 504.00 | 0.928 |
+| mWAR | 7,123 | 0.005 | 0.00 | 0.00 | 0.10 | 1.000 |
+| RE24_pit | 7,143 | -0.042 | 0.60 | 5.90 | 16.80 | 0.953 |
 
 Casos extremos con ≥ 150 outs (50 IP):
 
@@ -229,27 +224,27 @@ Casos extremos con ≥ 150 outs (50 IP):
 
 ### 3.1 Conteos por jugador-posición-temporada
 
-- Filas emparejadas: **24,806**. Solo en v3: **4439**. Solo en Gold: **5**.
-- Filas con al menos una diferencia: **23749**. Lista completa: [`parity/fielding_counts.csv`](parity/fielding_counts.csv).
+- Filas emparejadas: **24,805**. Solo en v3: **4440**. Solo en Gold: **3**.
+- Filas con al menos una diferencia: **23587**. Lista completa: [`parity/fielding_counts.csv`](parity/fielding_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
 | stat | equal | different | na_vs_value | v3_total | gold_total | sum_abs_diff |
 |---|---|---|---|---|---|---|
-| GP | 24,618 | 188 | 0 | 504,314 | 504,240 | 208 |
-| GS | 22,634 | 2,172 | 0 | 323,013 | 322,967 | 2,442 |
-| TC | 24,609 | 197 | 0 | 1,353,545 | 1,353,717 | 372 |
-| PO | 24,683 | 123 | 0 | 933,958 | 934,074 | 250 |
-| A | 24,745 | 61 | 0 | 388,771 | 388,825 | 88 |
-| E | 24,760 | 46 | 0 | 30,816 | 30,818 | 46 |
-| TE | 24,798 | 8 | 0 | 14,303 | 14,307 | 8 |
-| DP | 24,596 | 210 | 0 | 110,737 | 110,577 | 214 |
-| TP | 24,803 | 3 | 0 | 160 | 157 | 3 |
-| CS | 1,376 | 1 | 23,429 | 12,567 | 12,566 | 1 |
-| SB | 1,373 | 4 | 23,429 | 23,166 | 23,162 | 4 |
-| PB | 1,366 | 11 | 23,429 | 2,955 | 2,944 | 11 |
-| PK | 1,374 | 3 | 23,429 | 755 | 757 | 4 |
-| CI | 1,180 | 197 | 23,429 | 231 | 25 | 246 |
+| GP | 24,620 | 185 | 0 | 504,312 | 504,243 | 199 |
+| GS | 22,633 | 2,172 | 0 | 323,013 | 322,967 | 2,442 |
+| TC | 24,607 | 198 | 0 | 1,353,543 | 1,353,717 | 374 |
+| PO | 24,682 | 123 | 0 | 933,958 | 934,074 | 250 |
+| A | 24,743 | 62 | 0 | 388,769 | 388,825 | 90 |
+| E | 24,759 | 46 | 0 | 30,816 | 30,818 | 46 |
+| TE | 24,797 | 8 | 0 | 14,303 | 14,307 | 8 |
+| DP | 24,594 | 211 | 0 | 110,735 | 110,577 | 216 |
+| TP | 24,802 | 3 | 0 | 160 | 157 | 3 |
+| CS | 1,376 | 1 | 23,428 | 12,567 | 12,566 | 1 |
+| SB | 1,373 | 4 | 23,428 | 23,166 | 23,162 | 4 |
+| PB | 1,366 | 11 | 23,428 | 2,955 | 2,944 | 11 |
+| PK | 1,374 | 3 | 23,428 | 755 | 757 | 4 |
+| CI | 1,377 | 0 | 23,428 | 231 | 231 | 0 |
 
 Filas por posición:
 
@@ -262,11 +257,11 @@ Filas por posición:
 | CF | 1,751 | 1,751 | 0 |
 | DH | 4,431 | 0 | -4,431 |
 | LF | 2,639 | 2,637 | -2 |
-| P | 8,498 | 8,500 | 2 |
+| P | 8,498 | 8,497 | -1 |
 | RF | 2,578 | 2,577 | -1 |
 | SS | 1,569 | 1,569 | 0 |
 
-Filas solo en v3 que son DH: **4431** de 4439.
+Filas solo en v3 que son DH: **4431** de 4440.
 
 Filas jugador-posición por temporada:
 
@@ -278,9 +273,9 @@ Filas jugador-posición por temporada:
 | 2008 | 1,221 | 1,018 | -203 |
 | 2009 | 1,159 | 989 | -170 |
 | 2010 | 1,208 | 1,014 | -194 |
-| 2011 | 1,123 | 965 | -158 |
-| 2012 | 1,306 | 1,104 | -202 |
-| 2013 | 1,239 | 1,063 | -176 |
+| 2011 | 1,123 | 964 | -159 |
+| 2012 | 1,306 | 1,103 | -203 |
+| 2013 | 1,239 | 1,062 | -177 |
 | 2014 | 1,245 | 1,051 | -194 |
 | 2015 | 1,259 | 1,057 | -202 |
 | 2016 | 1,318 | 1,097 | -221 |
@@ -356,7 +351,7 @@ Pitcheo (Gold − v3, suma de jugadores):
 ### 5.1 team_hitting: conteos por equipo-temporada
 
 - Filas emparejadas: **336**. Solo en v3: **0**. Solo en Gold: **0**.
-- Filas con al menos una diferencia: **0**.
+- Filas con al menos una diferencia: **325**. Lista completa: [`parity/team_hitting_counts.csv`](parity/team_hitting_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
@@ -381,8 +376,8 @@ Pitcheo (Gold − v3, suma de jugadores):
 | SH | 336 | 0 | 0 | 14,745 | 14,745 | 0 |
 | TB | 336 | 0 | 0 | 510,127 | 510,127 | 0 |
 | LOB | 336 | 0 | 0 | 252,524 | 252,524 | 0 |
-| GO | 336 | 0 | 0 | 326,827 | 326,827 | 0 |
-| AO | 336 | 0 | 0 | 294,526 | 294,526 | 0 |
+| GO | 255 | 81 | 0 | 326,827 | 344,633 | 18,142 |
+| AO | 14 | 322 | 0 | 294,526 | 293,108 | 1,486 |
 | 1B | 336 | 0 | 0 | 241,384 | 241,384 | 0 |
 
 Tasas y métricas avanzadas (Gold − v3):
@@ -396,13 +391,13 @@ Tasas y métricas avanzadas (Gold − v3):
 | wOBA | 336 | 0.000 | 0.0 | 0.001 | 0.001 | 1 |
 | wRAA | 336 | -0.128 | 0.1 | 3.600 | 4.400 | 1 |
 | wRC | 336 | -0.119 | 0.0 | 3.000 | 5.000 | 1 |
-| wRC+ | 336 | -0.006 | 0.0 | 1.000 | 3.000 | 1 |
+| wRC+ | 336 | -0.006 | 0.0 | 1.000 | 1.000 | 1 |
 | BaseRuns | 336 | 0.000 | 0.0 | 0.000 | 0.000 | 1 |
 
 ### 5.2 team_pitching: conteos por equipo-temporada
 
 - Filas emparejadas: **336**. Solo en v3: **0**. Solo en Gold: **0**.
-- Filas con al menos una diferencia: **0**.
+- Filas con al menos una diferencia: **91**. Lista completa: [`parity/team_pitching_counts.csv`](parity/team_pitching_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
@@ -427,8 +422,8 @@ Tasas y métricas avanzadas (Gold − v3):
 | CG | 336 | 0 | 0 | 684 | 684 | 0 |
 | SHO | 336 | 0 | 0 | 1,659 | 1,659 | 0 |
 | GIDP | 336 | 0 | 0 | 32,504 | 32,504 | 0 |
-| GO | 336 | 0 | 0 | 326,847 | 326,847 | 0 |
-| AO | 336 | 0 | 0 | 294,536 | 294,536 | 0 |
+| GO | 256 | 80 | 0 | 326,847 | 344,633 | 18,162 |
+| AO | 314 | 22 | 0 | 294,536 | 294,531 | 25 |
 | NP | 336 | 0 | 0 | 4,581,727 | 4,581,727 | 0 |
 | O | 336 | 0 | 0 | 886,875 | 886,875 | 0 |
 
@@ -439,7 +434,7 @@ Tasas y métricas avanzadas (Gold − v3):
 | ERA | 336 | 0.000 | 0.00 | 0.00 | 0.00 | 1 |
 | WHIP | 336 | 0.000 | 0.00 | 0.00 | 0.00 | 1 |
 | FIP | 336 | 0.013 | 0.01 | 0.03 | 0.03 | 1 |
-| pFIP | 336 | 0.013 | 0.01 | 0.03 | 0.13 | 1 |
+| pFIP | 336 | 0.013 | 0.01 | 0.03 | 0.07 | 1 |
 | ERA- | 336 | -0.238 | 0.00 | 1.00 | 1.00 | 1 |
 | FIP- | 336 | -0.006 | 0.00 | 0.00 | 1.00 | 1 |
 | RA9 | 20 | -0.001 | 0.00 | 0.01 | 0.01 | 1 |
@@ -562,7 +557,7 @@ v3: Time/9inGame = 03:05:24, Time/Pitch = 00:00:37, Runs/9in = 11.2. Gold: durac
 
 ### 6.5 Park factors (temporadas en común)
 
-Pares equipo-temporada: 110. Iguales: 72. Diferencia absoluta mediana: 0, máxima: 51. Lista: [`parity/park_factors.csv`](parity/park_factors.csv).
+Pares equipo-temporada: 110. Iguales: 74. Diferencia absoluta mediana: 0, máxima: 51. Lista: [`parity/park_factors.csv`](parity/park_factors.csv).
 
 ### 6.6 Game logs 2026
 
@@ -603,8 +598,8 @@ Juegos repetidos en v3 (Gold tiene uno por game_id):
 
 ## 7. Anomalías de Gold detectadas
 
-- Filas de `player_pitching` cuyo `PlayerId` es un `team_id` (decisiones acreditadas a un equipo): **106**; en `player_hitting`: **0**. Lista: [`parity/anomaly_team_id_rows.csv`](parity/anomaly_team_id_rows.csv).
-  Esas filas suman W = 110, L = 110, SV = 44. Con ellas, W total de Gold = 17917 (v3: 17916); sin ellas, 17807.
-- Filas con `Name` numérico (sin nombre en `dim_player`): pitcheo **110**, bateo **2**.
-- Filas de pitcheo con `GP = 0`: **195**.
+- Filas de `player_pitching` cuyo `PlayerId` es un `team_id` (decisiones acreditadas a un equipo): **0**; en `player_hitting`: **0**. Lista: [`parity/anomaly_team_id_rows.csv`](parity/anomaly_team_id_rows.csv).
+  Esas filas suman W = 0, L = 0, SV = 0. Con ellas, W total de Gold = 17915 (v3: 17916); sin ellas, 17915.
+- Filas con `Name` numérico (sin nombre en `dim_player`): pitcheo **1**, bateo **1**.
+- Filas de pitcheo con `GP = 0`: **4**.
 

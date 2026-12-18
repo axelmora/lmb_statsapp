@@ -1,0 +1,103 @@
+"Season","Team","stat","v3","gold","diff"
+"2005","Piratas de Campeche","GO",1071,1069,-2
+"2005","Sultanes de Monterrey","GO",1054,1053,-1
+"2005","Guerreros de Oaxaca","GO",1160,1159,-1
+"2005","Tigres de la Angelopolis","GO",1145,1143,-2
+"2005","Pericos de Puebla","GO",1142,1143,1
+"2005","Tuneros de San Luis","GO",1154,1153,-1
+"2005","Langosteros de Cancun","GO",1070,1068,-2
+"2005","Vaqueros Laguna","GO",1096,1093,-3
+"2006","Sultanes de Monterrey","GO",1169,1164,-5
+"2006","Diablos Rojos del Mexico","GO",1195,1188,-7
+"2006","Piratas de Campeche","GO",1063,1062,-1
+"2006","Rojos del Aguila de Veracruz","GO",1115,1112,-3
+"2006","Pericos de Puebla","GO",1246,1243,-3
+"2006","Vaqueros Laguna","GO",1227,1226,-1
+"2006","Tigres de la Angelopolis","GO",1098,1097,-1
+"2006","Tuneros de San Luis","GO",1182,1177,-5
+"2006","Acereros de Monclova","GO",1099,1097,-2
+"2007","Tigres de Quintana Roo","GO",1214,1210,-4
+"2007","Saraperos de Saltillo","GO",1209,1206,-3
+"2007","Acereros del Norte","GO",1138,1127,-11
+"2007","Rojos del Aguila de Veracruz","GO",1190,1188,-2
+"2007","Leones de Yucatan","GO",1077,1075,-2
+"2007","Piratas de Campeche","GO",1128,1127,-1
+"2007","Diablos Rojos del Mexico","GO",1217,1215,-2
+"2007","Pericos de Puebla","GO",1281,1280,-1
+"2007","Dorados de Chihuahua","GO",1195,1192,-3
+"2007","Guerreros de Oaxaca","GO",1237,1226,-11
+"2007","Potros de Tijuana","GO",1099,1094,-5
+"2007","Rieleros de Aguascalientes","GO",1205,1202,-3
+"2008","Tigres de Quintana Roo","GO",1220,1219,-1
+"2008","Acereros del Norte","GO",1197,1192,-5
+"2008","Sultanes de Monterrey","GO",1237,1236,-1
+"2008","Leones de Yucatan","GO",1093,1090,-3
+"2008","Rojos del Aguila de Veracruz","GO",1248,1246,-2
+"2008","Saraperos de Saltillo","GO",1141,1138,-3
+"2008","Dorados de Chihuahua","GO",1245,1243,-2
+"2008","Tecolotes de Nuevo Laredo","GO",1230,1227,-3
+"2008","Vaqueros Laguna","GO",1188,1181,-7
+"2008","Potros de Tijuana","GO",1131,1128,-3
+"2008","Pericos de Puebla","GO",1242,1241,-1
+"2008","Guerreros de Oaxaca","GO",1153,1144,-9
+"2009","Tigres de Quintana Roo","GO",1240,1237,-3
+"2009","Rojos del Aguila de Veracruz","GO",1130,1124,-6
+"2009","Diablos Rojos del Mexico","GO",1155,1154,-1
+"2009","Pericos de Puebla","GO",1268,1266,-2
+"2009","Broncos de Reynosa","GO",1121,1120,-1
+"2009","Olmecas de Tabasco","GO",1109,1107,-2
+"2009","Vaqueros Laguna","GO",1211,1210,-1
+"2009","Dorados de Chihuahua","GO",1212,1210,-2
+"2009","Petroleros de Minatitlan","GO",1091,1089,-2
+"2009","Guerreros de Oaxaca","GO",1233,1224,-9
+"2010","Piratas de Campeche","GO",1056,1053,-3
+"2010","Tigres de Quintana Roo","GO",1110,1108,-2
+"2010","Acereros del Norte","GO",1061,1060,-1
+"2010","Broncos de Reynosa","GO",1106,1101,-5
+"2010","Guerreros de Oaxaca","GO",1263,1249,-14
+"2010","Diablos Rojos del Mexico","GO",1114,1113,-1
+"2010","Olmecas de Tabasco","GO",1064,1062,-2
+"2010","Rojos del Aguila de Veracruz","GO",1146,1144,-2
+"2010","Petroleros de Minatitlan","GO",1070,1069,-1
+"2012","Diablos Rojos del Mexico","GO",1141,1142,1
+"2016","Acereros del Norte","GO",1145,1146,1
+"2019","Toros de Tijuana","GO",20,1165,1145
+"2019","Leones de Yucatan","GO",14,1230,1216
+"2019","Tigres de Quintana Roo","GO",3,1131,1128
+"2019","Sultanes de Monterrey","GO",0,1171,1171
+"2019","Acereros del Norte","GO",6,1146,1140
+"2019","Diablos Rojos del Mexico","GO",0,1063,1063
+"2019","Saraperos de Saltillo","GO",9,1091,1082
+"2019","Pericos de Puebla","GO",10,1150,1140
+"2019","Guerreros de Oaxaca","GO",18,1178,1160
+"2019","Olmecas de Tabasco","GO",23,1066,1043
+"2019","Tecos de los Dos Laredos","GO",7,1162,1155
+"2019","Piratas de Campeche","GO",0,1061,1061
+"2019","Generales de Durango","GO",15,1104,1089
+"2019","Rieleros de Aguascalientes","GO",22,1168,1146
+"2019","Bravos de Leon","GO",4,1116,1112
+"2019","Algodoneros Union Laguna","GO",9,1127,1118
+"2025","Guerreros de Oaxaca","GO",846,847,1
+"2026","Bravos de Leon","GO",876,877,1
+"2006","Sultanes de Monterrey","AO",954,953,-1
+"2006","Cafeteros de Cordoba","AO",1042,1041,-1
+"2006","Piratas de Campeche","AO",1093,1092,-1
+"2006","Tigres de la Angelopolis","AO",953,952,-1
+"2007","Tigres de Quintana Roo","AO",1026,1025,-1
+"2007","Sultanes de Monterrey","AO",854,853,-1
+"2007","Acereros del Norte","AO",1068,1067,-1
+"2007","Pericos de Puebla","AO",932,933,1
+"2007","Guerreros de Oaxaca","AO",892,889,-3
+"2007","Potros de Tijuana","AO",1024,1023,-1
+"2008","Guerreros de Oaxaca","AO",822,823,1
+"2009","Diablos Rojos del Mexico","AO",890,891,1
+"2009","Piratas de Campeche","AO",1010,1011,1
+"2010","Tigres de Quintana Roo","AO",857,858,1
+"2010","Pericos de Puebla","AO",906,907,1
+"2010","Leones de Yucatan","AO",991,990,-1
+"2012","Delfines de Ciudad del Carmen","AO",1028,1029,1
+"2013","Guerreros de Oaxaca","AO",936,937,1
+"2013","Pericos de Puebla","AO",894,895,1
+"2016","Sultanes de Monterrey","AO",995,993,-2
+"2021","El Aguila de Veracruz","AO",556,555,-1
+"2021","Pericos de Puebla","AO",468,469,1
