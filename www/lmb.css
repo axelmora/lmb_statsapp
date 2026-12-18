@@ -179,23 +179,9 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
 .lmb-tile .t-sub { color: var(--lmb-muted); font-size: 0.8rem; margin-top: 0.1rem; }
 
 /* ---------- Assistant ---------- */
-.lmb-chat-box {
-  height: 440px; overflow-y: auto; padding: 0.8rem;
-  background: var(--lmb-surface); border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius);
-}
-.lmb-bubble {
-  margin: 0.4rem 0; padding: 0.55rem 0.85rem; border-radius: 1rem; max-width: 82%;
-  font-size: 0.9rem; white-space: pre-wrap; line-height: 1.4;
-}
-.lmb-bubble.user { background: var(--lmb-primary); color: var(--lmb-surface); margin-left: auto; border-bottom-right-radius: 0.3rem; }
-.lmb-bubble.assistant { background: var(--lmb-header-bg); border: 1px solid var(--lmb-border); margin-right: auto; border-bottom-left-radius: 0.3rem; }
-.lmb-bubble.md { white-space: normal; }
-.lmb-bubble.md > :last-child { margin-bottom: 0; }
-.lmb-bubble.md p, .lmb-bubble.md ul, .lmb-bubble.md ol { margin-bottom: 0.4rem; }
-.lmb-bubble pre { margin: 0; white-space: pre; overflow-x: auto; font-size: 0.8rem; }
-.lmb-chat-suggest { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
-.lmb-chat-input { display: flex; gap: 0.6rem; align-items: flex-end; }
-.lmb-chat-input .form-group { flex: 1; margin-bottom: 0; }
+.lmb-chat { max-width: 900px; }
+.lmb-chat shiny-chat-container { border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius); background: var(--lmb-surface); }
+.lmb-chat-actions { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
 
 /* ---------- Player comparison ---------- */
 .lmb-vs-col { background: var(--lmb-surface); border: 1px solid var(--lmb-border); border-radius: var(--lmb-radius); padding: 0.6rem 0.8rem; }
@@ -265,7 +251,6 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
   .card-body { padding: 0.5rem 0.55rem; }
   .lmb-hero { padding: 1.1rem; }
   .lmb-hero h1 { font-size: 1.35rem; }
-  .lmb-bubble { max-width: 94%; }
   .lmb-kpi .value-box-value { font-size: 1.2rem; }
   .lmb-table .rt-pagination { flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
   .lmb-table .rt-page-size { display: none; }

@@ -12,128 +12,152 @@ Estado: ✅ hecho · 🟡 en curso · ⬜ pendiente · ⏸️ descartado o pospu
 |---|--------|--------|
 | 0 | Diagnóstico y errores de OpenAI | ✅ |
 | 1 | Exactitud de las respuestas | ✅ |
-| 2 | Arquitectura (tool calling, ellmer/shinychat, async, memoria) | ⬜ |
-| 3 | RAG | 🟡 (RAG ligero hecho; embeddings pospuestos) |
-| 4 | Seguridad y costo | 🟡 (escape de HTML hecho) |
-| 5 | Experiencia de uso | ⬜ |
-| 6 | Mantenimiento y pruebas | 🟡 (pruebas del asistente hechas) |
+| 2 | Arquitectura (tool calling, ellmer/shinychat, async, memoria) | ✅ |
+| 3 | RAG | ✅ RAG ligero · ⏸️ embeddings |
+| 4 | Seguridad y costo | ✅ (caché y esquema reducido descartados) |
+| 5 | Experiencia de uso | 🟡 (falta enlazar jugadores a su perfil) |
+| 6 | Mantenimiento y pruebas | ✅ |
+
+Pendiente de verificar con OpenAI real: la cuenta no tiene créditos. El
+ciclo completo (herramienta → resultado → respuesta en streaming, memoria,
+limpiar) se probó en el navegador con un servidor local compatible con
+OpenAI; falta confirmar la calidad de las respuestas de `gpt-4o-mini`.
 
 ---
 
-## 0. Diagnóstico y errores de OpenAI ✅ (2026-12-18)
+## Cómo funciona hoy
+
+- `chatbotUI()` usa `shinychat::chat_ui()`: streaming, envío con Enter,
+  indicador de "pensando", sugerencias clicables en el saludo y HTML
+  sanitizado en el navegador (rehype-sanitize). Sin adjuntos.
+- `chatbotServer()` crea un cliente `ellmer::chat_openai()` por sesión en la
+  primera pregunta (guarda la conversación) y responde con un
+  `ExtendedTask`, así una respuesta no bloquea a otros usuarios del proceso.
+  No usa `shinychat::chat_server()` porque activa adjuntos y muestra los
+  errores en inglés.
+- Herramientas (`chat_tools()`):
+  - `lideres`: `get_leaders()`, la misma lógica de la página Líderes.
+  - `buscar_jugador`: `get_profile_index()` + `filter_by_name()` (sin acentos).
+  - `carrera_jugador`: `get_hitter_career()` / `get_pitcher_career()`.
+  - `standings`: `get_standings()`.
+  - `consultar_datos`: código dplyr en el sandbox, para todo lo demás.
+  Cada resultado se muestra como tarjeta plegable con la tabla.
+- Prompt de sistema (`chat_system_prompt()`): reglas de uso de herramientas,
+  convenciones de Gold, esquema, catálogo de equipos y glosario.
+- Variables de entorno: `OPENAI_API_KEY` (obligatoria), `LMB_CHAT_MODEL`
+  (por defecto `gpt-4o-mini`), `LMB_CHAT_MAX_QUESTIONS` (por defecto 40).
+
+## 0. Diagnóstico y errores de OpenAI ✅ (2026-12-18, `6ddda10`)
 
 El asistente no respondía: la cuenta de OpenAI se quedó sin créditos
 (`429 insufficient_quota / credit_balance_exhausted`). El mensaje
-"Archivo RAG no encontrado" es informativo; ese archivo es opcional.
+"Archivo RAG no encontrado" era informativo.
 
-- ✅ `openai_chat()` lee el cuerpo del error: reintenta solo ante un límite de
-  velocidad real (3 intentos, respeta `Retry-After`) y falla de inmediato si
-  no hay créditos o la clave es inválida.
-- ✅ Mensajes claros en español (`openai_error_message()`).
-- ✅ El error ya no tumba la sesión: el observer lo muestra como burbuja.
-- ✅ El aviso de RAG ausente se imprime una vez por proceso, no en cada pregunta.
+- ✅ Mensajes claros en español (`chat_error_message()`): sin créditos, clave
+  inválida, límite de velocidad y genérico.
+- ✅ El error no tumba la sesión: `chat_safe_stream()` termina la respuesta
+  con el mensaje, tanto si falla antes de empezar como a medio stream.
 
-## 1. Exactitud de las respuestas ✅ (2026-12-18)
+## 1. Exactitud de las respuestas ✅ (2026-12-18, `6ddda10`)
 
-- ✅ **Respuesta en dos pasos.** Antes, el modelo escribía el texto (con
-  cifras) y el código en la misma llamada, sin ver el resultado, así que el
-  texto podía contradecir la tabla. Ahora:
-  1. *Plan*: el modelo devuelve solo un bloque ```` ```r ```` (preguntas de
-     datos) o una respuesta directa (preguntas conceptuales).
-  2. *Ejecución* en el sandbox. Si falla, el modelo recibe el error y tiene
-     un intento para corregir el código.
-  3. *Redacción*: una segunda llamada recibe la pregunta, el código y el
-     resultado (máx. 25 filas) y redacta usando solo esos datos.
-- ✅ **Catálogo de equipos desde Gold** (`get_team_catalog()` en
-  `R/data_access.R`, sobre `gold.dim_team`). Sustituye la lista de alias
-  escrita a mano, que no coincidía con Gold (p. ej. `AGU` vs `AGS`). Las
-  abreviaturas se repiten entre franquicias (TIJ, LAR, VER), así que el
-  modelo filtra por `team_id`. El catálogo también está en el sandbox como
-  la tabla `teams`.
-- ✅ **Convenciones de Gold en el prompt** (`CHAT_DATA_RULES`): temporadas
-  como texto, 2018.1/2018.2, sin 2020; una fila por jugador-equipo-temporada
-  (D1) y recálculo de tasas desde sus componentes; `Outs` para innings;
-  `Qualified == "YES"` para líderes en tasas; `Team` abreviado en tablas de
-  jugadores y nombre completo en `team_*`.
-- ✅ **Temporada más reciente dinámica** (`chat_latest_season()`), en lugar de
-  "al menos hasta 2025" fijo.
-- ✅ **`sanitize_code()` ya no rompe pipes de varias líneas.** El sandbox
-  permite asignaciones (es desechable), así que ya no se borran líneas con
-  `<-`; solo se quitan `library()`/`require()`.
-- ✅ Sandbox ampliado: `&`, `|`, `!`, `(`, `{`, `%in%`, `<-`, `$`, `[`,
-  `n()`, `count`, `n_distinct`, `between`, `case_when`, `paste`, etc. El
-  aislamiento real sigue siendo el entorno padre vacío.
+- ✅ Las cifras salen de herramientas y el modelo redacta después de ver el
+  resultado (primero en dos pasos manuales; desde el bloque 2, con tool
+  calling).
+- ✅ Catálogo de equipos desde Gold (`get_team_catalog()`), en lugar de alias
+  escritos a mano que no coincidían con Gold. Las abreviaturas se repiten
+  entre franquicias (TIJ, LAR, VER): el modelo filtra por `team_id`.
+- ✅ Convenciones de Gold en el prompt (`CHAT_DATA_RULES`): temporadas como
+  texto, 2018.1/2018.2, sin 2020; una fila por jugador-equipo-temporada (D1)
+  y tasas recalculadas; `Outs` para innings; `Qualified` para líderes en
+  tasas; `Team` abreviado en jugadores y nombre completo en `team_*`.
+- ✅ Temporada más reciente dinámica (`chat_latest_season()`).
+- ✅ El sandbox admite asignaciones y operadores comunes; el código de varias
+  líneas ya no se rompe.
 
-## 2. Arquitectura ⬜
+## 2. Arquitectura ✅ (2026-12-18)
 
-- ⬜ *Tool calling* con herramientas acotadas sobre funciones `get_*()`
-  (`get_leaders`, `get_player_stats`, `get_standings`…) en lugar de ejecutar
-  código generado.
-- ⬜ Migrar a `ellmer` + `shinychat` (tool calling, streaming, historial,
-  cambio de proveedor/modelo).
-- ⬜ Llamadas asíncronas con `ExtendedTask` + `bslib::input_task_button`
-  para no bloquear el proceso de R a otros usuarios.
-- ⬜ Memoria de conversación (preguntas de seguimiento: "¿y en 2023?").
+- ✅ Migración a `ellmer` + `shinychat` (paquetes nuevos en `renv.lock`:
+  ellmer 0.5.2, shinychat 0.5.1, coro, otel; suben bslib 0.9 → 0.12, httr2,
+  promises y rlang). Se revisaron Inicio, Jugadores, Equipos, Posiciones y
+  Asistente en el navegador con el bslib nuevo.
+- ✅ Tool calling con herramientas acotadas sobre funciones `get_*()`;
+  `consultar_datos` queda para preguntas que no cubren.
+- ✅ Streaming y llamadas asíncronas (`ExtendedTask` + `stream_async()`).
+- ✅ Memoria de conversación: preguntas de seguimiento ("¿y en 2023?").
+  `chat_trim_turns()` conserva los últimos 30 turnos y solo corta en una
+  pregunta del usuario, nunca entre una llamada a herramienta y su resultado.
+- ✅ Botón "Nueva conversación": borra la memoria y vuelve al saludo.
 
-## 3. RAG 🟡
+## 3. RAG ✅ / ⏸️
 
-- ✅ **RAG ligero (2026-12-18).** El glosario de la app
-  (`R/helpers/glossary.R`), el catálogo de equipos y las convenciones de
-  datos van directo en el prompt (~3,200 tokens). Sin embeddings ni archivos
-  extra; las preguntas conceptuales ("¿qué es wOBA?") se responden sin
-  ejecutar código.
-- ⏸️ **RAG con embeddings.** Solo vale la pena si el corpus crece más allá de
-  lo que cabe en el prompt (campeones, récords, notas por temporada,
-  biografías). Si se hace:
+- ✅ **RAG ligero (2026-12-18).** Glosario, catálogo de equipos y
+  convenciones directo en el prompt (~3,300 tokens). Las preguntas
+  conceptuales se responden sin herramientas.
+- ✅ Se quitó el código de embeddings (`openai_embed`, `rag_retrieve`,
+  `get_rag_embeddings()`); `data/rag_embeddings.rds` nunca existió.
+- ⏸️ **RAG con embeddings.** Solo si el corpus crece más allá del prompt
+  (campeones, récords, notas por temporada, biografías). Con ellmer, lo
+  natural es exponerlo como otra herramienta (`buscar_contexto`) en vez de
+  inyectarlo en cada pregunta. Si se hace:
   - `scripts/build_rag.R` (fuera del bundle) que arme el corpus desde el
-    repo y Gold y guarde `data/rag_embeddings.rds` con `corpus`,
-    `embeddings`, `model` y fecha del snapshot.
+    repo y Gold y guarde corpus, embeddings, modelo y fecha del snapshot.
   - Validar al cargar que el modelo de embeddings coincida con el de las
-    consultas (hoy `openai_embed()` usa `text-embedding-3-large` fijo);
-    `text-embedding-3-small` basta.
-  - Umbral de similitud mínima en lugar de siempre los 5 primeros.
-  - Regenerarlo con cada snapshot de Gold.
+    consultas (`text-embedding-3-small` basta).
+  - Umbral de similitud mínima; regenerarlo con cada snapshot.
   - Alternativa: DuckDB aparte con `array_cosine_similarity` (Gold es solo
     lectura y no se toca el ETL).
 
-## 4. Seguridad y costo 🟡
+## 4. Seguridad y costo ✅
 
-- ✅ **Escape de HTML (2026-12-18).** Los mensajes del usuario y las tablas
-  se escapan. El texto del modelo se escapa y luego se convierte con
-  `commonmark` (`chat_markdown_html()`): negritas, listas y código sí; ninguna
-  etiqueta HTML cruda, y los enlaces que no son http(s) se anulan.
-- ⬜ Límite de tiempo (`setTimeLimit`) y de memoria al ejecutar código.
-- ⬜ Límite de preguntas por sesión y `max_tokens` en las peticiones.
-- ⬜ Modelo configurable por variable de entorno.
-- ⬜ Caché de preguntas idénticas por `snapshot_key()`.
-- ⬜ Esquema reducido (hoy `hitting` manda ~90 columnas).
+- ✅ HTML: shinychat sanitiza el markdown en el navegador; sin adjuntos.
+  (El escape propio con `commonmark` del 2026-12-18 se retiró con la
+  migración.)
+- ✅ Límite de tiempo de 10 s para el código del sandbox (`setTimeLimit`;
+  corta cómputo en R y dplyr, no `Sys.sleep`). El aislamiento real sigue
+  siendo el entorno padre vacío: sin `for`/`while`, sin `::`, sin archivos.
+- ✅ Límite de preguntas por sesión (`LMB_CHAT_MAX_QUESTIONS`, 40) y
+  `max_tokens = 1200` por respuesta; resultados de herramientas de máx. 25
+  filas.
+- ✅ Modelo configurable (`LMB_CHAT_MODEL`).
+- ⏸️ Caché de preguntas idénticas: con memoria de conversación la misma
+  pregunta depende del contexto; no compensa.
+- ⏸️ Esquema reducido: el prompt completo cuesta ~3,300 tokens (menos de
+  0.1 centavos de dólar por pregunta con `gpt-4o-mini`); pedir columnas con
+  una herramienta añadiría una ida y vuelta por pregunta.
 
-## 5. Experiencia de uso ⬜
+## 5. Experiencia de uso 🟡
 
-- ⬜ Tablas con `lmb_table()` en vez de texto en `<pre>`.
-- ⬜ Indicador de "pensando…", envío con Enter y botón para limpiar.
-- ⬜ Nombres de jugadores enlazados a su perfil.
-- 🟡 Sugerencias: "Mejores pitchers 2023" se renombró a "Más ponches 2023",
-  que es lo que pregunta.
-- ⬜ Aviso en la pestaña si falta `OPENAI_API_KEY`.
+- ✅ Tablas de cada herramienta en una tarjeta plegable (markdown); la
+  respuesta usa tablas markdown cortas. (`lmb_table()` descartado: los
+  htmlwidgets no se cargan dentro de los mensajes del chat.)
+- ✅ Indicador de "pensando", envío con Enter y botón "Nueva conversación".
+- ✅ Sugerencias clicables en el saludo (la de "Mejores pitchers 2023" ahora
+  pregunta lo que dice: ponches).
+- ✅ Aviso en el saludo si falta `OPENAI_API_KEY`; la app no llama a OpenAI.
+- ⬜ Nombres de jugadores enlazados a su perfil (`nav_select` + estado de URL).
 
-## 6. Mantenimiento y pruebas 🟡
+## 6. Mantenimiento y pruebas ✅
 
-- ✅ `tests/testthat/test-chatbot.R` (2026-12-18): prompt, catálogo real,
-  sandbox, extracción de código, flujo de dos pasos con reintento, preguntas
-  conceptuales, render seguro y mensajes de error. `openai_chat()` se
-  simula; las pruebas nunca llaman a OpenAI.
-- ✅ Quitados `team_aliases`/`normalize_team` y la dependencia de `glue`;
-  `commonmark` añadido a `DESCRIPTION` (ya venía con shiny, `renv.lock` no
-  cambia).
-- ⬜ Quitar los `library()` del módulo y unificar logs con `message()`.
+- ✅ `tests/testthat/test-chatbot.R`: prompt, catálogo real, sandbox (salidas
+  y límite de tiempo), formato de resultados, cada herramienta contra Gold,
+  recorte de memoria, mensajes de error, stream que falla y el módulo sin
+  clave. Nunca llaman a OpenAI.
+- ✅ Sin `library()` dentro del módulo; logs con `message()`.
+- ✅ `DESCRIPTION`: entran ellmer, shinychat y coro; salen httr2, glue y
+  commonmark (siguen en `renv.lock` como dependencias de otros paquetes).
 
 ## Registro
 
-**2026-12-18. Bloques 0, 1, 3 (RAG ligero), 4 (HTML) y 6 (pruebas)** (sin commit)
-- `R/modules/mod_chatbot.R`, `R/data_access.R` (`get_team_catalog()`, tabla
-  `teams` en `get_chatbot_datasets()`), `www/lmb.css` (burbujas markdown),
-  `DESCRIPTION`, `tests/testthat/test-chatbot.R` (nuevo),
+**2026-12-18. Bloques 0, 1, 3 (RAG ligero), 4 (HTML) y 6 (pruebas)** (`6ddda10`)
+- `R/modules/mod_chatbot.R`, `R/data_access.R` (`get_team_catalog()`),
+  `www/lmb.css`, `DESCRIPTION`, `tests/testthat/test-chatbot.R` (nuevo),
   `tests/testthat/test-modules.R`, `CLAUDE.md`, este documento.
 - Hallazgo en Gold: Saraperos de Saltillo usa `SLW` en 2026 y `SLT` antes
   (mismo `team_id` 502). No afecta al asistente porque filtra por `team_id`.
+
+**2026-12-18. Bloque 2 completo y resto de 3, 4, 5 y 6** (este commit)
+- `R/modules/mod_chatbot.R` (reescrito sobre ellmer + shinychat),
+  `R/data_access.R` (sin `get_rag_embeddings()`), `www/lmb.css`,
+  `DESCRIPTION`, `renv.lock`, `manifest.json`, `tests/testthat/test-chatbot.R`,
+  `tests/testthat/test-modules.R`, `docs/unused_data_files.md`, `README.md`,
+  `CLAUDE.md`, este documento.

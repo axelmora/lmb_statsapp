@@ -221,11 +221,12 @@ test_that("reports filter in the data layer and build the team chart", {
   })
 })
 
-test_that("assistant receives Gold tables and renders the history", {
+test_that("assistant receives Gold tables and its server starts", {
   ds <- get_chatbot_datasets()
   expect_named(ds, c("hitting", "pitching", "fielding", "team_hitting", "team_pitching",
                      "team_fielding", "rosters", "trans", "game_logs", "teams"))
   testServer(chatbotServer, args = list(datasets = ds), {
-    expect_true(!is.null(output$chat_history))
+    expect_null(client)        # built lazily, on the first question
+    expect_equal(asked(), 0L)
   })
 })

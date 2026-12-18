@@ -895,16 +895,6 @@ get_zone_division <- function(season, zone) {
 
 # ---- Assistant -------------------------------------------------------------
 
-# Optional RAG index for the assistant (not ETL data). NULL when absent.
-get_rag_embeddings <- function() {
-  path <- lmb_path("data", "rag_embeddings.rds")
-  if (!file.exists(path)) {
-    message("Archivo RAG no encontrado: ", path)
-    return(NULL)
-  }
-  readRDS(path)
-}
-
 # Every name/abbreviation each franchise used, with its years. Abbreviations
 # are reused across franchises (TIJ, LAR, VER), so the assistant filters by
 # team_id and uses this to resolve what the user typed.

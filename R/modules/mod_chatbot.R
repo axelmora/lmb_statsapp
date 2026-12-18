@@ -1,141 +1,32 @@
 # ======================================================================
-#  Asistente LMB (chatbot)
-#  - Paso 1: el modelo devuelve código R (preguntas de datos) o texto
-#    (preguntas conceptuales, con el glosario como "RAG ligero").
-#  - Paso 2: el código se ejecuta en un sandbox sobre las tablas de Gold.
-#  - Paso 3: el modelo redacta la respuesta a partir del resultado real.
-#  - Mensajes renderizados como markdown con el HTML escapado.
+#  Asistente LMB (chatbot) sobre ellmer + shinychat
+#  - Un cliente ellmer por sesión: guarda la conversación (memoria).
+#  - El modelo obtiene cifras SOLO con herramientas (tool calling):
+#    líderes, búsqueda de jugadores, carrera, standings y, para lo demás,
+#    código dplyr ejecutado en un sandbox sobre las tablas de Gold.
+#  - El glosario, el catálogo de equipos y las convenciones de Gold van en
+#    el prompt de sistema ("RAG ligero").
+#  - shinychat transmite la respuesta (streaming) de forma asíncrona y
+#    sanitiza el HTML en el navegador.
 #  Plan y avance de mejoras: docs/chatbot_mejoras.md
 # ======================================================================
 
-
-library(shiny)
-library(httr2)
-library(dplyr)
-
 # ======================================================================
-#  OpenAI: Chat
+#  Configuración
 # ======================================================================
 
-# User-facing message for an OpenAI error response (status + JSON body).
-openai_error_message <- function(status, body) {
-  code <- tryCatch(jsonlite::fromJSON(body)$error, error = function(e) NULL)
-  type <- if (is.list(code)) paste(code$type, code$code) else ""
-  if (status == 401) return("La clave de OpenAI (OPENAI_API_KEY) no es válida.")
-  if (grepl("insufficient_quota|credit_balance", type))
-    return("La cuenta de OpenAI no tiene créditos disponibles. Agrega saldo en platform.openai.com para usar el asistente.")
-  if (status == 429) return("OpenAI está limitando las solicitudes. Intenta de nuevo en unos segundos.")
-  paste0("OpenAI respondió con un error (HTTP ", status, ").")
+# Model and per-session question limit, overridable from .Renviron.
+chat_model <- function() Sys.getenv("LMB_CHAT_MODEL", "gpt-4o-mini")
+chat_max_questions <- function() {
+  n <- suppressWarnings(as.integer(Sys.getenv("LMB_CHAT_MAX_QUESTIONS", "40")))
+  if (is.na(n) || n < 1) 40L else n
 }
+chat_has_key <- function() nzchar(Sys.getenv("OPENAI_API_KEY"))
 
-openai_chat <- function(messages, model = "gpt-4o-mini", temperature = 0.1) {
-  api_key <- Sys.getenv("OPENAI_API_KEY")
-  if (api_key == "") stop("OPENAI_API_KEY no configurada")
-
-  req <- request("https://api.openai.com/v1/chat/completions") |>
-    req_auth_bearer_token(api_key) |>
-    req_body_json(list(model = model, messages = messages, temperature = temperature)) |>
-    req_timeout(60) |>
-    req_error(is_error = function(resp) FALSE)
-
-  max_retries <- 3
-  for (i in seq_len(max_retries)) {
-    resp <- req_perform(req)
-    status <- resp_status(resp)
-    if (status < 400) {
-      res <- resp_body_json(resp)
-      return(res$choices[[1]]$message$content)
-    }
-    body <- resp_body_string(resp)
-    message("OpenAI HTTP ", status, ": ", substr(body, 1, 300))
-    # Only a true rate limit is worth retrying; an exhausted quota is not.
-    rate_limited <- status == 429 && !grepl("insufficient_quota|credit_balance", body)
-    if (!rate_limited || i == max_retries) stop(openai_error_message(status, body), call. = FALSE)
-    wait <- suppressWarnings(as.numeric(resp_header(resp, "retry-after")))
-    Sys.sleep(if (length(wait) && !is.na(wait)) min(wait, 10) else 2^i)
-  }
-}
-
-# ======================================================================
-#  OpenAI: Embeddings (para RAG)
-# ======================================================================
-
-openai_embed <- function(texts, model = "text-embedding-3-large") {
-  api_key <- Sys.getenv("OPENAI_API_KEY")
-  if (api_key == "") stop("OPENAI_API_KEY no configurada")
-  
-  url <- "https://api.openai.com/v1/embeddings"
-  
-  req <- request(url) |>
-    req_headers(
-      Authorization = paste("Bearer", api_key),
-      "Content-Type" = "application/json"
-    ) |>
-    req_body_json(list(
-      model = model,
-      input = texts
-    ))
-  
-  resp <- req_perform(req)
-  res  <- resp_body_json(resp)
-  
-  do.call(rbind, lapply(res$data, function(e) unlist(e$embedding)))
-}
-
-# ======================================================================
-#  RAG: índice y recuperación
-# ======================================================================
-
-.rag_cache <- NULL   # FALSE once we know there is no index
-
-load_rag_index <- function() {
-  x <- get_rag_embeddings()   # data layer; NULL when the file is absent
-  if (is.null(x)) return(NULL)
-  
-  emb_mat <- NULL
-  if (is.matrix(x$embeddings)) {
-    emb_mat <- x$embeddings
-  } else if (is.list(x$embeddings)) {
-    emb_mat <- do.call(rbind, lapply(x$embeddings, function(e) unlist(e$embedding)))
-  } else {
-    stop("Formato de embeddings no soportado en rag_embeddings.rds")
-  }
-  
-  list(corpus = x$corpus, emb = emb_mat)
-}
-
-get_rag_index <- function() {
-  if (is.null(.rag_cache)) {
-    idx <- load_rag_index()
-    .rag_cache <<- if (is.null(idx)) FALSE else idx
-  }
-  if (isFALSE(.rag_cache)) NULL else .rag_cache
-}
-
-cosine_sim <- function(a, b) {
-  a <- as.numeric(a)
-  if (is.null(dim(b))) {
-    b <- matrix(as.numeric(b), nrow = 1)
-  } else {
-    b <- apply(b, 1, as.numeric)
-  }
-  num <- b %*% a
-  den <- sqrt(sum(a * a)) * sqrt(rowSums(b * b))
-  as.numeric(num / den)
-}
-
-rag_retrieve <- function(query, k = 5) {
-  idx <- get_rag_index()
-  if (is.null(idx)) return(NULL)
-  
-  q_emb <- openai_embed(query)
-  sims  <- cosine_sim(q_emb[1, ], idx$emb)
-  ord   <- order(sims, decreasing = TRUE)
-  top_k <- head(ord, k)
-  
-  idx$corpus[top_k]
-}
-
+CHAT_MAX_TOKENS   <- 1200   # per answer
+CHAT_MAX_TURNS    <- 30     # turns kept in memory before trimming the oldest
+CHAT_MAX_ROWS     <- 25     # rows of a tool result sent to the model
+CHAT_CODE_SECONDS <- 10     # time limit for sandboxed code
 
 # ======================================================================
 #  Contexto para el modelo: esquema, convenciones, equipos y glosario
@@ -186,7 +77,7 @@ CHAT_DATA_RULES <- "
 - hitting, pitching y fielding tienen UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA. Un jugador cambiado de
   equipo aparece varias veces en el mismo año. Para totales de temporada o de carrera agrupa por PlayerId
   (y Name) y suma los conteos; recalcula las tasas a partir de sus componentes
-  (AVG = H/AB, OBP = (H+BB+HBP)/(AB+BB+HBP+SF), SLG = TB/AB, ERA = 9*ER/(Outs/3), WHIP = 3*(BB+H)/Outs).
+  (AVG = H/AB, OBP = (H+BB+HBP)/(AB+BB+HBP+SF), SLG = TB/AB, ERA = 27*ER/Outs, WHIP = 3*(BB+H)/Outs).
   Nunca promedies tasas fila por fila.
 - Para innings usa Outs (innings = Outs/3). IP_display es solo texto en notación de beisbol.
 - Para líderes en tasas (AVG, OBP, OPS, wOBA, ERA, FIP, WHIP...) filtra Qualified == \"YES\" salvo que el
@@ -203,46 +94,43 @@ count, distinct, rename, slice_head, slice_max, slice_min, left_join, inner_join
 coalesce, if_else, case_when, head, tail, sum, mean, min, max, median, sd, round, abs, is.na, ifelse,
 paste, paste0, tolower, grepl, %in%, as.numeric, as.character, as.integer, c, unique, length, nrow"
 
-chat_plan_prompt <- function(datasets, rag_text = NULL) {
+chat_system_prompt <- function(datasets) {
   paste0(
 "Eres el asistente de LMB Analytics, experto en estadísticas de la Liga Mexicana de Béisbol (LMB).
 Los datos van de 2005 a la temporada ", chat_latest_season(datasets), ".
+Responde SIEMPRE en español, en tono natural y breve.
 
-TU TAREA EN ESTE PASO es decidir cómo responder:
-A) Si la pregunta necesita datos (líderes, totales, comparaciones, cifras de un jugador o equipo):
-   responde SOLO con un bloque ```r ... ``` y nada más. El sistema lo ejecutará y después te
-   pasará el resultado para que redactes la respuesta. No escribas cifras en este paso.
-B) Si la pregunta es conceptual (qué es una métrica, cómo se calcula) o no necesita datos:
-   responde directamente en español, breve, apoyándote en el glosario. No inventes cifras.
+CÓMO RESPONDER
+- Toda cifra (estadísticas, totales, posiciones, fechas de juegos) debe salir de una herramienta.
+  Nunca inventes ni completes cifras de memoria. Si las herramientas no alcanzan, dilo.
+- Prefiere las herramientas específicas: `lideres` para tops de una categoría, `buscar_jugador`
+  y `carrera_jugador` para un jugador, `standings` para posiciones. Usa `consultar_datos` para
+  todo lo demás.
+- Para preguntas conceptuales (qué es una métrica, cómo se calcula) responde con el glosario,
+  sin herramientas.
+- Ante preguntas de seguimiento (\"¿y en 2023?\") usa el contexto de la conversación.
+- Para listas de más de 3 elementos usa una tabla markdown corta. No pegues el resultado completo
+  si es largo: resume lo importante.
+- No muestres código salvo que el usuario lo pida.
 
-REGLAS DEL CÓDIGO
+REGLAS DEL CÓDIGO PARA `consultar_datos`
 - dplyr con el operador %>%. Sin library() ni require().
 - Puedes usar <- para pasos intermedios; la última expresión debe devolver un data.frame o un vector.
-- Devuelve solo las columnas necesarias y como máximo 25 filas.
+- Devuelve solo las columnas necesarias. Se te devuelven como máximo ", CHAT_MAX_ROWS, " filas.
 - Funciones disponibles (no hay otras): ", CHAT_SANDBOX_FUNCTIONS, "
 - Nombres de columna con símbolos van entre comillas invertidas: `wRC+`, `K%`, `2B`.
+- Si la herramienta devuelve un error, corrige el código y vuelve a intentarlo una vez.
 
 CONVENCIONES DE LOS DATOS", CHAT_DATA_RULES, "
-TABLAS Y COLUMNAS
+TABLAS Y COLUMNAS (disponibles en `consultar_datos`)
 ", chat_schema_text(datasets), "
 
 CATÁLOGO DE EQUIPOS (nombre [abreviatura] años)
 ", chat_team_catalog_text(datasets$teams), "
 
 GLOSARIO
-", chat_glossary_text(),
-    if (!is.null(rag_text)) paste0("\n\nCONTEXTO ADICIONAL (puede estar desactualizado; los datos mandan)\n", rag_text) else ""
-  )
+", chat_glossary_text())
 }
-
-CHAT_ANSWER_PROMPT <- "Eres el asistente de LMB Analytics (Liga Mexicana de Béisbol). Responde en español,
-en tono natural y breve, usando EXCLUSIVAMENTE el resultado que te paso.
-- No inventes ni agregues cifras, nombres o equipos que no estén en el resultado.
-- La tabla completa se muestra debajo de tu respuesta: resume lo importante (líder, cifra clave,
-  equipo, temporada) sin copiarla entera.
-- Si el resultado está vacío o no responde la pregunta, dilo y sugiere por qué (temporada, nombre
-  mal escrito, filtro de calificados).
-- Usa markdown simple (negritas, listas). No incluyas código."
 
 # ======================================================================
 #  SANDBOX: dplyr + base + stats + utils
@@ -282,214 +170,275 @@ make_sandbox_env <- function(datasets) {
   env
 }
 
-safe_eval_code <- function(code, sandbox_env) {
-  # Defence in depth: none of these exist in the sandbox anyway.
+# Runs model code in the sandbox with a time limit. Package loading is
+# stripped; a few names are refused outright as defence in depth (none of
+# them exists in the sandbox anyway).
+safe_eval_code <- function(code, sandbox_env, seconds = CHAT_CODE_SECONDS) {
+  code <- trimws(gsub("(library|require|requireNamespace)\\([^\\)]*\\)", "", code))
   blacklist <- "\\b(system|system2|file|unlink|download\\.file|socket|setwd|eval|get|assign|environment|Sys\\.[a-z]+)\\s*\\("
   if (grepl(blacklist, code, perl = TRUE)) stop("Código inseguro detectado.", call. = FALSE)
+  setTimeLimit(elapsed = seconds, transient = TRUE)
+  on.exit(setTimeLimit(elapsed = Inf), add = TRUE)
   eval(parse(text = code), envir = sandbox_env)
 }
 
-# ======================================================================
-#  Extracción y limpieza del código del modelo
-# ======================================================================
-
-extract_r_code <- function(txt) {
-  m <- regmatches(txt, regexec("```+[ \t]*(?:[rR])?[^\n]*\n([\\s\\S]*?)```", txt, perl = TRUE))[[1]]
-  if (length(m) < 2) return(NULL)
-  trimws(m[2])
-}
-
-# Assignments are allowed (the sandbox is throwaway); only package loading
-# is removed.
-sanitize_code <- function(code) {
-  code <- gsub("(library|require|requireNamespace)\\([^\\)]*\\)", "", code)
-  code <- gsub("\n{2,}", "\n", code)
-  trimws(code)
-}
-
-# Printed result for the model and for the table bubble.
-format_chat_result <- function(result, max_rows = 25) {
+# Tool output for the model: a markdown table (or printed value), capped.
+format_chat_result <- function(result, max_rows = CHAT_MAX_ROWS) {
   if (is.data.frame(result)) {
     total <- nrow(result)
+    if (total == 0) return("(0 filas)")
     shown <- utils::head(as.data.frame(result), max_rows)
-    txt <- paste(utils::capture.output(print(shown, row.names = FALSE)), collapse = "\n")
-    if (total > max_rows) txt <- paste0(txt, "\n… (", total, " filas en total, se muestran ", max_rows, ")")
-    if (total == 0) txt <- "(0 filas)"
+    txt <- paste(knitr::kable(shown, format = "pipe", digits = 3, row.names = FALSE), collapse = "\n")
+    if (total > max_rows) txt <- paste0(txt, "\n\n(", total, " filas en total; se muestran ", max_rows, ")")
     return(txt)
   }
   paste(utils::capture.output(print(result)), collapse = "\n")
 }
 
-# ======================================================================
-#  generate_llm_reply(): 1) plan/código  2) ejecución  3) redacción
-# ======================================================================
-
-wants_code_request <- function(user_msg) {
-  grepl(
-    "c[oó]digo|\\bcode\\b|script|en r\\b|c[oó]mo (lo )?hago en r|mu[eé]strame.*c[oó]digo|ens[eé][nñ]ame.*c[oó]digo",
-    tolower(user_msg)
+# Tool result whose card in the chat shows the table; the model gets the same text.
+chat_tool_result <- function(value, title) {
+  ellmer::ContentToolResult(
+    value = value,
+    extra = list(display = shinychat::tool_result_display(title = title, markdown = value))
   )
 }
 
-generate_llm_reply <- function(user_msg, datasets) {
-  wants_code <- wants_code_request(user_msg)
+# ======================================================================
+#  Herramientas (tool calling)
+# ======================================================================
 
-  # Optional embeddings index (off unless data/rag_embeddings.rds exists)
-  rag_text <- tryCatch({
-    chunks <- rag_retrieve(user_msg, k = 5)
-    if (length(chunks)) paste(paste0("- ", chunks), collapse = "\n")
-  }, error = function(e) NULL)
+chat_tools <- function(datasets) {
+  sandbox <- make_sandbox_env(datasets)
+  season_type <- function() ellmer::type_string('Temporada como texto: "2024", "2018.1"...')
 
-  # 1. Plan: code for data questions, direct text for concept questions
-  plan_msgs <- list(
-    list(role = "system", content = chat_plan_prompt(datasets, rag_text)),
-    list(role = "user",   content = user_msg)
-  )
-  plan <- openai_chat(plan_msgs)
-  code <- extract_r_code(plan)
-  if (is.null(code)) return(list(text = trimws(plan), table_text = NULL, code = NULL))
+  list(
+    ellmer::tool(
+      function(codigo) {
+        res <- safe_eval_code(codigo, sandbox)
+        chat_tool_result(format_chat_result(res), "Datos consultados")
+      },
+      name = "consultar_datos",
+      description = paste(
+        "Ejecuta código R (dplyr) sobre las tablas de la app y devuelve el resultado como tabla.",
+        "Úsalo para cualquier cálculo que no cubran las otras herramientas."),
+      arguments = list(codigo = ellmer::type_string("Código R con dplyr; la última expresión es el resultado.")),
+      annotations = ellmer::tool_annotations(title = "Consultando datos", read_only_hint = TRUE)
+    ),
 
-  # 2. Run in the sandbox; on error, give the model one chance to fix it
-  code <- sanitize_code(code)
-  result <- tryCatch(safe_eval_code(code, make_sandbox_env(datasets)), error = function(e) e)
-  if (inherits(result, "error")) {
-    message("Código del asistente falló: ", conditionMessage(result))
-    fix_msgs <- c(plan_msgs, list(
-      list(role = "assistant", content = plan),
-      list(role = "user", content = paste0(
-        "El código falló con este error:\n", conditionMessage(result),
-        "\nDevuelve SOLO un bloque ```r corregido.")))
+    ellmer::tool(
+      function(tipo, estadistica, temporada, minimo = "qual", team_id = NULL, n = 10) {
+        if (is.null(LEADER_STATS[[tipo]][[estadistica]])) {
+          stop("Categoría no disponible para ", tipo, ". Opciones: ",
+               paste(names(LEADER_STATS[[tipo]]), collapse = ", "), call. = FALSE)
+        }
+        res <- get_leaders(tipo, estadistica, temporada, team_id = team_id,
+                           min_level = minimo %||% "qual", n = min(as.integer(n %||% 10), 25L))
+        names(res)[names(res) == "value"] <- estadistica
+        chat_tool_result(format_chat_result(res[setdiff(names(res), "team_id")]),
+                         paste("Líderes de", estadistica, temporada))
+      },
+      name = "lideres",
+      description = paste0(
+        "Top de una categoría en una temporada, con la misma lógica que la página Líderes. ",
+        "Una fila por jugador y equipo (un jugador cambiado aparece separado por equipo). ",
+        "Bateo: ", paste(names(LEADER_STATS$hitting), collapse = ", "),
+        ". Pitcheo: ", paste(names(LEADER_STATS$pitching), collapse = ", "),
+        " (Outs es la categoría de innings)."),
+      arguments = list(
+        tipo = ellmer::type_enum(c("hitting", "pitching"), "Bateo o pitcheo."),
+        estadistica = ellmer::type_string("Nombre exacto de la categoría, p. ej. HR, AVG, ERA, K."),
+        temporada = season_type(),
+        minimo = ellmer::type_enum(c("qual", "all", names(MIN_LEVELS)),
+          "Muestra mínima para tasas: qual (calificados, por defecto), low, mid, high o all.", required = FALSE),
+        team_id = ellmer::type_integer("Filtra por un equipo (team_id del catálogo).", required = FALSE),
+        n = ellmer::type_integer("Cuántos lugares (por defecto 10, máximo 25).", required = FALSE)
+      ),
+      annotations = ellmer::tool_annotations(title = "Buscando líderes", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(nombre) {
+        hits <- utils::head(filter_by_name(get_profile_index(), nombre, col = "name"), 10)
+        chat_tool_result(format_chat_result(hits), paste("Jugadores:", nombre))
+      },
+      name = "buscar_jugador",
+      description = "Busca jugadores por nombre (sin importar acentos ni mayúsculas) y devuelve su player_id.",
+      arguments = list(nombre = ellmer::type_string("Nombre o parte del nombre.")),
+      annotations = ellmer::tool_annotations(title = "Buscando jugador", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(player_id, tipo) {
+        res <- if (tipo == "hitting") get_hitter_career(player_id) else get_pitcher_career(player_id)
+        if (!nrow(res) || all(is.na(res$Name))) stop("Sin datos de ", tipo, " para ese player_id.", call. = FALSE)
+        chat_tool_result(format_chat_result(res), paste("Carrera de", res$Name[1]))
+      },
+      name = "carrera_jugador",
+      description = paste(
+        "Totales de carrera en la LMB de un jugador (conteos sumados y tasas recalculadas).",
+        "Para temporadas individuales usa consultar_datos filtrando por PlayerId."),
+      arguments = list(
+        player_id = ellmer::type_integer("player_id de buscar_jugador."),
+        tipo = ellmer::type_enum(c("hitting", "pitching"), "Bateo o pitcheo.")
+      ),
+      annotations = ellmer::tool_annotations(title = "Calculando carrera", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(temporada) {
+        res <- get_standings(temporada, "division")
+        if (!nrow(res)) stop("No hay standings para la temporada ", temporada, ".", call. = FALSE)
+        cols <- intersect(c("division_name", "div_rank", "full_name", "w", "l", "pct", "gb", "rd", "streak"), names(res))
+        chat_tool_result(format_chat_result(res[cols], max_rows = 40), paste("Standings", temporada))
+      },
+      name = "standings",
+      description = "Posiciones por división de una temporada (ganados, perdidos, porcentaje, juegos detrás, racha).",
+      arguments = list(temporada = season_type()),
+      annotations = ellmer::tool_annotations(title = "Consultando standings", read_only_hint = TRUE)
     )
-    fixed <- extract_r_code(openai_chat(fix_msgs))
-    if (!is.null(fixed)) {
-      code <- sanitize_code(fixed)
-      result <- tryCatch(safe_eval_code(code, make_sandbox_env(datasets)), error = function(e) e)
-    }
-  }
-  message("Código del asistente:\n", code)
-
-  if (inherits(result, "error")) {
-    return(list(
-      text = paste0("No pude calcular la respuesta con los datos de la app (",
-                    conditionMessage(result), "). Intenta reformular la pregunta."),
-      table_text = NULL,
-      code = if (wants_code) code else NULL
-    ))
-  }
-
-  # 3. Write the answer from the real result
-  table_text <- format_chat_result(result)
-  answer <- openai_chat(list(
-    list(role = "system", content = CHAT_ANSWER_PROMPT),
-    list(role = "user", content = paste0(
-      "Pregunta: ", user_msg,
-      "\n\nCódigo ejecutado:\n", code,
-      "\n\nResultado:\n", table_text))
-  ))
-
-  text <- trimws(answer)
-  if (wants_code) text <- paste0(text, "\n\n```r\n", code, "\n```")
-  list(text = text, table_text = table_text, code = if (wants_code) code else NULL)
-}
-
-# ======================================================================
-#  Render seguro de mensajes
-# ======================================================================
-
-# Markdown from the model as HTML, with any raw HTML neutralised: the text is
-# escaped first, so no tag survives; entities inside code spans get escaped
-# twice by commonmark and are restored; links other than http(s) are dropped.
-chat_markdown_html <- function(text) {
-  html <- commonmark::markdown_html(htmltools::htmlEscape(text), extensions = TRUE)
-  html <- gsub("&amp;(lt|gt|amp);", "&\\1;", html)
-  html <- gsub('href="(?!https?://)[^"]*"', 'href="#"', html, perl = TRUE)
-  HTML(html)
-}
-
-chat_bubble <- function(msg) {
-  role <- if (identical(msg$role, "user")) "user" else "assistant"
-  kind <- msg$kind %||% "text"
-  body <- switch(kind,
-    md    = chat_markdown_html(msg$text),
-    table = tags$pre(msg$text),          # tags escape their text
-    msg$text
   )
-  div(class = paste("lmb-bubble", role, if (kind == "md") "md"), body)
 }
 
 # ======================================================================
-#  UI: chatbot tipo burbujas
+#  Cliente, memoria y errores
+# ======================================================================
+
+chat_client <- function(datasets) {
+  client <- ellmer::chat_openai(
+    system_prompt = chat_system_prompt(datasets),
+    model = chat_model(),
+    params = ellmer::params(temperature = 0.1, max_tokens = CHAT_MAX_TOKENS),
+    echo = "none"
+  )
+  client$register_tools(chat_tools(datasets))
+  client
+}
+
+# Keeps the conversation under `max_turns`, cutting only at a user turn that
+# carries a question (never between a tool request and its result).
+chat_trim_turns <- function(turns, max_turns = CHAT_MAX_TURNS) {
+  n <- length(turns)
+  if (n <= max_turns) return(turns)
+  is_question <- vapply(turns, function(t) {
+    t@role == "user" &&
+      !any(vapply(t@contents, function(x) S7::S7_inherits(x, ellmer::ContentToolResult), logical(1)))
+  }, logical(1))
+  starts <- which(is_question & seq_len(n) > n - max_turns)
+  if (!length(starts)) return(list())
+  turns[starts[1]:n]
+}
+
+# Spanish message for an error from the model provider.
+chat_error_message <- function(err) {
+  msg <- conditionMessage(err)
+  if (grepl("insufficient_quota|credit", msg, ignore.case = TRUE))
+    return("La cuenta de OpenAI no tiene créditos disponibles. Agrega saldo en platform.openai.com para usar el asistente.")
+  if (grepl("401|invalid_api_key|Incorrect API key|api key", msg, ignore.case = TRUE))
+    return("La clave de OpenAI (OPENAI_API_KEY) no es válida o no está configurada.")
+  if (grepl("429|rate.?limit", msg, ignore.case = TRUE))
+    return("OpenAI está limitando las solicitudes. Intenta de nuevo en unos segundos.")
+  "No pude obtener una respuesta en este momento. Intenta de nuevo más tarde."
+}
+
+# Passes the stream through; if it fails, ends it with a Spanish message
+# instead of shinychat's generic English error.
+chat_safe_stream <- coro::async_generator(function(stream) {
+  err <- tryCatch({
+    for (chunk in coro::await_each(stream)) coro::yield(chunk)
+    NULL
+  }, error = function(e) e)
+  if (!is.null(err)) {
+    message("Asistente: ", conditionMessage(err))
+    coro::yield(paste0("\n\n⚠️ ", chat_error_message(err)))
+  }
+})
+
+CHAT_SUGGESTIONS <- c("Top 5 HR en 2024", "¿Quién fue el líder de HR en 2023?",
+                      "Top 5 en ponches de 2023", "¿Qué es wOBA?", "Standings de 2025")
+
+chat_greeting_md <- function(has_key = chat_has_key()) {
+  if (!has_key) {
+    return(paste(
+      "**El asistente no está disponible.** Falta configurar `OPENAI_API_KEY` en el servidor.",
+      "El resto de la app funciona normalmente."))
+  }
+  paste0(
+    "¡Hola! Soy el asistente de la LMB. Pregúntame por líderes, jugadores, equipos o standings, ",
+    "o qué significa una métrica. Por ejemplo:\n\n",
+    paste0("- <span class=\"suggestion\">", CHAT_SUGGESTIONS, "</span>", collapse = "\n")
+  )
+}
+
+# ======================================================================
+#  UI
 # ======================================================================
 
 chatbotUI <- function(id) {
   ns <- NS(id)
-
-  tagList(
+  div(
+    class = "lmb-chat",
+    shinychat::chat_ui(
+      ns("chat"),
+      greeting = chat_greeting_md(),
+      placeholder = "Escribe tu pregunta…",
+      height = "560px", fill = FALSE, width = "100%",
+      submit_key = "enter",
+      allow_attachments = FALSE,
+      show_history = FALSE
+    ),
     div(
-      id = ns("chat-container"),
-      div(class = "lmb-chat-box", uiOutput(ns("chat_history"))),
-
-      div(
-        class = "lmb-chat-suggest",
-        actionButton(ns("sug1"), "Top 5 HR en 2024",       class = "btn btn-outline-primary btn-sm"),
-        actionButton(ns("sug2"), "Líder de HR 2023",       class = "btn btn-outline-primary btn-sm"),
-        actionButton(ns("sug3"), "Más ponches 2023",       class = "btn btn-outline-primary btn-sm"),
-        actionButton(ns("sug4"), "wOBA líderes 2024",      class = "btn btn-outline-primary btn-sm")
-      ),
-
-      div(
-        class = "lmb-chat-input",
-        textAreaInput(
-          ns("msg"), NULL,
-          placeholder = "Escribe tu pregunta aquí...",
-          width = "100%", rows = 2
-        ),
-        actionButton(ns("send"), "Enviar", class = "btn btn-primary")
-      )
+      class = "lmb-chat-actions",
+      actionButton(ns("clear"), "Nueva conversación", icon = icon("rotate-right"),
+                   class = "btn btn-outline-secondary btn-sm")
     )
   )
 }
 
 # ======================================================================
-#  SERVER: chatbot
+#  SERVER
 # ======================================================================
 
 chatbotServer <- function(id, datasets) {
   moduleServer(id, function(input, output, session) {
-    history <- reactiveVal(list())
-    add_msg <- function(role, text, kind = "text") {
-      history(append(history(), list(list(role = role, text = text, kind = kind))))
-    }
+    client <- NULL                     # created on the first question
+    asked  <- reactiveVal(0L)
 
-    output$chat_history <- renderUI({
-      msgs <- history()
-      if (length(msgs) == 0) {
-        return(div(class = "lmb-bubble assistant",
-                   "¡Hola! Soy el asistente de la LMB. Pregúntame por líderes, pitchers, wOBA y más."))
+    # The chat input may arrive as a string or as a list of contents; both
+    # are spliced into the call. Errors raised before streaming starts get
+    # the same Spanish message as errors during the stream.
+    reply_task <- ExtendedTask$new(function(client, user_input) {
+      stream <- tryCatch(
+        client$stream_async(!!!as.list(user_input), stream = "content"),
+        error = function(e) e
+      )
+      if (inherits(stream, "error")) {
+        message("Asistente: ", conditionMessage(stream))
+        return(shinychat::chat_append("chat", paste0("⚠️ ", chat_error_message(stream))))
       }
-      tagList(lapply(msgs, chat_bubble))
+      shinychat::chat_append("chat", chat_safe_stream(stream))
     })
 
-    observeEvent(input$sug1, updateTextAreaInput(session, "msg", value = "Top 5 HR en 2024"))
-    observeEvent(input$sug2, updateTextAreaInput(session, "msg", value = "¿Quién fue el líder de HR en 2023?"))
-    observeEvent(input$sug3, updateTextAreaInput(session, "msg", value = "Top 5 en ponches de 2023"))
-    observeEvent(input$sug4, updateTextAreaInput(session, "msg", value = "Top 10 wOBA en 2024"))
+    observeEvent(input$chat_user_input, {
+      if (!chat_has_key()) {
+        shinychat::chat_append("chat", chat_greeting_md(has_key = FALSE))
+        return()
+      }
+      if (asked() >= chat_max_questions()) {
+        shinychat::chat_append("chat", paste(
+          "Llegaste al límite de preguntas de esta sesión.",
+          "Recarga la página para empezar una nueva."))
+        return()
+      }
+      asked(asked() + 1L)
+      if (is.null(client)) client <<- chat_client(datasets)
+      client$set_turns(chat_trim_turns(client$get_turns()))
+      reply_task$invoke(client, input$chat_user_input)
+    })
 
-    throttled <- shiny::throttle(reactive(input$send), 1200)
-
-    observeEvent(throttled(), {
-      req(input$msg)
-      user_msg <- input$msg
-      add_msg("user", user_msg)
-      updateTextAreaInput(session, "msg", value = "")
-
-      reply <- tryCatch(
-        generate_llm_reply(user_msg, datasets),
-        error = function(e) list(text = paste0("⚠️ ", conditionMessage(e)), table_text = NULL)
-      )
-
-      if (!is.null(reply$text) && nzchar(reply$text)) add_msg("assistant", reply$text, "md")
-      if (!is.null(reply$table_text)) add_msg("assistant", reply$table_text, "table")
+    observeEvent(input$clear, {
+      if (!is.null(client)) client$set_turns(list())
+      shinychat::chat_clear("chat")
+      shinychat::chat_set_greeting("chat", chat_greeting_md())
     })
   })
 }

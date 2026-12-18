@@ -34,7 +34,9 @@ y los filtros, así que se puede compartir un enlace a una vista concreta.
 - Paquetes: se instalan con renv desde `renv.lock` (incluye `duckdb` 1.5.0).
 - `data/lmb_gold.duckdb`: el snapshot Gold. Está en git (unos 65 MB), así que
   un clon del repositorio ya lo trae.
-- Para la pestaña Asistente: `OPENAI_API_KEY` en `.Renviron`.
+- Para la pestaña Asistente: `OPENAI_API_KEY` en `.Renviron`. Opcionales:
+  `LMB_CHAT_MODEL` (por defecto `gpt-4o-mini`) y `LMB_CHAT_MAX_QUESTIONS`
+  (preguntas por sesión, por defecto 40).
 - Para descargar reportes en PDF: Quarto instalado en el sistema.
 
 ## Cómo correrla
@@ -147,7 +149,8 @@ rsconnect::deployApp(appName = "lmb_stats", appPrimaryDoc = "app.R")
   Revisa la lista con `rsconnect::listDeploymentFiles(".")` antes de desplegar.
 - **`OPENAI_API_KEY`**: a shinyapps.io llega porque `.Renviron` se sube con la
   app. `.Renviron` no está en git, así que en Posit Cloud hay que definir la
-  variable en la configuración del contenido; sin ella, la pestaña Asistente no responde.
+  variable en la configuración del contenido; sin ella, la pestaña Asistente
+  muestra un aviso y no responde.
 - **Versión de DuckDB**: la app usa el paquete `duckdb` 1.5.0 (fijado en
   `renv.lock`). El snapshot actual usa el formato de almacenamiento `v1.0.0+`,
   que esa versión lee. Una versión nueva de DuckDB lee archivos viejos, pero

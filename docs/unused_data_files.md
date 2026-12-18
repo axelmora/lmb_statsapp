@@ -94,4 +94,4 @@ Las carpetas `data/raw/` y `data/processed/` están vacías.
 
 - `scripts/parity_v3_vs_gold.R` lee las copias v3 para comparar con Gold; si se borran, ese script deja de funcionar.
 - `daily_etl.R` (ETL v3) todavía genera varios de estos archivos (`hitting.rds`, `pitching.rds`, `game_logs.rds`, `lmb_att_24.rds`…). Los escribe en el directorio de trabajo, no en `data/cache/`; si ese ETL sigue corriendo y sus archivos se copian a `data/cache/`, volverán a aparecer.
-- `R/data_access.R` define `get_rag_embeddings()`, que busca `data/rag_embeddings.rds`; ese archivo no existe y el Asistente funciona sin él.
+- El Asistente ya no busca `data/rag_embeddings.rds` (nunca existió): el glosario va directo en su prompt. Ver `docs/chatbot_mejoras.md`.

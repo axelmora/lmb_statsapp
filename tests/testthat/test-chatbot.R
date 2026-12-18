@@ -1,5 +1,5 @@
-# Assistant: prompt context, sandbox, two-step reply and safe rendering.
-# OpenAI is never called: openai_chat() is mocked.
+# Assistant (ellmer + shinychat): prompt, sandbox, tools, memory trimming,
+# error messages and the module server. OpenAI is never called.
 
 chat_ds <- function() {
   list(
@@ -13,22 +13,16 @@ chat_ds <- function() {
   )
 }
 
-# Replaces openai_chat() in the global env (where setup.R sources the app)
-# for the calling test; local_mocked_bindings() needs a package.
-local_mock_chat <- function(fn, env = parent.frame()) {
-  old <- get("openai_chat", envir = globalenv())
-  assign("openai_chat", fn, envir = globalenv())
-  withr::defer(assign("openai_chat", old, envir = globalenv()), envir = env)
-}
+tool_value <- function(x) if (S7::S7_inherits(x, ellmer::ContentToolResult)) x@value else x
 
-test_that("the plan prompt carries season, Gold rules, team catalog and glossary", {
-  p <- chat_plan_prompt(chat_ds())
+test_that("the system prompt carries season, tools, Gold rules, team catalog and glossary", {
+  p <- chat_system_prompt(chat_ds())
   expect_match(p, "temporada 2024", fixed = TRUE)
+  expect_match(p, "`lideres`", fixed = TRUE)
   expect_match(p, "UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA", fixed = TRUE)
   expect_match(p, "team_id 434: Potros de Tijuana [TIJ] 2005-2006; Bravos de Leon [LEO] 2007-2013", fixed = TRUE)
   expect_match(p, "- wOBA: Weighted On-Base Average", fixed = TRUE)
   expect_match(p, "- hitting (4 filas): Year, PlayerId", fixed = TRUE)
-  expect_no_match(p, "CONTEXTO ADICIONAL")
 })
 
 test_that("the real team catalog lists reused abbreviations under their own team_id", {
@@ -40,6 +34,7 @@ test_that("the real team catalog lists reused abbreviations under their own team
 test_that("the sandbox runs typical dplyr code, assignments included", {
   sb <- make_sandbox_env(chat_ds())
   r <- safe_eval_code('
+    library(dplyr)
     tot <- hitting %>% filter(Year == "2024" & team_id %in% c(5010, 532)) %>%
       group_by(PlayerId, Name) %>% summarise(HR = sum(HR), equipos = n(), .groups = "drop")
     tot %>% arrange(desc(HR))', sb)
@@ -48,75 +43,94 @@ test_that("the sandbox runs typical dplyr code, assignments included", {
   expect_equal(nrow(safe_eval_code("hitting %>% filter(!is.na(HR), (HR > 12) | Name == 'Ana') %>% count(Year)", sb)), 2)
 })
 
-test_that("the sandbox has no way out", {
+test_that("the sandbox has no way out and stops slow code", {
   sb <- make_sandbox_env(chat_ds())
   expect_error(safe_eval_code('system("ls")', sb), "inseguro")
   expect_error(safe_eval_code("readLines('x')", sb), "could not find")
   expect_error(safe_eval_code("base::readLines('x')", sb), "could not find")
+  # R-level work (as in dplyr) checks the limit; Sys.sleep() on macOS does not.
+  slow <- make_sandbox_env(list(lento = function() { x <- 0; for (i in 1:5e8) x <- x + i; x }))
+  expect_error(safe_eval_code("lento()", slow, seconds = 0.5), "time limit")
 })
 
-test_that("code extraction and sanitizing keep multi-line pipes intact", {
-  txt <- "Claro:\n```r\nlibrary(dplyr)\nres <- hitting %>%\n  filter(Year == \"2024\")\nres\n```\nlisto"
-  code <- sanitize_code(extract_r_code(txt))
-  expect_equal(code, "res <- hitting %>%\n  filter(Year == \"2024\")\nres")
-  expect_null(extract_r_code("sin código"))
+test_that("tool results are capped markdown tables", {
+  df <- data.frame(Name = letters, HR = 1:26)
+  txt <- format_chat_result(df, max_rows = 5)
+  expect_match(txt, "|Name | HR|", fixed = TRUE)
+  expect_match(txt, "(26 filas en total; se muestran 5)", fixed = TRUE)
+  expect_equal(format_chat_result(df[0, ]), "(0 filas)")
 })
 
-test_that("data questions are answered from the executed result, in two steps", {
-  calls <- list()
-  replies <- c("```r\nhitting %>% filter(Year == \"2024\") %>% arrange(desc(HR)) %>% select(Name, HR) %>% head(1)\n```",
-               "El líder fue **Beto** con 20 HR.")
-  local_mock_chat(function(messages, ...) {
-    calls[[length(calls) + 1]] <<- messages
-    replies[[length(calls)]]
+test_that("tools answer from Gold with the app's own logic", {
+  tools <- chat_tools(get_chatbot_datasets())
+  tools <- setNames(tools, vapply(tools, function(t) t@name, character(1)))
+  expect_setequal(names(tools), c("consultar_datos", "lideres", "buscar_jugador", "carrera_jugador", "standings"))
+
+  hr <- tool_value(tools$lideres(tipo = "hitting", estadistica = "HR", temporada = "2024", n = 3))
+  ref <- get_leaders("hitting", "HR", "2024", n = 3)
+  expect_match(hr, ref$Name[1], fixed = TRUE)
+  expect_match(hr, "| HR|", fixed = TRUE)
+  expect_error(tools$lideres(tipo = "hitting", estadistica = "XYZ", temporada = "2024"), "Opciones: AVG")
+
+  who <- tool_value(tools$buscar_jugador(nombre = ref$Name[1]))
+  expect_match(who, as.character(ref$player_id[1]), fixed = TRUE)
+  car <- tool_value(tools$carrera_jugador(player_id = ref$player_id[1], tipo = "hitting"))
+  expect_match(car, "Years", fixed = TRUE)
+  expect_match(tool_value(tools$standings(temporada = "2025")), "div_rank", fixed = TRUE)
+  expect_match(tool_value(tools$consultar_datos(codigo = 'teams %>% filter(team_id == 5010) %>% select(full_name)')),
+               "Toros de Tijuana", fixed = TRUE)
+  expect_error(tools$consultar_datos(codigo = "hitting %>% filter(Yr == 1)"), "Yr")
+})
+
+test_that("memory is trimmed only at a user question, never inside a tool exchange", {
+  q <- function(x) ellmer::UserTurn(list(ellmer::ContentText(x)))
+  a <- function(x) ellmer::AssistantTurn(list(ellmer::ContentText(x)))
+  req <- ellmer::ContentToolRequest(id = "1", name = "lideres", arguments = list())
+  tool_req <- ellmer::AssistantTurn(list(req))
+  tool_res <- ellmer::UserTurn(list(ellmer::ContentToolResult(value = "x", request = req)))
+  turns <- list(q("1"), tool_req, tool_res, a("r1"), q("2"), a("r2"))
+
+  expect_length(chat_trim_turns(turns, max_turns = 10), 6)
+  kept <- chat_trim_turns(turns, max_turns = 4)       # cut would land on tool_res: move to q("2")
+  expect_length(kept, 2)
+  expect_equal(kept[[1]]@contents[[1]]@text, "2")
+})
+
+test_that("provider errors become clear Spanish messages", {
+  e <- function(m) simpleError(m)
+  expect_match(chat_error_message(e("Request errored (insufficient_quota)\nYou have no credits remaining.")), "no tiene créditos")
+  expect_match(chat_error_message(e("HTTP 401 Unauthorized. Incorrect API key provided")), "no es válida")
+  expect_match(chat_error_message(e("HTTP 429 Too Many Requests: rate_limit_exceeded")), "limitando")
+  expect_match(chat_error_message(e("algo raro")), "No pude obtener")
+})
+
+test_that("a failing stream ends with the Spanish message instead of an error", {
+  src <- coro::async_generator(function() {
+    coro::yield("Hola")
+    stop("Request errored (insufficient_quota)")
   })
-
-  r <- generate_llm_reply("¿Quién lideró en HR en 2024?", chat_ds())
-  expect_length(calls, 2)
-  expect_match(calls[[2]][[2]]$content, "Beto 20", fixed = TRUE)   # step 2 sees the real result
-  expect_equal(r$text, "El líder fue **Beto** con 20 HR.")
-  expect_match(r$table_text, "Beto")
-  expect_null(r$code)
+  out <- character()
+  done <- FALSE
+  coro::async(function() {
+    for (x in coro::await_each(chat_safe_stream(src()))) out <<- c(out, x)
+    done <<- TRUE
+  })()
+  while (!done) later::run_now(0.05)
+  expect_equal(out[1], "Hola")
+  expect_match(out[2], "no tiene créditos")
 })
 
-test_that("a failing query gets one fix attempt; code is shown only on request", {
-  replies <- c("```r\nhitting %>% filter(Yr == 2024)\n```",
-               "```r\nhitting %>% filter(Year == \"2023\") %>% select(Name, HR)\n```",
-               "Caro conectó 30.")
-  i <- 0
-  local_mock_chat(function(messages, ...) { i <<- i + 1; replies[[i]] })
-  r <- generate_llm_reply("muéstrame el código para los HR de 2023", chat_ds())
-  expect_equal(i, 3)
-  expect_match(r$text, "Caro conectó 30.\n\n```r\nhitting %>% filter(Year == \"2023\")", fixed = TRUE)
+test_that("greeting offers clickable suggestions, or explains a missing key", {
+  expect_match(chat_greeting_md(has_key = TRUE), '<span class="suggestion">¿Qué es wOBA?</span>', fixed = TRUE)
+  expect_match(chat_greeting_md(has_key = FALSE), "OPENAI_API_KEY", fixed = TRUE)
 })
 
-test_that("concept questions are answered directly, without running code", {
-  i <- 0
-  local_mock_chat(function(messages, ...) { i <<- i + 1; "wOBA pondera cada forma de llegar a base." })
-  r <- generate_llm_reply("¿Qué es wOBA?", chat_ds())
-  expect_equal(i, 1)
-  expect_null(r$table_text)
-})
-
-test_that("messages render markdown but never raw HTML", {
-  h <- as.character(chat_markdown_html(
-    "**hola** <script>alert(1)</script> <img src=x onerror=alert(1)> [a](javascript:alert(1)) [b](https://x.mx?a=1&b=2)\n\n```r\nx <- a && b\n```"))
-  expect_match(h, "<strong>hola</strong>", fixed = TRUE)
-  expect_no_match(h, "<script|<img")
-  expect_match(h, "&lt;script&gt;", fixed = TRUE)
-  expect_match(h, 'href="#"', fixed = TRUE)
-  expect_match(h, 'href="https://x.mx?a=1&amp;b=2"', fixed = TRUE)
-  expect_match(h, "x &lt;- a &amp;&amp; b", fixed = TRUE)
-
-  user <- as.character(chat_bubble(list(role = "user", text = "<b>yo</b>")))
-  expect_match(user, "&lt;b&gt;yo&lt;/b&gt;", fixed = TRUE)
-  tbl <- as.character(chat_bubble(list(role = "assistant", text = "<i>x</i>", kind = "table")))
-  expect_match(tbl, "<pre>&lt;i&gt;x&lt;/i&gt;</pre>", fixed = TRUE)
-})
-
-test_that("OpenAI errors become clear Spanish messages", {
-  quota <- '{"error":{"type":"insufficient_quota","code":"credit_balance_exhausted"}}'
-  expect_match(openai_error_message(429, quota), "no tiene créditos")
-  expect_match(openai_error_message(429, '{"error":{"type":"requests","code":"rate_limit_exceeded"}}'), "limitando")
-  expect_match(openai_error_message(401, "{}"), "no es válida")
+test_that("without an API key the module answers locally and never builds a client", {
+  withr::local_envvar(OPENAI_API_KEY = "")
+  testServer(chatbotServer, args = list(datasets = chat_ds()), {
+    session$setInputs(chat_user_input = "hola")
+    expect_null(client)
+    expect_equal(asked(), 0L)
+    session$setInputs(clear = 1)
+  })
 })
