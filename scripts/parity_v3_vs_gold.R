@@ -323,6 +323,28 @@ add("- Filas con `Name` numérico (sin nombre en `dim_player`): pitcheo **",
     sum(!is.na(suppressWarnings(as.integer(pg$Name)))), "**, bateo **",
     sum(!is.na(suppressWarnings(as.integer(hg$Name)))), "**.")
 add("- Filas de pitcheo con `GP = 0`: **", sum(pg$GP == 0), "**.")
+
+# Internal consistency: team totals must equal the sum of their players
+cons_stats <- c("PA", "H", "HR", "BB", "K", "GO", "AO")
+cons <- db_get(sprintf("
+  WITH p AS (SELECT Year AS season, %s FROM gold.player_hitting GROUP BY 1),
+       t AS (SELECT Season AS season, %s FROM gold.team_hitting GROUP BY 1)
+  SELECT season, %s FROM p JOIN t USING (season) ORDER BY season",
+  paste(sprintf('sum("%s") AS "%s"', cons_stats, cons_stats), collapse = ", "),
+  paste(sprintf('sum("%s") AS "%s"', cons_stats, cons_stats), collapse = ", "),
+  paste(sprintf('t."%s" - p."%s" AS "Δ%s"', cons_stats, cons_stats, cons_stats), collapse = ", ")))
+cons_bad <- cons_stats[vapply(cons_stats, function(x) any(cons[[paste0("Δ", x)]] != 0), TRUE)]
+add("- Consistencia interna de bateo (`team_hitting` − suma de `player_hitting` por temporada): ",
+    if (length(cons_bad)) paste0("**difieren ", paste(cons_bad, collapse = ", "), "**. Lista: [`",
+                                  write_diffs(cons, "internal_team_vs_players.csv"),
+                                  "`](parity/internal_team_vs_players.csv).")
+    else paste0("**cuadran** ", paste(cons_stats, collapse = ", "), " en todas las temporadas."))
+if (length(cons_bad)) add("\n", md_table(cons[, c("season", paste0("Δ", cons_bad))], 0))
+missing_team_seasons <- setdiff(unique(hg$Year), db_get("SELECT DISTINCT Season FROM gold.team_hitting")$Season)
+if (length(missing_team_seasons)) {
+  add("- Temporadas con jugadores pero sin filas en las tablas de equipo: **",
+      paste(sort(missing_team_seasons), collapse = ", "), "** (no entran en la revisión anterior).")
+}
 add("")
 
 # ---- Summary (placed after the header) ----------------------------------------------
@@ -391,6 +413,12 @@ ao_season <- tapply(hd$diff[hd$stat == "AO"], hd$Year[hd$stat == "AO"], sum)
 ao_txt <- if (length(ao_season)) paste0(" AO de Gold es ", if (all(ao_season < 0)) "menor" else "distinto",
   " en ", length(ao_season), " temporadas (", round(min(abs(ao_season))), " a ", round(max(abs(ao_season))),
   " por temporada).") else ""
+inc_txt <- if (length(cons_bad)) {
+  r <- lapply(cons_bad, function(x) range(cons[[paste0("Δ", x)]]))
+  paste0(" **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en ",
+         paste(vapply(seq_along(cons_bad), function(k) paste0(cons_bad[k], " (", r[[k]][1], " a ", r[[k]][2], ")"), ""),
+               collapse = ", "), " por temporada; ver sección 7.")
+} else ""
 go_txt <- paste0("**GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = ", fmt_n(go19_v3),
   " para toda la liga (dato roto en origen). ",
   if (go_consistent) paste0("Gold lo corrige tanto en `player_hitting` (", fmt_n(go19$player_go),
@@ -441,6 +469,7 @@ guts_txt <- paste0("**Constantes (Guts)**: Gold usa pesos lineales distintos (w2
 names_missing <- sum(!is.na(suppressWarnings(as.integer(pg$Name)))) + sum(!is.na(suppressWarnings(as.integer(hg$Name))))
 etl <- c(
   if (!go_consistent) "GO de 2019 en `team_hitting` (4)",
+  if (length(cons_bad)) paste0(paste(cons_bad, collapse = "/"), " de `team_hitting` no cuadra con sus jugadores (4)"),
   if (nrow(an_p) > 0) "decisiones acreditadas a equipos (5)",
   if (ci$different > 0) "CI de receptores (6)",
   "filas de DH que solo están en v3 (6)",
@@ -459,7 +488,7 @@ summary_md <- c(
          "pitcheo ", pct(r_pit), "%. Totales de liga: en bateo difieren ", length(yh), " temporadas (",
          paste(yh, collapse = ", "), "; suma absoluta ", lt_h_diff, ")", " y en pitcheo ", length(yp),
          " (suma absoluta ", lt_p_diff, ").", biggest(lt_h_d)),
-  paste0("4. ", go_txt, ao_txt),
+  paste0("4. ", go_txt, ao_txt, inc_txt),
   paste0("5. ", dec_txt),
   paste0("6. ", fld_txt),
   paste0("7. ", adv_txt),

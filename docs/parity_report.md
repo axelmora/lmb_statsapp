@@ -1,7 +1,7 @@
 # Reporte de paridad: v3 vs Gold
 
-Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 17:02.
-Gold: modelo **v4.2**, calculado 2026-12-18 00:56:35, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
+Generado por `scripts/parity_v3_vs_gold.R` el 2026-12-17 17:44.
+Gold: modelo **v4.2**, calculado 2026-12-18 01:29:34, datos al **2026-08-06**. v3: archivos `.rds` de `data/cache/`.
 
 Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las métricas avanzadas pueden diferir por la nueva metodología; se reporta magnitud y casos extremos. No se ajustó ningún valor ni tolerancia.
 
@@ -9,16 +9,16 @@ Reglas: los conteos deben ser iguales y aquí se lista toda diferencia. Las mét
 
 ## Resumen
 
-1. **Tablas de equipo: conteos casi idénticos.** `team_hitting` difiere en GO, AO; `team_pitching` difiere en GO, AO; `team_fielding` idéntica. En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4); AO es menor en Gold en 20 temporadas (29 a 99 por temporada). Tasas (AVG, OBP, SLG, ERA, WHIP) iguales; por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
+1. **Tablas de equipo: conteos casi idénticos.** `team_hitting` difiere en GO; `team_pitching` difiere en GO, AO; `team_fielding` idéntica. En `team_hitting`, GO difiere en 13 temporadas; el 99% del volumen es 2019 (punto 4). Tasas (AVG, OBP, SLG, ERA, WHIP) iguales; por las constantes nuevas, wRAA y wRC difieren hasta 4.4 y 5.0 carreras, y FIP hasta 0.03.
 2. **Posiciones 2026 y marcadores iguales; asistencia casi igual.** Diferencias: "Home Openings" (v3 no coincide con juegos en casa ni con juegos con asistencia), promedio de asistencia como visitante en 8 equipos, 3 totales con diferencia de 2 aficionados o menos, y 14 juegos que v3 repite con otra fecha.
 3. **Conteos por jugador: casi iguales pero no idénticos.** Bateo 98.48% de celdas iguales, pitcheo 99.57%. Totales de liga: en bateo difieren 5 temporadas (2007, 2016, 2017, 2018.1, 2021; suma absoluta 44) y en pitcheo 10 (suma absoluta 47). La mayor diferencia: 2016 (PA −11).
-4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (31 a 99 por temporada).
-5. **Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: W en 3 filas, L en 3 filas, SV en 0 filas, SVO en 2 filas.
+4. **GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = 160 para toda la liga (dato roto en origen). Gold lo corrige tanto en `player_hitting` (18,129) como en `team_hitting` (18,129). AO de Gold es menor en 22 temporadas (31 a 99 por temporada). **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en PA (0 a 11), H (0 a 5), HR (0 a 1), BB (0 a 1), K (0 a 3), AO (29 a 99) por temporada; ver sección 7.
+5. **Decisiones de pitcheo**: ya no hay filas cuyo `PlayerId` sea un `team_id`. Quedan diferencias menores: W en 2 filas, L en 2 filas, SV en 0 filas, SVO en 2 filas.
 6. **Fildeo**: v3 tiene 4,431 filas de DH que Gold no incluye. CS/SB/PB/PK/CI vienen vacíos en v3 para no receptores (`na_vs_value`). CI coincide (231 en ambos). GS difiere en 2,172 filas.
 7. **Métricas avanzadas** (jugadores con un solo equipo): wOBA y wRC+ con p95 de 0.001 y 1; mWAR de bateo con p95 0.4 y máximo 1.2 (PosAdj y TZR con correlación 0.85 y 0.89). En pitcheo, mWAR con máximo 0.10; FIP llega a 223.99 de diferencia solo en relevistas con pocos outs (con ≥ 50 IP el máximo es 0.11).
 8. **Constantes (Guts)**: Gold usa pesos lineales distintos (w2B +0.14 a +0.20, wHR −0.14 a −0.09, wOBAScale −0.09 a −0.06). No es error de paridad; es la metodología v4. Park factors: 74 de 110 iguales, máximo 51.
 
-Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL: filas de DH que solo están en v3 (6); 2 filas sin nombre en `dim_player` (sección 7).
+Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL: PA/H/HR/BB/K/AO de `team_hitting` no cuadra con sus jugadores (4); filas de DH que solo están en v3 (6); 2 filas sin nombre en `dim_player` (sección 7).
 
 ## 1. Bateo por jugador
 
@@ -129,7 +129,7 @@ Casos extremos con PA ≥ 200:
 ### 2.1 Conteos por jugador-temporada
 
 - Filas emparejadas: **8,497**. Solo en v3: **3**. Solo en Gold: **3**.
-- Filas con al menos una diferencia: **812**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
+- Filas con al menos una diferencia: **806**. Lista completa: [`parity/pitching_counts.csv`](parity/pitching_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
@@ -151,14 +151,14 @@ Casos extremos con PA ≥ 200:
 | HBP | 8,494 | 3 | 0 | 17,434 | 17,435 | 3 |
 | WP | 8,495 | 2 | 0 | 21,935 | 21,933 | 2 |
 | BK | 8,496 | 1 | 0 | 1,781 | 1,782 | 1 |
-| W | 8,494 | 3 | 0 | 17,916 | 17,915 | 3 |
-| L | 8,494 | 3 | 0 | 17,915 | 17,914 | 3 |
+| W | 8,495 | 2 | 0 | 17,916 | 17,914 | 2 |
+| L | 8,495 | 2 | 0 | 17,915 | 17,913 | 2 |
 | SV | 8,497 | 0 | 0 | 8,134 | 8,134 | 0 |
 | SVO | 8,495 | 2 | 0 | 13,936 | 13,938 | 2 |
-| HLD | 8,493 | 4 | 0 | 18,459 | 18,465 | 6 |
+| HLD | 8,495 | 2 | 0 | 18,459 | 18,461 | 2 |
 | BS | 8,495 | 2 | 0 | 5,802 | 5,804 | 2 |
-| CG | 8,495 | 2 | 0 | 703 | 705 | 2 |
-| SHO | 8,495 | 2 | 0 | 224 | 226 | 2 |
+| CG | 8,497 | 0 | 0 | 703 | 703 | 0 |
+| SHO | 8,497 | 0 | 0 | 224 | 224 | 0 |
 | NP | 8,359 | 138 | 0 | 4,837,346 | 4,838,455 | 1,295 |
 | GO | 7,937 | 560 | 0 | 344,941 | 362,730 | 18,179 |
 | AO | 8,469 | 28 | 0 | 310,156 | 310,151 | 31 |
@@ -351,7 +351,7 @@ Pitcheo (Gold − v3, suma de jugadores):
 ### 5.1 team_hitting: conteos por equipo-temporada
 
 - Filas emparejadas: **336**. Solo en v3: **0**. Solo en Gold: **0**.
-- Filas con al menos una diferencia: **325**. Lista completa: [`parity/team_hitting_counts.csv`](parity/team_hitting_counts.csv).
+- Filas con al menos una diferencia: **81**. Lista completa: [`parity/team_hitting_counts.csv`](parity/team_hitting_counts.csv).
 
 `different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.
 
@@ -377,7 +377,7 @@ Pitcheo (Gold − v3, suma de jugadores):
 | TB | 336 | 0 | 0 | 510,127 | 510,127 | 0 |
 | LOB | 336 | 0 | 0 | 252,524 | 252,524 | 0 |
 | GO | 255 | 81 | 0 | 326,827 | 344,633 | 18,142 |
-| AO | 14 | 322 | 0 | 294,526 | 293,108 | 1,486 |
+| AO | 336 | 0 | 0 | 294,526 | 294,526 | 0 |
 | 1B | 336 | 0 | 0 | 241,384 | 241,384 | 0 |
 
 Tasas y métricas avanzadas (Gold − v3):
@@ -599,7 +599,33 @@ Juegos repetidos en v3 (Gold tiene uno por game_id):
 ## 7. Anomalías de Gold detectadas
 
 - Filas de `player_pitching` cuyo `PlayerId` es un `team_id` (decisiones acreditadas a un equipo): **0**; en `player_hitting`: **0**. Lista: [`parity/anomaly_team_id_rows.csv`](parity/anomaly_team_id_rows.csv).
-  Esas filas suman W = 0, L = 0, SV = 0. Con ellas, W total de Gold = 17915 (v3: 17916); sin ellas, 17915.
+  Esas filas suman W = 0, L = 0, SV = 0. Con ellas, W total de Gold = 17914 (v3: 17916); sin ellas, 17914.
 - Filas con `Name` numérico (sin nombre en `dim_player`): pitcheo **1**, bateo **1**.
 - Filas de pitcheo con `GP = 0`: **4**.
+- Consistencia interna de bateo (`team_hitting` − suma de `player_hitting` por temporada): **difieren PA, H, HR, BB, K, AO**. Lista: [`parity/internal_team_vs_players.csv`](parity/internal_team_vs_players.csv).
+
+| season | ΔPA | ΔH | ΔHR | ΔBB | ΔK | ΔAO |
+|---|---|---|---|---|---|---|
+| 2005 | 0 | 0 | 0 | 0 | 0 | 45 |
+| 2006 | 0 | 0 | 0 | 0 | 0 | 80 |
+| 2007 | 1 | 0 | 0 | 0 | 0 | 70 |
+| 2008 | 0 | 0 | 0 | 0 | 0 | 87 |
+| 2009 | 0 | 0 | 0 | 0 | 0 | 75 |
+| 2010 | 0 | 0 | 0 | 0 | 0 | 85 |
+| 2011 | 0 | 0 | 0 | 0 | 0 | 46 |
+| 2012 | 0 | 0 | 0 | 0 | 0 | 92 |
+| 2013 | 0 | 0 | 0 | 0 | 0 | 77 |
+| 2014 | 0 | 0 | 0 | 0 | 0 | 81 |
+| 2015 | 0 | 0 | 0 | 0 | 0 | 75 |
+| 2016 | 11 | 5 | 1 | 1 | 3 | 29 |
+| 2017 | 2 | 1 | 0 | 0 | 1 | 52 |
+| 2019 | 0 | 0 | 0 | 0 | 0 | 60 |
+| 2021 | 0 | 0 | 0 | 0 | 1 | 47 |
+| 2022 | 0 | 0 | 0 | 0 | 0 | 99 |
+| 2023 | 0 | 0 | 0 | 0 | 0 | 77 |
+| 2024 | 0 | 0 | 0 | 0 | 0 | 82 |
+| 2025 | 0 | 0 | 0 | 0 | 0 | 84 |
+| 2026 | 0 | 0 | 0 | 0 | 0 | 75 |
+
+- Temporadas con jugadores pero sin filas en las tablas de equipo: **2018.1, 2018.2** (no entran en la revisión anterior).
 

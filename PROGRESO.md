@@ -160,7 +160,7 @@ siguiente lo reemplaza por el hash.
 - Archivos: `README.md`, `CLAUDE.md`, `PROGRESO.md`
 
 
-**6.4 Reporte de paridad con el snapshot nuevo** (este commit)
+**6.4 Reporte de paridad con el snapshot nuevo** (`9106df5`)
 - Snapshot actualizado por el dueño: misma fecha de datos (06/08/2026) y modelo v4.2, recalculado el 18/12/2026 00:56. Pasa `validate_gold()` y las 236 pruebas.
 - `docs/parity_report.md` y `docs/parity/*.csv` regenerados. Gold corrigió:
   - **GO de 2019** ahora es consistente: 18,129 tanto en `player_hitting` como en `team_hitting`.
@@ -172,6 +172,15 @@ siguiente lo reemplaza por el hash.
 - Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `docs/parity/*.csv` (dos nuevos: `team_hitting_counts.csv` y `team_pitching_counts.csv`), `PROGRESO.md`
 - No incluidos en este commit: `data/lmb_gold.duckdb` (el snapshot nuevo) y `manifest.json`, que hay que regenerar para que su suma de verificación coincida con el snapshot nuevo.
 
+
+**6.5 Reporte de paridad con el snapshot del 18/12 01:29** (este commit)
+- Snapshot actualizado otra vez por el dueño: misma fecha de datos y modelo, recalculado el 18/12/2026 01:29. Pasa `validate_gold()` y las 236 pruebas.
+- Mejoras frente al snapshot de las 00:56: AO de `team_hitting` igual a v3 en los 336 equipos; W y L difieren en 2 filas (antes 3); HLD en 2 (antes 4); CG y SHO ya coinciden.
+- **Inconsistencia interna de Gold**: el AO de `team_hitting` no cuadra con la suma de sus jugadores (29 a 99 de más por temporada, en todas las temporadas). Ya estaba en el snapshot original (`a5f51d4`), el de las 00:56 la había corregido y este la vuelve a traer. También hay diferencias pequeñas de PA, H, HR, BB y K en 2007, 2016, 2017 y 2021, que ya estaban en el snapshot original.
+- `scripts/parity_v3_vs_gold.R` ahora revisa la consistencia interna (`team_hitting` contra la suma de `player_hitting`) en la sección 7, y lo incluye en el resumen y en los puntos para el ETL. También avisa que `team_hitting` no tiene 2018.1 ni 2018.2; v3 tampoco los tenía.
+- Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `docs/parity/*.csv` (nuevo: `internal_team_vs_players.csv`), `PROGRESO.md`
+- Sin commit: `data/lmb_gold.duckdb` y `manifest.json`, igual que en 6.4.
+
 ---
 
 ## Pendiente (decisiones del dueño)
@@ -182,7 +191,7 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Crecimiento del repositorio**: cada snapshot nuevo suma unos 65 MB al historial de git, y GitHub rechaza archivos de más de 100 MB. Si el snapshot crece o se actualiza seguido, conviene Git LFS o alojarlo fuera (`LMB_GOLD_PATH` permite apuntar a otra ruta).
 - **`OPENAI_API_KEY` en Posit Cloud**: hay que definirla en la configuración del contenido, porque `.Renviron` no está en git.
 - **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
-- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): 4,431 filas de fildeo como DH que solo están en v3; 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada); `team_hitting` sin 2018.1 ni 2018.2; 4,431 filas de fildeo como DH que solo están en v3; 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.
