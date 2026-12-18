@@ -905,6 +905,18 @@ get_rag_embeddings <- function() {
   readRDS(path)
 }
 
+# Every name/abbreviation each franchise used, with its years. Abbreviations
+# are reused across franchises (TIJ, LAR, VER), so the assistant filters by
+# team_id and uses this to resolve what the user typed.
+get_team_catalog <- function() {
+  db_get("
+    SELECT team_id, full_name, abbreviation,
+           min(year) AS first_year, max(year) AS last_year
+    FROM gold.dim_team
+    GROUP BY team_id, full_name, abbreviation
+    ORDER BY team_id, first_year")
+}
+
 # Tables exposed to the chat assistant. Game logs are limited to the most
 # recent season to keep the prompt context small (as in v3).
 get_chatbot_datasets <- function() {
@@ -919,7 +931,8 @@ get_chatbot_datasets <- function() {
     team_fielding = get_team_fielding(),
     rosters       = get_rosters(),
     trans         = get_transactions(),
-    game_logs     = get_game_logs(cur)
+    game_logs     = get_game_logs(cur),
+    teams         = get_team_catalog()
   )
   .lmb_db$chat
 }

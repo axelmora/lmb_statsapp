@@ -189,6 +189,10 @@ a.lmb-tile:hover { transform: translateY(-2px); border-color: var(--lmb-accent);
 }
 .lmb-bubble.user { background: var(--lmb-primary); color: var(--lmb-surface); margin-left: auto; border-bottom-right-radius: 0.3rem; }
 .lmb-bubble.assistant { background: var(--lmb-header-bg); border: 1px solid var(--lmb-border); margin-right: auto; border-bottom-left-radius: 0.3rem; }
+.lmb-bubble.md { white-space: normal; }
+.lmb-bubble.md > :last-child { margin-bottom: 0; }
+.lmb-bubble.md p, .lmb-bubble.md ul, .lmb-bubble.md ol { margin-bottom: 0.4rem; }
+.lmb-bubble pre { margin: 0; white-space: pre; overflow-x: auto; font-size: 0.8rem; }
 .lmb-chat-suggest { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
 .lmb-chat-input { display: flex; gap: 0.6rem; align-items: flex-end; }
 .lmb-chat-input .form-group { flex: 1; margin-bottom: 0; }

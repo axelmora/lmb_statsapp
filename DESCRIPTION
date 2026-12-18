@@ -28,7 +28,7 @@ Imports:
     duckdb,
     jsonlite,
     httr2,
-    glue,
+    commonmark,
     quarto,
     knitr,
     rmarkdown,
