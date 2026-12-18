@@ -3996,7 +3996,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "b06a03ace36ac105fe099ec00d51e057"
+      "checksum": "b5094c42bc0e87752597a3fe49f252c6"
     },
     "app.R": {
       "checksum": "67d7903824cfc1dbe1fd8a786fa29b46"
@@ -4005,7 +4005,7 @@
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "f1f75a3968e4f6e2fccf0499633e371f"
+      "checksum": "be317a147c60e2b4073600b02d9596bd"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4218,22 +4218,22 @@
       "checksum": "af5fc0eba17ac1f92763bd6fce8080ee"
     },
     "data/lmb_gold.duckdb": {
-      "checksum": "1c802c34ca7feac63620b8409287f834"
+      "checksum": "f43bd1067cb40aadcd5b4a53e74a1972"
     },
     "data/static/venue_capacity.csv": {
       "checksum": "2d02bf5ecdfba45d80513c09ae21ef41"
     },
     "DESCRIPTION": {
-      "checksum": "a9cf9e207d8844974a665fce64a664e7"
+      "checksum": "1fc26b5a7b76b91ce1eb214dc6bf4b90"
     },
     "migration_ui_enhancements.md": {
       "checksum": "901514ec50ada15477217d77dd0503f9"
     },
     "PROGRESO.md": {
-      "checksum": "db5a3b69061b34d0bea0b22aedf43bb9"
+      "checksum": "4908d30ef798a8441bf55ed60f15bcad"
     },
     "R/data_access.R": {
-      "checksum": "fb11641b9a8ae2d6b15f5c27af10d06d"
+      "checksum": "f07900dc3d0da3a6441d3200d7e4f054"
     },
     "R/helpers/format.R": {
       "checksum": "6f39e1939ecd711aa502a873179173ae"
@@ -4260,7 +4260,7 @@
       "checksum": "a912b3711356ea3e2043e0042ab74909"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "bd9413f871fe39868be4a1d5f22db72a"
+      "checksum": "a4f9d8d5b8c8e2447e71db087efec643"
     },
     "R/modules/mod_player_filters.R": {
       "checksum": "f07ee33f47681e5eaad5ebf44f12229a"
@@ -4392,7 +4392,7 @@
       "checksum": "944ee821aae61634f1d0c0e03b1cdeb9"
     },
     "www/lmb.css": {
-      "checksum": "5e38580090014140bf19e9cc3042895b"
+      "checksum": "6664f3d9fed3451112eb65a26c2159b5"
     }
   },
   "users": null
