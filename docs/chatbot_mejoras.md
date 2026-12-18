@@ -155,7 +155,7 @@ El asistente no respondía: la cuenta de OpenAI se quedó sin créditos
 - Hallazgo en Gold: Saraperos de Saltillo usa `SLW` en 2026 y `SLT` antes
   (mismo `team_id` 502). No afecta al asistente porque filtra por `team_id`.
 
-**2026-12-18. Bloque 2 completo y resto de 3, 4, 5 y 6** (este commit)
+**2026-12-18. Bloque 2 completo y resto de 3, 4, 5 y 6** (`f5a7d6d`)
 - `R/modules/mod_chatbot.R` (reescrito sobre ellmer + shinychat),
   `R/data_access.R` (sin `get_rag_embeddings()`), `www/lmb.css`,
   `DESCRIPTION`, `renv.lock`, `manifest.json`, `tests/testthat/test-chatbot.R`,
