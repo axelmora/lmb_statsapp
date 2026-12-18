@@ -1,4 +1,4 @@
-"Year","PlayerId","Name","Team","GP","Outs"
-"2007",468372,"Edgar Ahumada","SLT",0,0
-"2007",524169,"Oscar Lemus","MTY",0,0
-"2012",529900,NA,"TAB",2,5
+"Year","PlayerId","estado","catalog_id","ref","nota","Name","Team","GP","Outs"
+"2007",468372,"esperado","P-P1V","P1","Sin participación ni decisión: Gold no crea la fila.","Edgar Ahumada","SLT",0,0
+"2007",524169,"esperado","P-P1V","P1","Sin participación ni decisión: Gold no crea la fila.","Oscar Lemus","MTY",0,0
+"2012",529900,"esperado","P-T1V","T1","Alias de 477442: Gold lo fusiona con el ID real.",NA,"TAB",2,5

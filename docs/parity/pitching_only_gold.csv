@@ -1,4 +1,4 @@
-"Year","PlayerId","Name","Team","GP","Outs","W","L","SV"
-"2005",447520,"Matthew Hammond","TIJ",0,0,0,1,0
-"2005",484396,"484396","VAQ",0,0,0,0,0
-"2025",477555,"Erick Rodriguez","MTY",0,0,0,0,0
+"Year","PlayerId","estado","catalog_id","ref","nota","Name","Team","GP","Outs","W","L","SV"
+"2005",447520,"esperado","P-P1G","P1","Sin participación pero con decisión (L o HLD): Gold conserva la fila.","Matthew Hammond","TIJ",0,0,0,1,0
+"2005",484396,"esperado","P-P1G","P1","Sin participación pero con decisión (L o HLD): Gold conserva la fila.","484396","VAQ",0,0,0,0,0
+"2025",477555,"esperado","P-P1G","P1","Sin participación pero con decisión (L o HLD): Gold conserva la fila.","Erick Rodriguez","MTY",0,0,0,0,0

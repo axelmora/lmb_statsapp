@@ -1,1 +1,128 @@
 "Season","Team","GP","metric","v3","gold","diff"
+"2007","Sultanes de Monterrey",107,"F%",0.977,0.978,0.001
+"2008","Sultanes de Monterrey",110,"F%",0.981,0.982,0.001
+"2009","Tigres de Quintana Roo",107,"F%",0.98,0.979,-0.001
+"2009","Broncos de Reynosa",107,"F%",0.975,0.974,-0.001
+"2010","Leones de Yucatan",104,"F%",0.981,0.98,-0.001
+"2012","Delfines de Ciudad del Carmen",111,"F%",0.968,0.969,0.001
+"2013","Petroleros de Minatitlan",108,"F%",0.972,0.971,-0.001
+"2014","Delfines de Ciudad del Carmen",111,"F%",0.977,0.978,0.001
+"2016","Saraperos de Saltillo",111,"F%",0.98,0.979,-0.001
+"2016","Olmecas de Tabasco",111,"F%",0.975,0.976,0.001
+"2019","Sultanes de Monterrey",118,"F%",0.981,0.98,-0.001
+"2019","Saraperos de Saltillo",119,"F%",0.977,0.978,0.001
+"2019","Bravos de Leon",117,"F%",0.977,0.976,-0.001
+"2024","Conspiradores de Queretaro",89,"F%",0.972,0.973,0.001
+"2026","Dorados de Chihuahua",93,"F%",0.973,0.974,0.001
+"2005","Diablos Rojos del Mexico",107,"RF/9",4.4,4.41,0.00999999999999979
+"2005","Sultanes de Monterrey",106,"RF/9",4.25,4.24,-0.00999999999999979
+"2005","Vaqueros Laguna",109,"RF/9",4.18,4.2,0.0200000000000005
+"2005","Piratas de Campeche",105,"RF/9",4.28,4.29,0.00999999999999979
+"2005","Langosteros de Cancun",108,"RF/9",4.2,4.21,0.00999999999999979
+"2005","Tuneros de San Luis",108,"RF/9",4.25,4.27,0.0199999999999996
+"2005","Rojos del Aguila de Veracruz",109,"RF/9",4.26,4.31,0.0499999999999998
+"2006","Diablos Rojos del Mexico",107,"RF/9",4.36,4.39,0.0299999999999994
+"2006","Sultanes de Monterrey",109,"RF/9",4.29,4.32,0.0300000000000002
+"2006","Pericos de Puebla",108,"RF/9",4.38,4.43,0.0499999999999998
+"2006","Cafeteros de Cordoba",109,"RF/9",4.33,4.34,0.00999999999999979
+"2006","Piratas de Campeche",108,"RF/9",4.2,4.22,0.0199999999999996
+"2006","Acereros de Monclova",108,"RF/9",4.27,4.28,0.0100000000000007
+"2006","Rojos del Aguila de Veracruz",107,"RF/9",4.23,4.25,0.0199999999999996
+"2006","Saraperos de Saltillo",107,"RF/9",4.27,4.28,0.0100000000000007
+"2006","Tuneros de San Luis",110,"RF/9",4.25,4.26,0.00999999999999979
+"2006","Rieleros de Aguascalientes",108,"RF/9",4.37,4.38,0.00999999999999979
+"2007","Diablos Rojos del Mexico",110,"RF/9",4.4,4.42,0.0199999999999996
+"2007","Tigres de Quintana Roo",110,"RF/9",4.34,4.35,0.00999999999999979
+"2007","Pericos de Puebla",110,"RF/9",4.43,4.44,0.0100000000000007
+"2007","Saraperos de Saltillo",108,"RF/9",4.27,4.28,0.0100000000000007
+"2007","Leones de Yucatan",110,"RF/9",4.2,4.21,0.00999999999999979
+"2007","Sultanes de Monterrey",107,"RF/9",4.33,4.35,0.0199999999999996
+"2007","Rieleros de Aguascalientes",107,"RF/9",4.35,4.38,0.0300000000000002
+"2007","Rojos del Aguila de Veracruz",110,"RF/9",4.27,4.29,0.0200000000000005
+"2007","Guerreros de Oaxaca",109,"RF/9",4.38,4.43,0.0499999999999998
+"2007","Acereros del Norte",109,"RF/9",4.16,4.24,0.0800000000000001
+"2007","Dorados de Chihuahua",108,"RF/9",4.28,4.29,0.00999999999999979
+"2007","Potros de Tijuana",107,"RF/9",4.19,4.22,0.0299999999999994
+"2007","Petroleros de Minatitlan",110,"RF/9",4.24,4.25,0.00999999999999979
+"2008","Tigres de Quintana Roo",109,"RF/9",4.32,4.34,0.0199999999999996
+"2008","Sultanes de Monterrey",110,"RF/9",4.39,4.4,0.0100000000000007
+"2008","Leones de Yucatan",108,"RF/9",4.27,4.28,0.0100000000000007
+"2008","Acereros del Norte",109,"RF/9",4.28,4.32,0.04
+"2008","Tecolotes de Nuevo Laredo",109,"RF/9",4.34,4.35,0.00999999999999979
+"2008","Rojos del Aguila de Veracruz",110,"RF/9",4.37,4.38,0.00999999999999979
+"2008","Diablos Rojos del Mexico",105,"RF/9",4.42,4.43,0.00999999999999979
+"2008","Dorados de Chihuahua",108,"RF/9",4.35,4.37,0.0200000000000005
+"2008","Piratas de Campeche",107,"RF/9",4.28,4.29,0.00999999999999979
+"2008","Vaqueros Laguna",110,"RF/9",4.27,4.31,0.04
+"2008","Petroleros de Minatitlan",108,"RF/9",4.29,4.3,0.00999999999999979
+"2008","Guerreros de Oaxaca",105,"RF/9",4.35,4.39,0.04
+"2008","Pericos de Puebla",108,"RF/9",4.44,4.45,0.00999999999999979
+"2008","Potros de Tijuana",107,"RF/9",4.26,4.28,0.0200000000000005
+"2008","Saraperos de Saltillo",108,"RF/9",4.3,4.32,0.0200000000000005
+"2009","Diablos Rojos del Mexico",106,"RF/9",4.34,4.35,0.00999999999999979
+"2009","Pericos de Puebla",107,"RF/9",4.54,4.56,0.0199999999999996
+"2009","Rojos del Aguila de Veracruz",107,"RF/9",4.28,4.3,0.0199999999999996
+"2009","Tigres de Quintana Roo",107,"RF/9",4.38,4.41,0.0300000000000002
+"2009","Vaqueros Laguna",106,"RF/9",4.41,4.43,0.0199999999999996
+"2009","Olmecas de Tabasco",105,"RF/9",4.34,4.36,0.0200000000000005
+"2009","Broncos de Reynosa",107,"RF/9",4.31,4.32,0.0100000000000007
+"2009","Dorados de Chihuahua",107,"RF/9",4.34,4.35,0.00999999999999979
+"2009","Guerreros de Oaxaca",106,"RF/9",4.34,4.44,0.100000000000001
+"2009","Saraperos de Saltillo",107,"RF/9",4.35,4.36,0.0100000000000007
+"2009","Petroleros de Minatitlan",107,"RF/9",4.29,4.3,0.00999999999999979
+"2010","Olmecas de Tabasco",107,"RF/9",4.26,4.28,0.0200000000000005
+"2010","Acereros del Norte",105,"RF/9",4.24,4.26,0.0199999999999996
+"2010","Diablos Rojos del Mexico",104,"RF/9",4.34,4.35,0.00999999999999979
+"2010","Leones de Yucatan",104,"RF/9",4.28,4.3,0.0199999999999996
+"2010","Pericos de Puebla",105,"RF/9",4.4,4.41,0.00999999999999979
+"2010","Piratas de Campeche",103,"RF/9",4.29,4.3,0.00999999999999979
+"2010","Broncos de Reynosa",107,"RF/9",4.25,4.28,0.0300000000000002
+"2010","Petroleros de Minatitlan",104,"RF/9",4.24,4.27,0.0299999999999994
+"2010","Rojos del Aguila de Veracruz",105,"RF/9",4.35,4.36,0.0100000000000007
+"2010","Guerreros de Oaxaca",105,"RF/9",4.35,4.44,0.0900000000000007
+"2010","Tigres de Quintana Roo",103,"RF/9",4.33,4.34,0.00999999999999979
+"2011","Piratas de Campeche",100,"RF/9",4.19,4.22,0.0299999999999994
+"2011","Olmecas de Tabasco",105,"RF/9",4.29,4.3,0.00999999999999979
+"2011","Pericos de Puebla",106,"RF/9",4.35,4.39,0.04
+"2011","Petroleros de Minatitlan",104,"RF/9",4.32,4.34,0.0199999999999996
+"2011","Broncos de Reynosa",104,"RF/9",4.21,4.25,0.04
+"2011","Guerreros de Oaxaca",102,"RF/9",4.28,4.34,0.0599999999999996
+"2011","Vaqueros de la Laguna",106,"RF/9",4.28,4.31,0.0299999999999994
+"2011","Saraperos de Saltillo",104,"RF/9",4.33,4.34,0.00999999999999979
+"2012","Rieleros de Aguascalientes",109,"RF/9",4.23,4.25,0.0199999999999996
+"2012","Olmecas de Tabasco",109,"RF/9",4.14,4.24,0.100000000000001
+"2012","Leones de Yucatan",112,"RF/9",4.31,4.32,0.0100000000000007
+"2012","Acereros del Norte",113,"RF/9",4.21,4.22,0.00999999999999979
+"2012","Piratas de Campeche",111,"RF/9",4.22,4.23,0.0100000000000007
+"2012","Petroleros de Minatitlan",113,"RF/9",4.28,4.33,0.0499999999999998
+"2012","Pericos de Puebla",109,"RF/9",4.27,4.28,0.0100000000000007
+"2012","Delfines de Ciudad del Carmen",111,"RF/9",4.21,4.24,0.0300000000000002
+"2013","Sultanes de Monterrey",112,"RF/9",4.23,4.26,0.0299999999999994
+"2013","Broncos de Reynosa",113,"RF/9",4.24,4.27,0.0299999999999994
+"2013","Guerreros de Oaxaca",113,"RF/9",4.2,4.25,0.0499999999999998
+"2013","Rojos del Aguila de Veracruz",113,"RF/9",4.17,4.18,0.00999999999999979
+"2013","Saraperos de Saltillo",113,"RF/9",4.26,4.28,0.0200000000000005
+"2013","Piratas de Campeche",110,"RF/9",4.2,4.21,0.00999999999999979
+"2013","Delfines de Ciudad del Carmen",110,"RF/9",4.19,4.21,0.0199999999999996
+"2013","Leones de Yucatan",111,"RF/9",4.31,4.32,0.0100000000000007
+"2013","Rieleros de Aguascalientes",111,"RF/9",4.27,4.31,0.04
+"2013","Petroleros de Minatitlan",108,"RF/9",4.26,4.32,0.0600000000000005
+"2014","Saraperos de Saltillo",110,"RF/9",4.23,4.24,0.00999999999999979
+"2014","Guerreros de Oaxaca",112,"RF/9",4.18,4.25,0.0700000000000003
+"2014","Diablos Rojos del Mexico",112,"RF/9",4.3,4.31,0.00999999999999979
+"2014","Broncos de Reynosa",112,"RF/9",4.27,4.29,0.0200000000000005
+"2014","Delfines de Ciudad del Carmen",111,"RF/9",4.28,4.29,0.00999999999999979
+"2014","Pericos de Puebla",109,"RF/9",4.3,4.31,0.00999999999999979
+"2016","Sultanes de Monterrey",112,"RF/9",4.26,4.29,0.0300000000000002
+"2016","Toros de Tijuana",112,"RF/9",4.36,4.37,0.00999999999999979
+"2016","Saraperos de Saltillo",111,"RF/9",4.36,4.42,0.0599999999999996
+"2016","Rojos del Aguila de Veracruz",110,"RF/9",4.25,4.26,0.00999999999999979
+"2016","Olmecas de Tabasco",111,"RF/9",4.32,4.34,0.0199999999999996
+"2016","Delfines de Ciudad del Carmen",108,"RF/9",4.16,4.17,0.00999999999999979
+"2019","Diablos Rojos del Mexico",116,"RF/9",3.66,4.19,0.53
+"2019","Piratas de Campeche",115,"RF/9",3.65,4.15,0.5
+"2019","Sultanes de Monterrey",118,"RF/9",3.68,4.22,0.54
+"2019","Acereros del Norte",120,"RF/9",3.65,4.19,0.54
+"2019","Saraperos de Saltillo",119,"RF/9",3.65,4.17,0.52
+"2019","Bravos de Leon",117,"RF/9",3.66,4.21,0.55
+"2019","Algodoneros Union Laguna",116,"RF/9",3.74,4.25,0.51

@@ -173,13 +173,40 @@ siguiente lo reemplaza por el hash.
 - No incluidos en este commit: `data/lmb_gold.duckdb` (el snapshot nuevo) y `manifest.json`, que hay que regenerar para que su suma de verificación coincida con el snapshot nuevo.
 
 
-**6.5 Reporte de paridad con el snapshot del 18/12 01:29** (este commit)
+**6.5 Reporte de paridad con el snapshot del 18/12 01:29** (`a2fe085`)
 - Snapshot actualizado otra vez por el dueño: misma fecha de datos y modelo, recalculado el 18/12/2026 01:29. Pasa `validate_gold()` y las 236 pruebas.
 - Mejoras frente al snapshot de las 00:56: AO de `team_hitting` igual a v3 en los 336 equipos; W y L difieren en 2 filas (antes 3); HLD en 2 (antes 4); CG y SHO ya coinciden.
 - **Inconsistencia interna de Gold**: el AO de `team_hitting` no cuadra con la suma de sus jugadores (29 a 99 de más por temporada, en todas las temporadas). Ya estaba en el snapshot original (`a5f51d4`), el de las 00:56 la había corregido y este la vuelve a traer. También hay diferencias pequeñas de PA, H, HR, BB y K en 2007, 2016, 2017 y 2021, que ya estaban en el snapshot original.
 - `scripts/parity_v3_vs_gold.R` ahora revisa la consistencia interna (`team_hitting` contra la suma de `player_hitting`) en la sección 7, y lo incluye en el resumen y en los puntos para el ETL. También avisa que `team_hitting` no tiene 2018.1 ni 2018.2; v3 tampoco los tenía.
 - Archivos: `scripts/parity_v3_vs_gold.R`, `docs/parity_report.md`, `docs/parity/*.csv` (nuevo: `internal_team_vs_players.csv`), `PROGRESO.md`
 - Sin commit: `data/lmb_gold.duckdb` y `manifest.json`, igual que en 6.4.
+
+
+**6.6 Reporte de paridad con catálogo de diferencias conocidas** (este commit)
+- Snapshot: el mismo md5 que el publicado por el ETL (Fases O2 y Z; `team_*` ya trae 2018.1 y 2018.2).
+- `scripts/parity_known_issues.csv` (nuevo, 34 reglas): solo causas verificadas en el ETL (PROGRESO del ETL y `docs/parity_tratamientos.md` allá).
+  - Cada regla da tabla, tipo (diff, na_vs_value, only_v3, only_gold), temporadas, llaves, posición, estadísticas, cota `max_abs`, estado, referencia y nota.
+  - Gana la primera regla que coincide. Con la cota, una diferencia más grande que la documentada queda "sin clasificar", así que una regresión no se esconde.
+- `scripts/parity_catalog.R` (nuevo): `read_parity_catalog()` (valida), `classify_parity()` y `parity_state_counts()`.
+- `scripts/parity_v3_vs_gold.R`:
+  - cada diferencia y cada fila que solo está en una fuente lleva `estado`, `catalog_id`, `ref` y `nota`, también en los CSV;
+  - cada sección de conteos tiene una línea de clasificación, la tabla de abiertas y la de "sin causa verificada";
+  - la sección 7 clasifica la consistencia interna;
+  - el resumen da totales por estado, abiertas por referencia, sin clasificar por tabla y reglas sin uso.
+- Verificado para el catálogo: las diferencias de `team_*` son exactamente la suma de jugadores de Gold, fila por fila (0 excepciones). Las de fildeo DP/TE/PB/PK/TP/CS/SB se cruzaron con el API de temporada por jugador y posición: v3 = API en 253 de 254.
+- Resultado: 129,177 diferencias.
+  - Esperadas: 127,233.
+  - Abiertas: 1,931 (AO de bateo W1/W2 1,825; juegos 'Final' vacíos 71; filas con PA = 0: 9; N1: 4; AO interno 22).
+  - Sin clasificar: 13 (bateo 576248 2016; fildeo 439664 DP 2012, 8 filas solo en v3 y 3 solo en Gold).
+- Pruebas: `tests/testthat/test-parity_catalog.R` (nuevo). Encontró que `classify_parity` fallaba con vectores más largos que `season`; corregido. `test_dir`: 255 PASS, 0 FAIL.
+- Archivos: `scripts/parity_known_issues.csv`, `scripts/parity_catalog.R`, `scripts/parity_v3_vs_gold.R`, `tests/testthat/test-parity_catalog.R`, `docs/parity_report.md`, `docs/parity/*.csv`, `PROGRESO.md`.
+
+**6.7 Publicación del snapshot del 18/12 02:51 y push** (este commit)
+- `data/lmb_gold.duckdb` actualizado en git (md5 `affe2f17…`, recalculado el 18/12/2026 02:51, modelo v4.2). Pasa `validate_gold()` (0 problemas) y las 255 pruebas.
+- `manifest.json` regenerado con la suma de verificación nueva, para que Posit Cloud publique este snapshot.
+- `data/cache/.rscignore` (nuevo): deja fuera del bundle la carpeta `.claude` que Claude Code crea en `data/cache/`. Una ruta anidada no funciona en el `.rscignore` de la raíz; cada carpeta necesita el suyo.
+- Push a `origin/master` de 6.4 a 6.7.
+- Archivos: `data/lmb_gold.duckdb`, `manifest.json`, `data/cache/.rscignore`, `PROGRESO.md`
 
 ---
 
@@ -191,7 +218,7 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Crecimiento del repositorio**: cada snapshot nuevo suma unos 65 MB al historial de git, y GitHub rechaza archivos de más de 100 MB. Si el snapshot crece o se actualiza seguido, conviene Git LFS o alojarlo fuera (`LMB_GOLD_PATH` permite apuntar a otra ruta).
 - **`OPENAI_API_KEY` en Posit Cloud**: hay que definirla en la configuración del contenido, porque `.Renviron` no está en git.
 - **Transacciones (D7)**: siguen leyendo `trans.rds` de v3; falta el paso "c" acordado.
-- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada); `team_hitting` sin 2018.1 ni 2018.2; 4,431 filas de fildeo como DH que solo están en v3; 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
+- **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`, clasificados con `scripts/parity_known_issues.csv`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada, abierto: W1/W2); 13 diferencias sin causa verificada (sección 1 y 3 del reporte); 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

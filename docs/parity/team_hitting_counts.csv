@@ -1,82 +1,153 @@
-"Season","Team","stat","v3","gold","diff"
-"2005","Tigres de la Angelopolis","GO",1031,1032,1
-"2005","Tuneros de San Luis","GO",1080,1079,-1
-"2005","Sultanes de Monterrey","GO",1158,1157,-1
-"2007","Pericos de Puebla","GO",1247,1246,-1
-"2008","Diablos Rojos del Mexico","GO",1099,1098,-1
-"2008","Saraperos de Saltillo","GO",1132,1131,-1
-"2008","Leones de Yucatan","GO",1156,1154,-2
-"2008","Sultanes de Monterrey","GO",1117,1115,-2
-"2008","Acereros del Norte","GO",1127,1125,-2
-"2008","Tigres de Quintana Roo","GO",1163,1156,-7
-"2008","Vaqueros Laguna","GO",1191,1181,-10
-"2008","Potros de Tijuana","GO",1260,1258,-2
-"2008","Dorados de Chihuahua","GO",1176,1174,-2
-"2008","Rojos del Aguila de Veracruz","GO",1168,1167,-1
-"2008","Guerreros de Oaxaca","GO",1236,1230,-6
-"2008","Petroleros de Minatitlan","GO",1207,1206,-1
-"2008","Tecolotes de Nuevo Laredo","GO",1340,1337,-3
-"2009","Diablos Rojos del Mexico","GO",1127,1126,-1
-"2009","Guerreros de Oaxaca","GO",1098,1083,-15
-"2009","Saraperos de Saltillo","GO",1057,1055,-2
-"2009","Vaqueros Laguna","GO",1064,1063,-1
-"2009","Tigres de Quintana Roo","GO",1138,1135,-3
-"2009","Broncos de Reynosa","GO",1275,1273,-2
-"2009","Dorados de Chihuahua","GO",1224,1225,1
-"2009","Rojos del Aguila de Veracruz","GO",1145,1143,-2
-"2009","Olmecas de Tabasco","GO",1177,1176,-1
-"2009","Petroleros de Minatitlan","GO",1208,1205,-3
-"2010","Diablos Rojos del Mexico","GO",1082,1078,-4
-"2010","Guerreros de Oaxaca","GO",1160,1154,-6
-"2010","Pericos de Puebla","GO",1138,1137,-1
-"2010","Broncos de Reynosa","GO",1181,1179,-2
-"2010","Leones de Yucatan","GO",1099,1096,-3
-"2010","Acereros del Norte","GO",1114,1113,-1
-"2010","Piratas de Campeche","GO",1089,1086,-3
-"2010","Petroleros de Minatitlan","GO",1108,1100,-8
-"2010","Olmecas de Tabasco","GO",1266,1263,-3
-"2011","Vaqueros de la Laguna","GO",1148,1147,-1
-"2011","Olmecas de Tabasco","GO",1239,1238,-1
-"2011","Pericos de Puebla","GO",1247,1246,-1
-"2011","Guerreros de Oaxaca","GO",1169,1167,-2
-"2011","Piratas de Campeche","GO",1094,1093,-1
-"2012","Rieleros de Aguascalientes","GO",1028,1027,-1
-"2012","Pericos de Puebla","GO",1000,997,-3
-"2012","Acereros del Norte","GO",1112,1111,-1
-"2012","Olmecas de Tabasco","GO",1278,1267,-11
-"2012","Petroleros de Minatitlan","GO",1211,1210,-1
-"2013","Guerreros de Oaxaca","GO",1174,1169,-5
-"2013","Rieleros de Aguascalientes","GO",1000,997,-3
-"2013","Delfines de Ciudad del Carmen","GO",1133,1132,-1
-"2013","Tigres de Quintana Roo","GO",1155,1154,-1
-"2013","Saraperos de Saltillo","GO",1116,1113,-3
-"2013","Broncos de Reynosa","GO",1200,1199,-1
-"2013","Piratas de Campeche","GO",1202,1199,-3
-"2013","Leones de Yucatan","GO",1176,1175,-1
-"2013","Petroleros de Minatitlan","GO",1135,1131,-4
-"2014","Diablos Rojos del Mexico","GO",1199,1198,-1
-"2014","Vaqueros de la Laguna","GO",1124,1122,-2
-"2014","Guerreros de Oaxaca","GO",1161,1151,-10
-"2014","Saraperos de Saltillo","GO",1175,1173,-2
-"2014","Broncos de Reynosa","GO",1261,1260,-1
-"2014","Delfines de Ciudad del Carmen","GO",1145,1143,-2
-"2016","Saraperos de Saltillo","GO",1191,1190,-1
-"2016","Olmecas de Tabasco","GO",1222,1223,1
-"2019","Acereros del Norte","GO",9,1114,1105
-"2019","Sultanes de Monterrey","GO",0,1173,1173
-"2019","Diablos Rojos del Mexico","GO",0,1153,1153
-"2019","Guerreros de Oaxaca","GO",23,1096,1073
-"2019","Rieleros de Aguascalientes","GO",16,1125,1109
-"2019","Saraperos de Saltillo","GO",9,1133,1124
-"2019","Toros de Tijuana","GO",12,1182,1170
-"2019","Leones de Yucatan","GO",7,1051,1044
-"2019","Generales de Durango","GO",13,1116,1103
-"2019","Pericos de Puebla","GO",14,1150,1136
-"2019","Bravos de Leon","GO",10,1136,1126
-"2019","Tecos de los Dos Laredos","GO",13,1077,1064
-"2019","Tigres de Quintana Roo","GO",7,1150,1143
-"2019","Algodoneros Union Laguna","GO",6,1085,1079
-"2019","Piratas de Campeche","GO",0,1171,1171
-"2019","Olmecas de Tabasco","GO",21,1217,1196
-"2025","Diablos Rojos del Mexico","GO",804,805,1
-"2026","Olmecas de Tabasco","GO",890,891,1
+"Season","Team","stat","v3","gold","diff","estado","catalog_id","ref","nota"
+"2015","Pericos de Puebla","GP",108,109,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2015","Delfines de Ciudad del Carmen","GP",110,111,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2005","Tuneros de San Luis","PA",4303,4307,4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","PA",4208,4204,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","PA",4375,4373,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","PA",4182,4183,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","PA",4115,4114,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Tigres de Quintana Roo","PA",3956,3957,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","PA",4333,4329,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","PA",4344,4338,-6,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Delfines de Ciudad del Carmen","PA",3854,3853,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Pericos de Puebla","PA",4374,4373,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Rojos del Aguila de Veracruz","PA",3971,3970,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","AB",3769,3773,4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","AB",3682,3678,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","AB",3846,3844,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","AB",3673,3674,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","AB",3883,3879,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","AB",3831,3826,-5,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Delfines de Ciudad del Carmen","AB",3479,3478,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2021","Mariachis de Guadalajara","AB",2173,2172,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2021","Piratas de Campeche","AB",2036,2035,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","H",1156,1159,3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","H",1107,1104,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","H",1194,1193,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","H",1025,1026,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","H",1177,1174,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","H",1104,1102,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Pericos de Puebla","H",1180,1179,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","2B",269,270,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","2B",208,207,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","HR",121,120,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","R",589,588,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Tigres de Quintana Roo","R",548,549,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","R",655,653,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","RBI",624,625,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","RBI",532,531,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Saraperos de Saltillo","RBI",566,565,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","RBI",542,541,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Vaqueros de la Laguna","RBI",577,576,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Tigres de Quintana Roo","RBI",516,517,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","RBI",621,619,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","BB",359,358,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","IBB",36,37,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Tigres de Quintana Roo","IBB",29,28,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","HBP",59,58,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Tigres de Quintana Roo","HBP",49,50,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","K",495,496,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","K",617,616,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","K",645,644,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","K",731,730,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Delfines de Ciudad del Carmen","K",666,665,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Rojos del Aguila de Veracruz","K",638,637,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2021","Mariachis de Guadalajara","K",431,430,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2023","Piratas de Campeche","SB",32,31,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2025","Guerreros de Oaxaca","SB",63,62,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2026","Guerreros de Oaxaca","SB",34,33,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","TB",1834,1838,4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","TB",1640,1636,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","TB",1681,1680,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","TB",1519,1520,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","TB",1802,1796,-6,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","TB",1617,1615,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Pericos de Puebla","TB",1650,1649,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tigres de la Angelopolis","GO",1031,1032,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","GO",1080,1079,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","GO",1158,1157,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","GO",1247,1246,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Diablos Rojos del Mexico","GO",1099,1098,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Saraperos de Saltillo","GO",1132,1131,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Leones de Yucatan","GO",1156,1154,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Sultanes de Monterrey","GO",1117,1115,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Acereros del Norte","GO",1127,1125,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Tigres de Quintana Roo","GO",1163,1156,-7,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Vaqueros Laguna","GO",1191,1181,-10,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Potros de Tijuana","GO",1260,1258,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Dorados de Chihuahua","GO",1176,1174,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Rojos del Aguila de Veracruz","GO",1168,1167,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Guerreros de Oaxaca","GO",1236,1230,-6,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Petroleros de Minatitlan","GO",1207,1206,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2008","Tecolotes de Nuevo Laredo","GO",1340,1337,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Diablos Rojos del Mexico","GO",1127,1126,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Guerreros de Oaxaca","GO",1098,1083,-15,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Saraperos de Saltillo","GO",1057,1055,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Vaqueros Laguna","GO",1064,1063,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Tigres de Quintana Roo","GO",1138,1135,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Broncos de Reynosa","GO",1275,1273,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Dorados de Chihuahua","GO",1224,1225,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Rojos del Aguila de Veracruz","GO",1145,1143,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Olmecas de Tabasco","GO",1177,1176,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2009","Petroleros de Minatitlan","GO",1208,1205,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Diablos Rojos del Mexico","GO",1082,1078,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Guerreros de Oaxaca","GO",1160,1154,-6,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Pericos de Puebla","GO",1138,1137,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Broncos de Reynosa","GO",1181,1179,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Leones de Yucatan","GO",1099,1096,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Acereros del Norte","GO",1114,1113,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Piratas de Campeche","GO",1089,1086,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Petroleros de Minatitlan","GO",1108,1100,-8,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2010","Olmecas de Tabasco","GO",1266,1263,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2011","Vaqueros de la Laguna","GO",1148,1147,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2011","Olmecas de Tabasco","GO",1239,1238,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2011","Pericos de Puebla","GO",1247,1246,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2011","Guerreros de Oaxaca","GO",1169,1167,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2011","Piratas de Campeche","GO",1094,1093,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2012","Rieleros de Aguascalientes","GO",1028,1027,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2012","Pericos de Puebla","GO",1000,997,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2012","Acereros del Norte","GO",1112,1111,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2012","Olmecas de Tabasco","GO",1278,1267,-11,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2012","Petroleros de Minatitlan","GO",1211,1210,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Guerreros de Oaxaca","GO",1174,1169,-5,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Rieleros de Aguascalientes","GO",1000,997,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Delfines de Ciudad del Carmen","GO",1133,1132,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Tigres de Quintana Roo","GO",1155,1154,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Saraperos de Saltillo","GO",1116,1113,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Broncos de Reynosa","GO",1200,1199,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Piratas de Campeche","GO",1202,1199,-3,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Leones de Yucatan","GO",1176,1175,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2013","Petroleros de Minatitlan","GO",1135,1131,-4,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Diablos Rojos del Mexico","GO",1199,1198,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Vaqueros de la Laguna","GO",1124,1122,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Guerreros de Oaxaca","GO",1161,1151,-10,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Saraperos de Saltillo","GO",1175,1173,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Broncos de Reynosa","GO",1261,1260,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2014","Delfines de Ciudad del Carmen","GO",1145,1143,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","GO",1191,1190,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Olmecas de Tabasco","GO",1222,1223,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2019","Acereros del Norte","GO",9,1114,1105,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Sultanes de Monterrey","GO",0,1173,1173,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Diablos Rojos del Mexico","GO",0,1153,1153,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Guerreros de Oaxaca","GO",23,1096,1073,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Rieleros de Aguascalientes","GO",16,1125,1109,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Saraperos de Saltillo","GO",9,1133,1124,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Toros de Tijuana","GO",12,1182,1170,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Leones de Yucatan","GO",7,1051,1044,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Generales de Durango","GO",13,1116,1103,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Pericos de Puebla","GO",14,1150,1136,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Bravos de Leon","GO",10,1136,1126,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Tecos de los Dos Laredos","GO",13,1077,1064,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Tigres de Quintana Roo","GO",7,1150,1143,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Algodoneros Union Laguna","GO",6,1085,1079,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Piratas de Campeche","GO",0,1171,1171,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Olmecas de Tabasco","GO",21,1217,1196,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2025","Diablos Rojos del Mexico","GO",804,805,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2026","Olmecas de Tabasco","GO",890,891,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Tuneros de San Luis","1B",745,747,2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2005","Sultanes de Monterrey","1B",786,784,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Pericos de Puebla","1B",886,885,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2007","Acereros del Norte","1B",730,731,1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Sultanes de Monterrey","1B",811,809,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2016","Saraperos de Saltillo","1B",786,784,-2,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+"2017","Pericos de Puebla","1B",891,890,-1,"esperado","T-HIT","O2","Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."

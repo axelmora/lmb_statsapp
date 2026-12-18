@@ -19,6 +19,23 @@ suppressPackageStartupMessages({
   library(dplyr)
 })
 source("R/data_access.R")
+source("scripts/parity_catalog.R")
+
+# Known differences (verified causes from the ETL). Every difference row is
+# labelled esperado / abierto / sin clasificar; class_log keeps them all.
+catalog <- read_parity_catalog("scripts/parity_known_issues.csv")
+class_log <- list()
+cat_hits <- stats::setNames(integer(nrow(catalog)), catalog$id)
+classify_rows <- function(df, table, kind, key) {
+  if (is.null(df) || !nrow(df)) return(df)
+  cl <- classify_parity(catalog, table, kind, season = df[[key[1]]], key = df[[key[2]]],
+                        pos = if ("POS" %in% key) df$POS else NA,
+                        stat = if ("stat" %in% names(df)) df$stat else NA,
+                        diff = if ("diff" %in% names(df)) df$diff else NA)
+  cat_hits <<- cat_hits + attr(cl, "hits")
+  class_log[[length(class_log) + 1]] <<- data.frame(table = table, kind = kind, cl[, c("estado", "catalog_id", "ref")])
+  cbind(df, cl)
+}
 
 out_dir <- "docs/parity"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -44,7 +61,7 @@ write_diffs <- function(df, file) {
 # ---- Count comparison helper ------------------------------------------------
 # Compares `stats` between v3 and Gold joined on `key`; returns a summary per
 # stat and writes the full list of differing rows.
-compare_counts <- function(a, b, key, stats, label, file) {
+compare_counts <- function(a, b, key, stats, label, file, table) {
   stats <- intersect(stats, intersect(names(a), names(b)))
   j <- inner_join(a[, c(key, stats)], b[, c(key, stats)], by = key, suffix = c(".v3", ".gold"))
   summ <- do.call(rbind, lapply(stats, function(s) {
@@ -63,9 +80,14 @@ compare_counts <- function(a, b, key, stats, label, file) {
     if (!any(d)) return(NULL)
     cbind(j[d, key, drop = FALSE], stat = s, v3 = x[d], gold = y[d], diff = y[d] - x[d])
   }))
+  if (!is.null(long) && nrow(long)) {
+    na_side <- xor(is.na(long$v3), is.na(long$gold))
+    long <- rbind(classify_rows(long[!na_side, ], table, "diff", key),
+                  classify_rows(long[na_side, ], table, "na_vs_value", key))
+  }
   path <- if (!is.null(long) && nrow(long)) write_diffs(long, file) else NA
-  only_v3   <- anti_join(a[, key, drop = FALSE], b[, key, drop = FALSE], by = key)
-  only_gold <- anti_join(b[, key, drop = FALSE], a[, key, drop = FALSE], by = key)
+  only_v3   <- classify_rows(anti_join(a[, key, drop = FALSE], b[, key, drop = FALSE], by = key), table, "only_v3", key)
+  only_gold <- classify_rows(anti_join(b[, key, drop = FALSE], a[, key, drop = FALSE], by = key), table, "only_gold", key)
   list(summary = summ, diffs = long, path = path, matched = nrow(j),
        only_v3 = only_v3, only_gold = only_gold, label = label)
 }
@@ -74,12 +96,54 @@ report_counts <- function(r, title) {
   add("### ", title, "\n")
   add("- Filas emparejadas: **", format(r$matched, big.mark = ","), "**. Solo en v3: **",
       nrow(r$only_v3), "**. Solo en Gold: **", nrow(r$only_gold), "**.")
-  n_diff_rows <- if (is.null(r$diffs)) 0 else nrow(unique(r$diffs[, setdiff(names(r$diffs), c("stat", "v3", "gold", "diff")), drop = FALSE]))
+  n_diff_rows <- if (is.null(r$diffs)) 0 else nrow(unique(r$diffs[, setdiff(names(r$diffs), c("stat", "v3", "gold", "diff", "estado", "catalog_id", "ref", "nota")), drop = FALSE]))
   add("- Filas con al menos una diferencia: **", n_diff_rows, "**.",
       if (!is.na(r$path)) paste0(" Lista completa: [`", r$path, "`](", r$path, ").") else "")
   add("")
   add("`different` = ambos con valor y distinto; `na_vs_value` = vacío en una fuente y con valor en la otra.\n")
   add(md_table(r$summary[, c("stat", "equal", "different", "na_vs_value", "v3_total", "gold_total", "sum_abs_diff")], 0))
+  report_classification(r)
+}
+
+# One line per section with the catalog labels, plus the rows without a
+# verified cause (grouped by stat and season) and the open ones by reference.
+report_classification <- function(r) {
+  fmt <- function(k) paste0("esperado ", k[["esperado"]], " · abierto ", k[["abierto"]],
+                            " · **sin clasificar ", k[[PARITY_UNCLASSIFIED]], "**")
+  d <- r$diffs; season_col <- names(r$only_v3)[1]
+  add("**Clasificación con el catálogo** (`scripts/parity_known_issues.csv`):\n")
+  add("- Celdas con diferencia: ", fmt(parity_state_counts(if (is.null(d)) character() else d$estado)), ".")
+  add("- Filas solo en v3: ", fmt(parity_state_counts(r$only_v3$estado)), ". Filas solo en Gold: ",
+      fmt(parity_state_counts(r$only_gold$estado)), ".\n")
+  if (!is.null(d) && any(d$estado == "abierto")) {
+    ab <- d[d$estado == "abierto", ]
+    ab <- do.call(rbind, lapply(split(ab, ab$catalog_id), function(x)
+      data.frame(catalog_id = x$catalog_id[1], ref = x$ref[1], stats = paste(sort(unique(x$stat)), collapse = ", "),
+                 celdas = nrow(x), temporadas = length(unique(x[[season_col]])))))
+    add("Abiertas (conocidas, sin resolver en Gold):\n\n", md_table(ab, 0))
+  }
+  unk <- rbind(
+    if (!is.null(d) && any(d$estado == PARITY_UNCLASSIFIED)) {
+      u <- d[d$estado == PARITY_UNCLASSIFIED, ]
+      do.call(rbind, lapply(split(u, list(u$stat, u[[season_col]]), drop = TRUE), function(x)
+        data.frame(tipo = "diferencia", stat = x$stat[1], temporada = x[[season_col]][1], celdas = nrow(x),
+                   max_abs = suppressWarnings(max(abs(x$diff), na.rm = TRUE)))))
+    },
+    if (any(r$only_v3$estado == PARITY_UNCLASSIFIED)) {
+      u <- r$only_v3[r$only_v3$estado == PARITY_UNCLASSIFIED, ]
+      data.frame(tipo = "solo en v3", stat = "-", temporada = names(table(u[[season_col]])),
+                 celdas = as.integer(table(u[[season_col]])), max_abs = NA)
+    },
+    if (any(r$only_gold$estado == PARITY_UNCLASSIFIED)) {
+      u <- r$only_gold[r$only_gold$estado == PARITY_UNCLASSIFIED, ]
+      data.frame(tipo = "solo en Gold", stat = "-", temporada = names(table(u[[season_col]])),
+                 celdas = as.integer(table(u[[season_col]])), max_abs = NA)
+    })
+  if (!is.null(unk) && nrow(unk)) {
+    unk$max_abs[!is.finite(unk$max_abs)] <- NA
+    add("Sin causa verificada en el catálogo (revisar; la lista completa está en los CSV, columna `estado`):\n\n",
+        md_table(unk[order(unk$tipo, unk$stat, unk$temporada), ], 0))
+  }
 }
 
 # ---- Advanced metric comparison helper ---------------------------------------
@@ -138,7 +202,7 @@ hit_counts <- c("GP", "PA", "AB", "H", "2B", "3B", "HR", "R", "RBI", "BB", "IBB"
 hg_ps <- hg |> group_by(Year, PlayerId) |>
   summarise(across(all_of(hit_counts), ~ sum(.x, na.rm = TRUE)), n_teams = n(), .groups = "drop") |>
   as.data.frame()
-r_hit <- compare_counts(h3, hg_ps, c("Year", "PlayerId"), hit_counts, "bateo", "hitting_counts.csv")
+r_hit <- compare_counts(h3, hg_ps, c("Year", "PlayerId"), hit_counts, "bateo", "hitting_counts.csv", "hitting")
 report_counts(r_hit, "1.1 Conteos por jugador-temporada")
 if (nrow(r_hit$only_v3)) add("Solo en v3 (primeros 10):\n\n", md_table(head(merge(r_hit$only_v3, h3[, c("Year", "PlayerId", "Name", "Team", "PA")]), 10), 0))
 if (nrow(r_hit$only_gold)) add("Solo en Gold (primeros 10):\n\n", md_table(head(merge(r_hit$only_gold, hg[, c("Year", "PlayerId", "Name", "Team", "PA")]), 10), 0))
@@ -167,7 +231,7 @@ pit_counts <- c("GP", "GS", "Outs", "ER", "R", "H", "2B", "3B", "HR", "BB", "IBB
 pg_ps <- pg |> group_by(Year, PlayerId) |>
   summarise(across(all_of(pit_counts), ~ sum(.x, na.rm = TRUE)), n_teams = n(), .groups = "drop") |>
   as.data.frame()
-r_pit <- compare_counts(p3, pg_ps, c("Year", "PlayerId"), pit_counts, "pitcheo", "pitching_counts.csv")
+r_pit <- compare_counts(p3, pg_ps, c("Year", "PlayerId"), pit_counts, "pitcheo", "pitching_counts.csv", "pitching")
 report_counts(r_pit, "2.1 Conteos por jugador-temporada")
 write_diffs(merge(r_pit$only_gold, pg[, c("Year", "PlayerId", "Name", "Team", "GP", "Outs", "W", "L", "SV")]), "pitching_only_gold.csv")
 write_diffs(merge(r_pit$only_v3, p3[, c("Year", "PlayerId", "Name", "Team", "GP", "Outs")]), "pitching_only_v3.csv")
@@ -192,7 +256,7 @@ f3 <- v3("fielding"); fg <- gold("player_fielding")
 fld_counts <- c("GP", "GS", "TC", "PO", "A", "E", "TE", "DP", "TP", "CS", "SB", "PB", "PK", "CI")
 fg_ps <- fg |> group_by(Year, PlayerId, POS) |>
   summarise(across(all_of(fld_counts), ~ sum(.x, na.rm = TRUE)), .groups = "drop") |> as.data.frame()
-r_fld <- compare_counts(f3, fg_ps, c("Year", "PlayerId", "POS"), fld_counts, "fildeo", "fielding_counts.csv")
+r_fld <- compare_counts(f3, fg_ps, c("Year", "PlayerId", "POS"), fld_counts, "fildeo", "fielding_counts.csv", "fielding")
 report_counts(r_fld, "3.1 Conteos por jugador-posición-temporada")
 write_diffs(r_fld$only_v3, "fielding_only_v3.csv"); write_diffs(r_fld$only_gold, "fielding_only_gold.csv")
 pos_cmp <- merge(as.data.frame(table(POS = f3$POS), responseName = "v3_rows"),
@@ -238,7 +302,7 @@ team_cfg <- list(
 team_res <- list(); team_adv <- list()
 for (t in names(team_cfg)) {
   a <- v3(t); b <- gold(t)
-  r <- team_res[[t]] <- compare_counts(a, b, c("Season", "Team"), team_cfg[[t]][[1]], t, paste0(t, "_counts.csv"))
+  r <- team_res[[t]] <- compare_counts(a, b, c("Season", "Team"), team_cfg[[t]][[1]], t, paste0(t, "_counts.csv"), t)
   report_counts(r, paste0("5.", match(t, names(team_cfg)), " ", t, ": conteos por equipo-temporada"))
   ad <- team_adv[[t]] <- compare_adv(a, b, c("Season", "Team"), team_cfg[[t]][[2]], "GP", paste0(t, "_advanced.csv"))
   add("Tasas y métricas avanzadas (Gold − v3):\n\n", md_table(ad$summary, 3))
@@ -340,6 +404,24 @@ add("- Consistencia interna de bateo (`team_hitting` − suma de `player_hitting
                                   "`](parity/internal_team_vs_players.csv).")
     else paste0("**cuadran** ", paste(cons_stats, collapse = ", "), " en todas las temporadas."))
 if (length(cons_bad)) add("\n", md_table(cons[, c("season", paste0("Δ", cons_bad))], 0))
+cons_long <- do.call(rbind, lapply(cons_bad, function(x) {
+  d <- cons[[paste0("Δ", x)]]
+  data.frame(season = cons$season[d != 0], stat = x, diff = d[d != 0])
+}))
+if (!is.null(cons_long) && nrow(cons_long)) {
+  cl <- classify_parity(catalog, "internal_team_vs_players", "diff", season = cons_long$season,
+                        stat = cons_long$stat, diff = cons_long$diff)
+  cat_hits <- cat_hits + attr(cl, "hits")
+  class_log[[length(class_log) + 1]] <- data.frame(table = "internal_team_vs_players", kind = "diff",
+                                                   cl[, c("estado", "catalog_id", "ref")])
+  cons_long <- cbind(cons_long, cl)
+  k <- parity_state_counts(cons_long$estado)
+  add("\n  Clasificación (temporada × estadística): esperado ", k[["esperado"]], " · abierto ", k[["abierto"]],
+      " (", paste(unique(stats::na.omit(cons_long$ref[cons_long$estado == "abierto"])), collapse = ", "), ")",
+      " · **sin clasificar ", k[[PARITY_UNCLASSIFIED]], "**",
+      if (k[[PARITY_UNCLASSIFIED]] > 0) paste0(" (", paste(unique(cons_long$stat[cons_long$estado == PARITY_UNCLASSIFIED]),
+                                                       collapse = ", "), ")") else "", ".")
+}
 missing_team_seasons <- setdiff(unique(hg$Year), db_get("SELECT DISTINCT Season FROM gold.team_hitting")$Season)
 if (length(missing_team_seasons)) {
   add("- Temporadas con jugadores pero sin filas en las tablas de equipo: **",
@@ -378,7 +460,10 @@ team_txt <- if (team_all_equal) {
     if (length(ao_by)) paste0("AO es ", if (all(ao_by < 0)) "menor" else "distinto", " en Gold en ", length(ao_by),
                               " temporadas (", round(min(abs(ao_by))), " a ", round(max(abs(ao_by))), " por temporada)")
   )
-  paste0("**Tablas de equipo: conteos casi idénticos.** ", paste(parts, collapse = "; "), ".",
+  team_cls <- parity_state_counts(unlist(lapply(team_res, function(r) r$diffs$estado)))
+  paste0("**Tablas de equipo.** ", paste(parts, collapse = "; "), ". Celdas con diferencia: esperado ",
+         team_cls[["esperado"]], ", abierto ", team_cls[["abierto"]], ", sin clasificar ", team_cls[[PARITY_UNCLASSIFIED]],
+         " (Gold suma a sus jugadores; v3 es el API de equipos).",
          if (length(detail)) paste0(" En `team_hitting`, ", paste(detail, collapse = "; "), ".") else "")
 }
 adv_max <- function(t, m) { x <- team_adv[[t]]$summary; x$max_abs[x$metric == m] }
@@ -417,7 +502,9 @@ inc_txt <- if (length(cons_bad)) {
   r <- lapply(cons_bad, function(x) range(cons[[paste0("Δ", x)]]))
   paste0(" **Inconsistencia interna de Gold**: los totales de `team_hitting` no cuadran con la suma de sus jugadores en ",
          paste(vapply(seq_along(cons_bad), function(k) paste0(cons_bad[k], " (", r[[k]][1], " a ", r[[k]][2], ")"), ""),
-               collapse = ", "), " por temporada; ver sección 7.")
+               collapse = ", "), " por temporada; ver sección 7.",
+         if (!is.null(cons_long) && all(cons_long$estado == "abierto"))
+           paste0(" Catalogado como abierto (", paste(unique(cons_long$ref), collapse = ", "), ").") else "")
 } else ""
 go_txt <- paste0("**GO/AO** difieren en muchas filas. Casi todo es 2019: v3 tiene GO = ", fmt_n(go19_v3),
   " para toda la liga (dato roto en origen). ",
@@ -469,11 +556,31 @@ guts_txt <- paste0("**Constantes (Guts)**: Gold usa pesos lineales distintos (w2
 names_missing <- sum(!is.na(suppressWarnings(as.integer(pg$Name)))) + sum(!is.na(suppressWarnings(as.integer(hg$Name))))
 etl <- c(
   if (!go_consistent) "GO de 2019 en `team_hitting` (4)",
-  if (length(cons_bad)) paste0(paste(cons_bad, collapse = "/"), " de `team_hitting` no cuadra con sus jugadores (4)"),
   if (nrow(an_p) > 0) "decisiones acreditadas a equipos (5)",
   if (ci$different > 0) "CI de receptores (6)",
-  "filas de DH que solo están en v3 (6)",
   if (names_missing > 0) paste0(names_missing, " filas sin nombre en `dim_player` (sección 7)")
+)
+
+# Catalog summary: every labelled row of sections 1-3, 5 and 7
+cls_all <- do.call(rbind, class_log)
+cls_k <- parity_state_counts(cls_all$estado)
+open_by_ref <- if (any(cls_all$estado == "abierto")) {
+  ab <- cls_all[cls_all$estado == "abierto", ]
+  vapply(split(ab, ab$ref), function(x) paste0(x$ref[1], " (", nrow(x), ")"), "")
+} else character()
+unk <- cls_all[cls_all$estado == PARITY_UNCLASSIFIED, ]
+unk_by_table <- if (nrow(unk)) vapply(split(unk, unk$table), function(x) paste0("`", x$table[1], "` ", nrow(x)), "") else character()
+unused <- names(cat_hits)[cat_hits == 0]
+catalog_md <- c(
+  paste0("**Clasificación con el catálogo** (`scripts/parity_known_issues.csv`, ", nrow(catalog), " reglas; causas ",
+         "verificadas en el ETL): de ", fmt_n(nrow(cls_all)), " diferencias (celdas y filas solo en una fuente), ",
+         fmt_n(cls_k[["esperado"]]), " son esperadas, ", fmt_n(cls_k[["abierto"]]), " están abiertas y **",
+         fmt_n(cls_k[[PARITY_UNCLASSIFIED]]), " no tienen causa verificada**."),
+  if (length(open_by_ref)) paste0("- Abiertas, por referencia: ", paste(open_by_ref, collapse = "; "), "."),
+  if (length(unk_by_table)) paste0("- Sin clasificar, por tabla: ", paste(unk_by_table, collapse = "; "),
+                                   ". Detalle en cada sección y en la columna `estado` de los CSV."),
+  if (length(unused)) paste0("- Reglas sin uso en esta corrida (candidatas a retirar): ", paste(unused, collapse = ", "), "."),
+  ""
 )
 
 summary_md <- c(
@@ -494,8 +601,9 @@ summary_md <- c(
   paste0("7. ", adv_txt),
   paste0("8. ", guts_txt),
   "",
-  paste0("Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold. Puntos abiertos para el ETL: ",
-         paste(etl, collapse = "; "), "."),
+  catalog_md,
+  paste0("Ninguna diferencia se corrigió en la app: se muestra lo que hay en Gold.",
+         if (length(etl)) paste0(" Puntos abiertos para el ETL fuera del catálogo: ", paste(etl, collapse = "; "), ".") else ""),
   ""
 )
 md <- c(md[seq_len(header_len)], summary_md, md[-seq_len(header_len)])

@@ -1,0 +1,42 @@
+# Known v3 vs Gold differences, read by scripts/parity_v3_vs_gold.R through scripts/parity_catalog.R.
+# Only causes verified in the ETL (lmb_etl_v4: PROGRESO.md, docs/parity_tratamientos.md). Rules are tried in order; the first match wins.
+# table: hitting|pitching|fielding|team_hitting|team_pitching|team_fielding|internal_team_vs_players ("|" for several)
+# kind: diff (both sides with a value) | na_vs_value | only_v3 | only_gold
+# seasons/keys/pos/stats: "*" or a "|" list. keys = PlayerId (players) or Team full name (teams).
+# max_abs: if set, a diff row only matches when |gold - v3| <= max_abs (a regression beyond it stays "sin clasificar").
+# estado: esperado (model or source difference, documented) | abierto (known, not solved in Gold)
+id,table,kind,seasons,keys,pos,stats,max_abs,estado,ref,nota
+H-AO,hitting,diff,*,*,*,AO,6,abierto,W1 / W2,"AO de bateo de Gold sale del play-by-play: bronze.box_batting solo guarda flyOuts (sin elevados al cuadro ni líneas). Arreglo de fondo: W2 (airOuts en Bronze, con re-extracción)."
+H-GO19,hitting,diff,2019,*,*,GO,,esperado,O1,"v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de boxscores."
+H-T2A,hitting,diff,2012,477442,*,*,,esperado,T1 / T2a,"Fusión total del alias 529900 -> 477442."
+H-2018,hitting,diff,2018.1,518921,*,*,,esperado,Clasificación 2018.1,"Gold = boxscore del API juego por juego; v3 = API de temporada."
+H-API,hitting,diff,2005|2006|2007|2008|2009|2010|2011|2012|2013|2014|2015|2016|2017|2019|2021|2022|2023|2024|2025|2026,*,*,*,8,esperado,Fase 5 (punto 3),"v3 = estadísticas de temporada del API; Gold = suma de boxscores por juego. El API no cuadra entre ambos (verificado contra stats=season en más de 1,000 casos)."
+H-EMPTY,hitting,only_gold,2015|2018.2,*,*,*,,abierto,Juegos 'Final' vacíos,"Jugadores listados solo en 431736 (2015) o 552836 (2018.2), juegos que el API dejó sin estadísticas: GP 1, PA 0. Sin decisión."
+H-PA0,hitting,only_gold,*,477543|485633|443536|510607|477470|477544|585751|576028|662931,*,*,,abierto,Filas con PA = 0,"Apariciones sin PA (corredor o defensivo) que v3 no tiene. Sin decisión."
+P-N1,pitching,diff,2010|2016,466164|400130|456150|542857,*,W|L,,abierto,N1,"Decisiones de 280208 y 469192 sin atribuir: boxscore corrupto en el API; quedan en el pseudo-jugador (DQ _documentado)."
+P-T2A,pitching,diff,2012,477442,*,*,,esperado,T1 / T2a,"Fusión total del alias 529900: 25.0 IP / 114 BF contra 23.1 / 109 del API."
+P-2018,pitching,diff,2018.1,593607|510554,*,*,,esperado,Clasificación 2018.1,"Gold = boxscore del API juego por juego; v3 = API de temporada."
+P-BS17,pitching,diff,2017,493256|622742,*,SVO|BS,,esperado,Fase P10,"El boxscore acredita SVO/BS que el gameLog y la temporada del API no tienen."
+P-GO19,pitching,diff,2019,*,*,GO,,esperado,O1,"v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de boxscores."
+P-AO,pitching,diff,*,*,*,AO,3,esperado,Fase 5 (clasificador),"AO de pitcheo = airOuts del boxscore; v3 = API de temporada (misma inconsistencia del API)."
+P-NP,pitching,diff,*,*,*,NP,60,esperado,Fase 4,"Pitcheos: cobertura distinta del play-by-play y del API (verificada por temporada)."
+P-API,pitching,diff,2005|2006|2007|2008|2009|2010|2011|2012|2013|2014|2015|2016|2017|2019|2021|2022|2023|2024|2025|2026,*,*,*,8,esperado,Fase 5 (punto 3),"v3 = estadísticas de temporada del API; Gold = suma de boxscores por juego. El API no cuadra entre ambos (verificado contra stats=season en más de 1,000 casos)."
+P-P1G,pitching,only_gold,*,447520|484396|477555,*,*,,esperado,P1,"Sin participación pero con decisión (L o HLD): Gold conserva la fila."
+P-P1V,pitching,only_v3,2007,468372|524169,*,*,,esperado,P1,"Sin participación ni decisión: Gold no crea la fila."
+P-T1V,pitching,only_v3,2012,529900,*,*,,esperado,T1,"Alias de 477442: Gold lo fusiona con el ID real."
+F-NA,fielding,na_vs_value,*,*,1B|2B|3B|SS|LF|CF|RF|P|DH,CS|SB|PB|PK|CI,,esperado,Modelo v3,"v3 deja vacíos CS/SB/PB/PK/CI para no receptores; Gold publica 0."
+F-GS,fielding,diff,*,*,*,GS,,esperado,S2,"Definición distinta de juego iniciado a la defensiva."
+F-API,fielding,diff,2005|2006|2007|2008|2009|2010|2011|2012|2013|2014|2015|2016|2017|2018.2|2019|2021|2022|2023|2024|2025|2026,*,*,GP|PO|A|E|TC,25,esperado,Fase 5 (fildeo),"v3 = API de temporada (fildeo cruzado con stats=season&group=fielding: coincide en el 100 % de las diferencias); Gold = suma de boxscores."
+F-API2,fielding,diff,2005|2006|2007|2008|2009|2010|2011|2013|2014|2015|2016|2017|2018.1|2018.2|2019|2021|2022|2023|2024|2025|2026,*,*,DP|TP|TE|PB|PK|CS|SB|GP,3,esperado,Parity 2026-12-17,"v3 = API de temporada (people/{id}/stats season, fildeo por posición; 253 de 254 celdas verificadas el 2026-12-17, 2018.1/2018.2 con season=2018.1/2018.2); Gold = suma de boxscores."
+F-API2-2012,fielding,diff,2012,133741|425824|465387|468864|470047|477380|477399|477442|503365|518402|591591|602336,*,DP|TP|TE|PB|PK|CS|SB,3,esperado,Parity 2026-12-17,"v3 = API de temporada (verificado jugador por jugador); Gold = suma de boxscores. 439664 (1B, DP) queda fuera: v3 61, Gold 60, API 67."
+F-DH,fielding,only_v3,*,*,DH,*,,esperado,R2,"Gold no publica el DH como posición defensiva."
+F-T1V,fielding,only_v3,2012,529900,P,*,,esperado,T1,"Alias de 477442: Gold lo fusiona con el ID real."
+T-GO19,team_hitting|team_pitching,diff,2019,*,*,GO,,esperado,O1 / O2,"v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+T-431736,team_hitting|team_pitching|team_fielding,diff,2015,Delfines de Ciudad del Carmen|Pericos de Puebla,*,GP|W|L,,esperado,O2,"Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+T-PO,team_fielding,diff,*,*,*,PO|TC|A|E|TE,800,esperado,O2,"Gold = suma de jugadores (Σ PO = outs defensivos); el API de equipos trae PO mayor que los outs en 2006-2014 y 2019 (2019: +4,744)."
+T-CS,team_fielding,diff,*,*,*,PB|PK|CS|SB,5,esperado,O2,"Gold = suma de jugadores (CS/SB solo de receptores); v3 = API de equipos."
+T-NP,team_pitching,diff,*,*,*,NP,200,esperado,O2 / Fase 4,"Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+T-HIT,team_hitting,diff,*,*,*,GP|PA|AB|H|2B|3B|HR|R|RBI|BB|IBB|HBP|K|SB|CS|SF|SH|TB|GO|1B,20,esperado,O2,"Gold = suma de jugadores de Gold (verificado fila por fila); v3 = API de equipos, que no cuadra con la suma de boxscores (la misma inconsistencia de los conteos por jugador)."
+T-PIT,team_pitching,diff,*,*,*,H|HR|R|BB|IBB|HBP|K|BF|WP|BK|SV|HLD|CG|GIDP|GO|AO|O,20,esperado,O2,"Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+T-2018,team_hitting|team_pitching|team_fielding,only_gold,2018.1|2018.2,*,*,*,,esperado,O2 / Z,"Los .rds de v3 no tienen tablas de equipo de 2018.1 y 2018.2."
+I-AO,internal_team_vs_players,diff,*,*,*,AO,,abierto,W1 / Y3b,"AO de team_hitting = API; Σ de jugadores = play-by-play. Se iguala con W2."

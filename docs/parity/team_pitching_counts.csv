@@ -1,103 +1,203 @@
-"Season","Team","stat","v3","gold","diff"
-"2005","Piratas de Campeche","GO",1071,1069,-2
-"2005","Sultanes de Monterrey","GO",1054,1053,-1
-"2005","Guerreros de Oaxaca","GO",1160,1159,-1
-"2005","Tigres de la Angelopolis","GO",1145,1143,-2
-"2005","Pericos de Puebla","GO",1142,1143,1
-"2005","Tuneros de San Luis","GO",1154,1153,-1
-"2005","Langosteros de Cancun","GO",1070,1068,-2
-"2005","Vaqueros Laguna","GO",1096,1093,-3
-"2006","Sultanes de Monterrey","GO",1169,1164,-5
-"2006","Diablos Rojos del Mexico","GO",1195,1188,-7
-"2006","Piratas de Campeche","GO",1063,1062,-1
-"2006","Rojos del Aguila de Veracruz","GO",1115,1112,-3
-"2006","Pericos de Puebla","GO",1246,1243,-3
-"2006","Vaqueros Laguna","GO",1227,1226,-1
-"2006","Tigres de la Angelopolis","GO",1098,1097,-1
-"2006","Tuneros de San Luis","GO",1182,1177,-5
-"2006","Acereros de Monclova","GO",1099,1097,-2
-"2007","Tigres de Quintana Roo","GO",1214,1210,-4
-"2007","Saraperos de Saltillo","GO",1209,1206,-3
-"2007","Acereros del Norte","GO",1138,1127,-11
-"2007","Rojos del Aguila de Veracruz","GO",1190,1188,-2
-"2007","Leones de Yucatan","GO",1077,1075,-2
-"2007","Piratas de Campeche","GO",1128,1127,-1
-"2007","Diablos Rojos del Mexico","GO",1217,1215,-2
-"2007","Pericos de Puebla","GO",1281,1280,-1
-"2007","Dorados de Chihuahua","GO",1195,1192,-3
-"2007","Guerreros de Oaxaca","GO",1237,1226,-11
-"2007","Potros de Tijuana","GO",1099,1094,-5
-"2007","Rieleros de Aguascalientes","GO",1205,1202,-3
-"2008","Tigres de Quintana Roo","GO",1220,1219,-1
-"2008","Acereros del Norte","GO",1197,1192,-5
-"2008","Sultanes de Monterrey","GO",1237,1236,-1
-"2008","Leones de Yucatan","GO",1093,1090,-3
-"2008","Rojos del Aguila de Veracruz","GO",1248,1246,-2
-"2008","Saraperos de Saltillo","GO",1141,1138,-3
-"2008","Dorados de Chihuahua","GO",1245,1243,-2
-"2008","Tecolotes de Nuevo Laredo","GO",1230,1227,-3
-"2008","Vaqueros Laguna","GO",1188,1181,-7
-"2008","Potros de Tijuana","GO",1131,1128,-3
-"2008","Pericos de Puebla","GO",1242,1241,-1
-"2008","Guerreros de Oaxaca","GO",1153,1144,-9
-"2009","Tigres de Quintana Roo","GO",1240,1237,-3
-"2009","Rojos del Aguila de Veracruz","GO",1130,1124,-6
-"2009","Diablos Rojos del Mexico","GO",1155,1154,-1
-"2009","Pericos de Puebla","GO",1268,1266,-2
-"2009","Broncos de Reynosa","GO",1121,1120,-1
-"2009","Olmecas de Tabasco","GO",1109,1107,-2
-"2009","Vaqueros Laguna","GO",1211,1210,-1
-"2009","Dorados de Chihuahua","GO",1212,1210,-2
-"2009","Petroleros de Minatitlan","GO",1091,1089,-2
-"2009","Guerreros de Oaxaca","GO",1233,1224,-9
-"2010","Piratas de Campeche","GO",1056,1053,-3
-"2010","Tigres de Quintana Roo","GO",1110,1108,-2
-"2010","Acereros del Norte","GO",1061,1060,-1
-"2010","Broncos de Reynosa","GO",1106,1101,-5
-"2010","Guerreros de Oaxaca","GO",1263,1249,-14
-"2010","Diablos Rojos del Mexico","GO",1114,1113,-1
-"2010","Olmecas de Tabasco","GO",1064,1062,-2
-"2010","Rojos del Aguila de Veracruz","GO",1146,1144,-2
-"2010","Petroleros de Minatitlan","GO",1070,1069,-1
-"2012","Diablos Rojos del Mexico","GO",1141,1142,1
-"2016","Acereros del Norte","GO",1145,1146,1
-"2019","Toros de Tijuana","GO",20,1165,1145
-"2019","Leones de Yucatan","GO",14,1230,1216
-"2019","Tigres de Quintana Roo","GO",3,1131,1128
-"2019","Sultanes de Monterrey","GO",0,1171,1171
-"2019","Acereros del Norte","GO",6,1146,1140
-"2019","Diablos Rojos del Mexico","GO",0,1063,1063
-"2019","Saraperos de Saltillo","GO",9,1091,1082
-"2019","Pericos de Puebla","GO",10,1150,1140
-"2019","Guerreros de Oaxaca","GO",18,1178,1160
-"2019","Olmecas de Tabasco","GO",23,1066,1043
-"2019","Tecos de los Dos Laredos","GO",7,1162,1155
-"2019","Piratas de Campeche","GO",0,1061,1061
-"2019","Generales de Durango","GO",15,1104,1089
-"2019","Rieleros de Aguascalientes","GO",22,1168,1146
-"2019","Bravos de Leon","GO",4,1116,1112
-"2019","Algodoneros Union Laguna","GO",9,1127,1118
-"2025","Guerreros de Oaxaca","GO",846,847,1
-"2026","Bravos de Leon","GO",876,877,1
-"2006","Sultanes de Monterrey","AO",954,953,-1
-"2006","Cafeteros de Cordoba","AO",1042,1041,-1
-"2006","Piratas de Campeche","AO",1093,1092,-1
-"2006","Tigres de la Angelopolis","AO",953,952,-1
-"2007","Tigres de Quintana Roo","AO",1026,1025,-1
-"2007","Sultanes de Monterrey","AO",854,853,-1
-"2007","Acereros del Norte","AO",1068,1067,-1
-"2007","Pericos de Puebla","AO",932,933,1
-"2007","Guerreros de Oaxaca","AO",892,889,-3
-"2007","Potros de Tijuana","AO",1024,1023,-1
-"2008","Guerreros de Oaxaca","AO",822,823,1
-"2009","Diablos Rojos del Mexico","AO",890,891,1
-"2009","Piratas de Campeche","AO",1010,1011,1
-"2010","Tigres de Quintana Roo","AO",857,858,1
-"2010","Pericos de Puebla","AO",906,907,1
-"2010","Leones de Yucatan","AO",991,990,-1
-"2012","Delfines de Ciudad del Carmen","AO",1028,1029,1
-"2013","Guerreros de Oaxaca","AO",936,937,1
-"2013","Pericos de Puebla","AO",894,895,1
-"2016","Sultanes de Monterrey","AO",995,993,-2
-"2021","El Aguila de Veracruz","AO",556,555,-1
-"2021","Pericos de Puebla","AO",468,469,1
+"Season","Team","stat","v3","gold","diff","estado","catalog_id","ref","nota"
+"2015","Pericos de Puebla","GP",108,109,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2015","Delfines de Ciudad del Carmen","GP",110,111,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2015","Delfines de Ciudad del Carmen","W",51,52,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2015","Pericos de Puebla","L",57,58,1,"esperado","T-431736","O2","Juego 431736 ('Final', 4-2 Delfines) sin estadísticas en el API: Gold lo cuenta en team_game_results; el API de equipos no."
+"2007","Acereros del Norte","H",1051,1050,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","H",1132,1133,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","H",1041,1039,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","H",1150,1147,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2017","Bravos de Leon","H",1056,1055,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","HR",82,81,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Sultanes de Monterrey","R",554,553,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","R",483,482,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Broncos de Reynosa","R",528,529,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Diablos Rojos del Mexico","R",531,529,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Leones de Yucatan","R",556,557,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","R",621,619,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","BB",294,293,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","IBB",20,21,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Leones de Yucatan","IBB",28,27,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","HBP",48,47,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Leones de Yucatan","HBP",26,27,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","K",565,566,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","K",493,492,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","K",664,663,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Olmecas de Tabasco","K",690,689,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","K",730,729,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2017","Olmecas de Tabasco","K",644,643,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2021","Pericos de Puebla","K",423,422,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","BF",4196,4194,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","BF",4205,4206,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","BF",3855,3854,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Leones de Yucatan","BF",4018,4019,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","BF",4193,4187,-6,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Olmecas de Tabasco","BF",4307,4306,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","BF",4402,4398,-4,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2017","Olmecas de Tabasco","BF",4187,4186,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2017","Bravos de Leon","BF",4035,4034,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2015","Toros de Tijuana","WP",81,80,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2026","Saraperos de Saltillo","WP",66,65,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2026","Conspiradores de Queretaro","BK",6,7,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Vaqueros Laguna","HLD",40,41,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2025","Sultanes de Monterrey","HLD",86,87,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Piratas de Campeche","GIDP",97,96,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Pericos de Puebla","GIDP",138,139,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Tuneros de San Luis","GIDP",95,96,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","GIDP",114,113,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","GIDP",129,130,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2013","Rieleros de Aguascalientes","GIDP",108,109,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Piratas de Campeche","GO",1071,1069,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Sultanes de Monterrey","GO",1054,1053,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Guerreros de Oaxaca","GO",1160,1159,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Tigres de la Angelopolis","GO",1145,1143,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Pericos de Puebla","GO",1142,1143,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Tuneros de San Luis","GO",1154,1153,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Langosteros de Cancun","GO",1070,1068,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Vaqueros Laguna","GO",1096,1093,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Sultanes de Monterrey","GO",1169,1164,-5,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Diablos Rojos del Mexico","GO",1195,1188,-7,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Piratas de Campeche","GO",1063,1062,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Rojos del Aguila de Veracruz","GO",1115,1112,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Pericos de Puebla","GO",1246,1243,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Vaqueros Laguna","GO",1227,1226,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Tigres de la Angelopolis","GO",1098,1097,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Tuneros de San Luis","GO",1182,1177,-5,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Acereros de Monclova","GO",1099,1097,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Tigres de Quintana Roo","GO",1214,1210,-4,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Saraperos de Saltillo","GO",1209,1206,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","GO",1138,1127,-11,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Rojos del Aguila de Veracruz","GO",1190,1188,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Leones de Yucatan","GO",1077,1075,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Piratas de Campeche","GO",1128,1127,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Diablos Rojos del Mexico","GO",1217,1215,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","GO",1281,1280,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Dorados de Chihuahua","GO",1195,1192,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Guerreros de Oaxaca","GO",1237,1226,-11,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Potros de Tijuana","GO",1099,1094,-5,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Rieleros de Aguascalientes","GO",1205,1202,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Tigres de Quintana Roo","GO",1220,1219,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Acereros del Norte","GO",1197,1192,-5,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Sultanes de Monterrey","GO",1237,1236,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Leones de Yucatan","GO",1093,1090,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Rojos del Aguila de Veracruz","GO",1248,1246,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Saraperos de Saltillo","GO",1141,1138,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Dorados de Chihuahua","GO",1245,1243,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Tecolotes de Nuevo Laredo","GO",1230,1227,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Vaqueros Laguna","GO",1188,1181,-7,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Potros de Tijuana","GO",1131,1128,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Pericos de Puebla","GO",1242,1241,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Guerreros de Oaxaca","GO",1153,1144,-9,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Tigres de Quintana Roo","GO",1240,1237,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Rojos del Aguila de Veracruz","GO",1130,1124,-6,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Diablos Rojos del Mexico","GO",1155,1154,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Pericos de Puebla","GO",1268,1266,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Broncos de Reynosa","GO",1121,1120,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Olmecas de Tabasco","GO",1109,1107,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Vaqueros Laguna","GO",1211,1210,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Dorados de Chihuahua","GO",1212,1210,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Petroleros de Minatitlan","GO",1091,1089,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Guerreros de Oaxaca","GO",1233,1224,-9,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Piratas de Campeche","GO",1056,1053,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","GO",1110,1108,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Acereros del Norte","GO",1061,1060,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Broncos de Reynosa","GO",1106,1101,-5,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Guerreros de Oaxaca","GO",1263,1249,-14,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Diablos Rojos del Mexico","GO",1114,1113,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Olmecas de Tabasco","GO",1064,1062,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Rojos del Aguila de Veracruz","GO",1146,1144,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Petroleros de Minatitlan","GO",1070,1069,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2012","Diablos Rojos del Mexico","GO",1141,1142,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Acereros del Norte","GO",1145,1146,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2019","Toros de Tijuana","GO",20,1165,1145,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Leones de Yucatan","GO",14,1230,1216,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Tigres de Quintana Roo","GO",3,1131,1128,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Sultanes de Monterrey","GO",0,1171,1171,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Acereros del Norte","GO",6,1146,1140,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Diablos Rojos del Mexico","GO",0,1063,1063,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Saraperos de Saltillo","GO",9,1091,1082,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Pericos de Puebla","GO",10,1150,1140,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Guerreros de Oaxaca","GO",18,1178,1160,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Olmecas de Tabasco","GO",23,1066,1043,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Tecos de los Dos Laredos","GO",7,1162,1155,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Piratas de Campeche","GO",0,1061,1061,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Generales de Durango","GO",15,1104,1089,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Rieleros de Aguascalientes","GO",22,1168,1146,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Bravos de Leon","GO",4,1116,1112,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2019","Algodoneros Union Laguna","GO",9,1127,1118,"esperado","T-GO19","O1 / O2","v3 tiene GO = 160 para toda la liga en 2019 (dato roto en origen); Gold = suma de jugadores."
+"2025","Guerreros de Oaxaca","GO",846,847,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2026","Bravos de Leon","GO",876,877,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Sultanes de Monterrey","AO",954,953,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Cafeteros de Cordoba","AO",1042,1041,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Piratas de Campeche","AO",1093,1092,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2006","Tigres de la Angelopolis","AO",953,952,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Tigres de Quintana Roo","AO",1026,1025,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Sultanes de Monterrey","AO",854,853,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","AO",1068,1067,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","AO",932,933,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Guerreros de Oaxaca","AO",892,889,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Potros de Tijuana","AO",1024,1023,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Guerreros de Oaxaca","AO",822,823,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Diablos Rojos del Mexico","AO",890,891,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Piratas de Campeche","AO",1010,1011,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","AO",857,858,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Pericos de Puebla","AO",906,907,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Leones de Yucatan","AO",991,990,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2012","Delfines de Ciudad del Carmen","AO",1028,1029,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2013","Guerreros de Oaxaca","AO",936,937,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2013","Pericos de Puebla","AO",894,895,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","AO",995,993,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2021","El Aguila de Veracruz","AO",556,555,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2021","Pericos de Puebla","AO",468,469,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2005","Piratas de Campeche","NP",6497,6513,16,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Sultanes de Monterrey","NP",6828,6864,36,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Guerreros de Oaxaca","NP",6517,6536,19,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Tigres de la Angelopolis","NP",6645,6678,33,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Tuneros de San Luis","NP",6774,6820,46,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Langosteros de Cancun","NP",6621,6678,57,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2005","Vaqueros Laguna","NP",7640,7757,117,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Sultanes de Monterrey","NP",6452,6548,96,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Diablos Rojos del Mexico","NP",6134,6225,91,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Guerreros de Oaxaca","NP",6297,6336,39,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Saraperos de Saltillo","NP",6785,6833,48,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Cafeteros de Cordoba","NP",6202,6223,21,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Piratas de Campeche","NP",6507,6529,22,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Rojos del Aguila de Veracruz","NP",6365,6412,47,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Pericos de Puebla","NP",6247,6416,169,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Vaqueros Laguna","NP",6660,6688,28,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Tigres de la Angelopolis","NP",6376,6399,23,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Tuneros de San Luis","NP",6807,6893,86,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Acereros de Monclova","NP",6745,6803,58,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Rieleros de Aguascalientes","NP",7063,7113,50,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2007","Acereros del Norte","NP",15226,15222,-4,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2007","Diablos Rojos del Mexico","NP",14772,14773,1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2007","Pericos de Puebla","NP",15018,15021,3,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Tigres de Quintana Roo","NP",14334,14332,-2,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Acereros del Norte","NP",14152,14151,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Piratas de Campeche","NP",14397,14396,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Saraperos de Saltillo","NP",14863,14862,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Vaqueros Laguna","NP",15520,15521,1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2008","Guerreros de Oaxaca","NP",14332,14331,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2009","Piratas de Campeche","NP",15041,15040,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2010","Tigres de Quintana Roo","NP",13644,13639,-5,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2010","Broncos de Reynosa","NP",14985,14984,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2010","Diablos Rojos del Mexico","NP",14037,14036,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2010","Leones de Yucatan","NP",14052,14061,9,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2013","Petroleros de Minatitlan","NP",15739,15738,-1,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2016","Sultanes de Monterrey","NP",15184,15168,-16,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2016","Olmecas de Tabasco","NP",15719,15717,-2,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2016","Saraperos de Saltillo","NP",15634,15638,4,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2016","Delfines de Ciudad del Carmen","NP",15538,15540,2,"esperado","T-NP","O2 / Fase 4","Gold = suma de lanzadores; cobertura de pitcheos distinta a la del API."
+"2006","Acereros de Monclova","O",2817,2816,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Acereros del Norte","O",2872,2870,-2,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2007","Pericos de Puebla","O",2880,2881,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2008","Dorados de Chihuahua","O",2839,2838,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Acereros del Norte","O",2819,2818,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2009","Saraperos de Saltillo","O",2788,2787,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2010","Tigres de Quintana Roo","O",2653,2654,1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2013","Leones de Yucatan","O",2876,2875,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Sultanes de Monterrey","O",2946,2943,-3,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Olmecas de Tabasco","O",2946,2945,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2016","Saraperos de Saltillo","O",2932,2931,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2021","El Aguila de Veracruz","O",1724,1723,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
+"2021","Pericos de Puebla","O",1518,1517,-1,"esperado","T-PIT","O2","Gold = suma de jugadores de Gold (GIDP = de los bateadores rivales; verificado fila por fila); v3 = API de equipos."
