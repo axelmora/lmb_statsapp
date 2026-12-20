@@ -210,7 +210,7 @@ despliega; al cambiar en el ETL, reemplazar la copia.
   `scripts/eval_chatbot.R` (nuevo), `CLAUDE.md`, este documento.
 - Resultado: 12/20 → 20/20 (US$0.03–0.04 por corrida).
 
-**2026-12-19. Bloque 8: glosario del ETL**
+**2026-12-19. Bloque 8: glosario del ETL** (`05e3aac`)
 - `data/static/glosario_stats.md` (nuevo, del ETL), `R/data_access.R`,
   `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
   `scripts/eval_chatbot.R`, `CLAUDE.md`, este documento.
