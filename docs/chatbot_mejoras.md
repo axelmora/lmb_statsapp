@@ -17,11 +17,13 @@ Estado: ✅ hecho · 🟡 en curso · ⬜ pendiente · ⏸️ descartado o pospu
 | 4 | Seguridad y costo | ✅ (caché y esquema reducido descartados) |
 | 5 | Experiencia de uso | 🟡 (falta enlazar jugadores a su perfil) |
 | 6 | Mantenimiento y pruebas | ✅ |
+| 7 | Evaluación con OpenAI real | ✅ (falta wRC+) |
 
-Pendiente de verificar con OpenAI real: la cuenta no tiene créditos. El
-ciclo completo (herramienta → resultado → respuesta en streaming, memoria,
-limpiar) se probó en el navegador con un servidor local compatible con
-OpenAI; falta confirmar la calidad de las respuestas de `gpt-4o-mini`.
+Calidad verificada con OpenAI real (`gpt-4o-mini`) el 2026-12-19 con
+`scripts/eval_chatbot.R` (20 preguntas con cifras de Gold): 12/20 correctas
+antes de los ajustes del bloque 7, 20/20 después. Pendiente: el modelo
+describe el wRC+ como "ajustado por parque", algo que el glosario no dice;
+confirmar en `lmb_etl_v4` y, si es así o no, decirlo en el glosario.
 
 ---
 
@@ -146,7 +148,33 @@ El asistente no respondía: la cuenta de OpenAI se quedó sin créditos
 - ✅ `DESCRIPTION`: entran ellmer, shinychat y coro; salen httr2, glue y
   commonmark (siguen en `renv.lock` como dependencias de otros paquetes).
 
+## 7. Evaluación con OpenAI real ✅
+
+Primera corrida (2026-12-19): 12 correctas, 2 a medias, 6 incorrectas. Fallos
+y arreglos:
+- ✅ Preguntas de equipo (más HR, mejor ERA colectiva) contestadas con
+  `lideres` y cifras inventadas → herramienta `equipos` (team_* ordenado por
+  una columna; ERA, WHIP, etc. ascendente por defecto) y regla en el prompt.
+- ✅ Una temporada de un jugador contestada con totales de carrera (Canó 2024,
+  Bauer 2024 vs 2026) → herramienta `temporadas_jugador`; `carrera_jugador`
+  dice que es solo para la carrera.
+- ✅ `consultar_datos`: `summarise()` dejaba el resultado agrupado y
+  `slice_head(n = 1)` devolvía una fila por jugador (líder histórico de HR
+  equivocado) → en el sandbox `summarise()` siempre desagrupa y
+  `format_chat_result()` desagrupa por si acaso.
+- ✅ Asistencia de temporadas pasadas sin datos (`game_logs` solo trae la
+  actual) → herramienta `asistencia` sobre `get_attendance()`.
+- ✅ Nombre no encontrado ("Juan Pérez Gómez") resuelto en silencio con otro
+  jugador → el prompt pide decirlo; ahora pregunta antes.
+- ⬜ wRC+ descrito como ajustado por parque (ver arriba).
+
 ## Registro
+
+**2026-12-19. Bloque 7: evaluación con OpenAI real**
+- `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
+  `scripts/eval_chatbot.R` (nuevo), `CLAUDE.md`, este documento.
+- Resultado: 12/20 → 20/20 (US$0.03–0.04 por corrida).
+
 
 **2026-12-18. Bloques 0, 1, 3 (RAG ligero), 4 (HTML) y 6 (pruebas)** (`6ddda10`)
 - `R/modules/mod_chatbot.R`, `R/data_access.R` (`get_team_catalog()`),

@@ -19,6 +19,8 @@ test_that("the system prompt carries season, tools, Gold rules, team catalog and
   p <- chat_system_prompt(chat_ds())
   expect_match(p, "temporada 2024", fixed = TRUE)
   expect_match(p, "`lideres`", fixed = TRUE)
+  expect_match(p, "Nunca deduzcas cifras de un equipo a partir de sus jugadores", fixed = TRUE)
+  expect_match(p, "Nunca presentes totales de carrera", fixed = TRUE)
   expect_match(p, "UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA", fixed = TRUE)
   expect_match(p, "team_id 434: Potros de Tijuana [TIJ] 2005-2006; Bravos de Leon [LEO] 2007-2013", fixed = TRUE)
   expect_match(p, "- wOBA: Weighted On-Base Average", fixed = TRUE)
@@ -43,6 +45,18 @@ test_that("the sandbox runs typical dplyr code, assignments included", {
   expect_equal(nrow(safe_eval_code("hitting %>% filter(!is.na(HR), (HR > 12) | Name == 'Ana') %>% count(Year)", sb)), 2)
 })
 
+test_that("summarise() in the sandbox drops groups, so a top-n is global", {
+  # The model wrote this for the all-time HR leader; with groups kept,
+  # slice_head() returned one row per player and the answer was wrong.
+  sb <- make_sandbox_env(chat_ds())
+  r <- safe_eval_code("hitting %>% group_by(PlayerId, Name) %>% summarise(HR = sum(HR)) %>%
+                       arrange(desc(HR)) %>% slice_head(n = 1)", sb)
+  expect_equal(nrow(r), 1)
+  expect_equal(r$Name, "Caro")
+  expect_false(dplyr::is_grouped_df(safe_eval_code('hitting %>% group_by(Year) %>% summarise(n = n(), .groups = "keep")', sb)))
+  expect_no_match(format_chat_result(dplyr::group_by(chat_ds()$hitting, Year)), "Groups", fixed = TRUE)
+})
+
 test_that("the sandbox has no way out and stops slow code", {
   sb <- make_sandbox_env(chat_ds())
   expect_error(safe_eval_code('system("ls")', sb), "inseguro")
@@ -64,7 +78,8 @@ test_that("tool results are capped markdown tables", {
 test_that("tools answer from Gold with the app's own logic", {
   tools <- chat_tools(get_chatbot_datasets())
   tools <- setNames(tools, vapply(tools, function(t) t@name, character(1)))
-  expect_setequal(names(tools), c("consultar_datos", "lideres", "buscar_jugador", "carrera_jugador", "standings"))
+  expect_setequal(names(tools), c("consultar_datos", "lideres", "buscar_jugador", "carrera_jugador",
+                                  "temporadas_jugador", "equipos", "asistencia", "standings"))
 
   hr <- tool_value(tools$lideres(tipo = "hitting", estadistica = "HR", temporada = "2024", n = 3))
   ref <- get_leaders("hitting", "HR", "2024", n = 3)
@@ -77,6 +92,28 @@ test_that("tools answer from Gold with the app's own logic", {
   car <- tool_value(tools$carrera_jugador(player_id = ref$player_id[1], tipo = "hitting"))
   expect_match(car, "Years", fixed = TRUE)
   expect_match(tool_value(tools$standings(temporada = "2025")), "div_rank", fixed = TRUE)
+
+  # One season of a player, not the career (the model used to mix them up)
+  pid <- ref$player_id[1]
+  line <- get_player_hitting(season = "2024")
+  line <- line[line$PlayerId == pid, ]
+  one <- tool_value(tools$temporadas_jugador(player_id = pid, tipo = "hitting", temporada = list("2024")))
+  expect_match(one, "|2024 |", fixed = TRUE)
+  expect_match(one, paste0("| ", line$HR[1], "|"), fixed = TRUE)
+  expect_length(strsplit(one, "\n")[[1]], 2 + nrow(line))
+  expect_error(tools$temporadas_jugador(player_id = pid, tipo = "hitting", temporada = "2020"), "Temporadas con datos")
+
+  # Team stats: ERA sorts ascending by default, HR descending
+  tp <- get_team_pitching(season = "2023")
+  era <- tool_value(tools$equipos(tipo = "pitching", temporada = "2023", estadistica = "ERA", n = 1))
+  expect_match(era, tp$Team[which.min(tp$ERA)], fixed = TRUE)
+  th <- get_team_hitting(season = "2024")
+  expect_match(tool_value(tools$equipos(tipo = "hitting", temporada = "2024", estadistica = "HR", n = 1)),
+               th$Team[which.max(th$HR)], fixed = TRUE)
+  expect_error(tools$equipos(tipo = "hitting", temporada = "2024", estadistica = "XYZ"), "Opciones")
+
+  att <- get_attendance("2025")
+  expect_match(tool_value(tools$asistencia(temporada = "2025")), att$full_name[1], fixed = TRUE)
   expect_match(tool_value(tools$consultar_datos(codigo = 'teams %>% filter(team_id == 5010) %>% select(full_name)')),
                "Toros de Tijuana", fixed = TRUE)
   expect_error(tools$consultar_datos(codigo = "hitting %>% filter(Yr == 1)"), "Yr")

@@ -4170,7 +4170,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "20d79e63204709174b83adddb27e36e2"
+      "checksum": "b46757dac87fd7b04cdebdb4fe95052d"
     },
     "app.R": {
       "checksum": "67d7903824cfc1dbe1fd8a786fa29b46"
@@ -4179,7 +4179,7 @@
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "be317a147c60e2b4073600b02d9596bd"
+      "checksum": "c5a37aba048ae681bcff005b093a059e"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4392,7 +4392,7 @@
       "checksum": "af5fc0eba17ac1f92763bd6fce8080ee"
     },
     "data/lmb_gold.duckdb": {
-      "checksum": "f43bd1067cb40aadcd5b4a53e74a1972"
+      "checksum": "85a80286b611b620a1ba32aa37aada58"
     },
     "data/static/venue_capacity.csv": {
       "checksum": "2d02bf5ecdfba45d80513c09ae21ef41"
@@ -4434,7 +4434,7 @@
       "checksum": "a912b3711356ea3e2043e0042ab74909"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "df04ab9a4a892c3363d33ce8b772e0f2"
+      "checksum": "3442a979156e88fcc6e775322848f7dc"
     },
     "R/modules/mod_player_filters.R": {
       "checksum": "f07ee33f47681e5eaad5ebf44f12229a"
@@ -4497,7 +4497,7 @@
       "checksum": "c5d5af4236091395070af68371a8e8fb"
     },
     "README.md": {
-      "checksum": "ca5ac36dabdb4167173fb41d170d7724"
+      "checksum": "1fa3cc772cf508d4f409a9894207191c"
     },
     "renv.lock": {
       "checksum": "ba0b99cbf089690a118556b932041152"

@@ -85,9 +85,28 @@ CHAT_DATA_RULES <- "
 - Equipos: en hitting/pitching/fielding, Team es la abreviatura de ese año; en team_* Team es el nombre
   completo. Las abreviaturas se repiten entre franquicias distintas (TIJ, LAR, VER), así que filtra
   SIEMPRE por team_id usando el catálogo de equipos. La tabla teams tiene el mismo catálogo.
-- game_logs solo contiene la temporada más reciente.
+- game_logs solo contiene la temporada más reciente; para asistencia de cualquier temporada usa `asistencia`.
 - En los resultados conserva siempre una columna de nombre (Name o Team) y Year/Season.
 "
+
+# Columns the season and team tools return, and the stats where lower is better.
+CHAT_SEASON_COLS <- list(
+  hitting  = c("Year", "Team", "GP", "PA", "AB", "H", "2B", "HR", "RBI", "SB", "BB", "K",
+               "AVG", "OBP", "SLG", "OPS", "wRC+", "mWAR"),
+  pitching = c("Year", "Team", "GP", "GS", "W", "L", "SV", "IP_display", "ERA", "WHIP", "FIP",
+               "K", "BB", "K%", "mWAR")
+)
+CHAT_TEAM_COLS <- list(
+  hitting  = c("Season", "Team", "team_id", "GP", "R", "H", "HR", "SB", "AVG", "OBP", "SLG", "OPS", "wRC+"),
+  pitching = c("Season", "Team", "team_id", "W", "L", "ERA", "WHIP", "FIP", "K", "BB", "HR", "SV"),
+  fielding = c("Season", "Team", "team_id", "E", "F%", "DP", "TC")
+)
+CHAT_LOWER_BETTER <- list(
+  hitting  = c("K", "K%", "CS", "LOB"),
+  pitching = c("ERA", "WHIP", "FIP", "pFIP", "RA9", "ERA-", "FIP-", "RA9-", "pFIP-", "H", "HR", "R",
+               "ER", "BB", "BB%", "H/9", "HR/9", "R/9", "W/9", "L"),
+  fielding = c("E", "PB")
+)
 
 CHAT_SANDBOX_FUNCTIONS <- "filter, select, mutate, arrange, desc, group_by, summarise, ungroup, n, n_distinct,
 count, distinct, rename, slice_head, slice_max, slice_min, left_join, inner_join, full_join, between,
@@ -103,11 +122,23 @@ Responde SIEMPRE en español, en tono natural y breve.
 CÓMO RESPONDER
 - Toda cifra (estadísticas, totales, posiciones, fechas de juegos) debe salir de una herramienta.
   Nunca inventes ni completes cifras de memoria. Si las herramientas no alcanzan, dilo.
-- Prefiere las herramientas específicas: `lideres` para tops de una categoría, `buscar_jugador`
-  y `carrera_jugador` para un jugador, `standings` para posiciones. Usa `consultar_datos` para
-  todo lo demás.
+- Prefiere las herramientas específicas:
+  - `lideres`: tops INDIVIDUALES (jugadores) de una categoría en una temporada.
+  - `equipos`: cualquier pregunta sobre EQUIPOS (totales, rankings, mejor ofensiva o pitcheo colectivo).
+    Nunca deduzcas cifras de un equipo a partir de sus jugadores ni uses `lideres` para equipos.
+  - `buscar_jugador` y luego `temporadas_jugador` para un jugador en una o varias temporadas concretas;
+    `carrera_jugador` SOLO para totales de toda la carrera. Nunca presentes totales de carrera como
+    números de una temporada.
+  - `standings` para posiciones; `asistencia` para asistencia de una temporada.
+  - `consultar_datos` para todo lo demás.
+- Si `buscar_jugador` no encuentra el nombre exacto y usas otro parecido, dilo explícitamente
+  (\"No encontré a X; el más parecido es Y\").
+- Antes de responder, comprueba que el resultado de la herramienta responde exactamente lo que se
+  preguntó (temporada, jugador o equipo, categoría). Si no lo hace o no hay datos, dilo y explica por qué;
+  nunca rellenes con cifras que no aparezcan en un resultado.
 - Para preguntas conceptuales (qué es una métrica, cómo se calcula) responde con el glosario,
-  sin herramientas.
+  sin herramientas, y no añadas detalles de cálculo (ajustes por parque, por liga, etc.) que el
+  glosario no mencione.
 - Ante preguntas de seguimiento (\"¿y en 2023?\") usa el contexto de la conversación.
 - Para listas de más de 3 elementos usa una tabla markdown corta. No pegues el resultado completo
   si es largo: resume lo importante.
@@ -116,6 +147,8 @@ CÓMO RESPONDER
 REGLAS DEL CÓDIGO PARA `consultar_datos`
 - dplyr con el operador %>%. Sin library() ni require().
 - Puedes usar <- para pasos intermedios; la última expresión debe devolver un data.frame o un vector.
+- summarise() siempre desagrupa el resultado; para un top usa arrange(desc(x)) %>% head(n).
+- Si pediste pocas filas y el resultado dice que hay muchas, tu código está mal: corrígelo.
 - Devuelve solo las columnas necesarias. Se te devuelven como máximo ", CHAT_MAX_ROWS, " filas.
 - Funciones disponibles (no hay otras): ", CHAT_SANDBOX_FUNCTIONS, "
 - Nombres de columna con símbolos van entre comillas invertidas: `wRC+`, `K%`, `2B`.
@@ -148,6 +181,11 @@ make_sandbox_env <- function(datasets) {
     "desc", "n", "n_distinct", "count", "between", "coalesce", "if_else", "case_when"
   )
   for (fn in allowed_dplyr) assign(fn, get(fn, envir = asNamespace("dplyr")), envir = env)
+  # A grouped result made slice_head()/head() act per group, so a "top 1" came
+  # back as one row per player and the model read the wrong row.
+  drop_groups <- function(..., .groups = NULL) dplyr::summarise(..., .groups = "drop")
+  assign("summarise", drop_groups, envir = env)
+  assign("summarize", drop_groups, envir = env)
   assign("%>%", dplyr::`%>%`, envir = env)
 
   base_fns <- c(
@@ -185,6 +223,7 @@ safe_eval_code <- function(code, sandbox_env, seconds = CHAT_CODE_SECONDS) {
 # Tool output for the model: a markdown table (or printed value), capped.
 format_chat_result <- function(result, max_rows = CHAT_MAX_ROWS) {
   if (is.data.frame(result)) {
+    result <- dplyr::ungroup(result)
     total <- nrow(result)
     if (total == 0) return("(0 filas)")
     shown <- utils::head(as.data.frame(result), max_rows)
@@ -275,13 +314,95 @@ chat_tools <- function(datasets) {
       },
       name = "carrera_jugador",
       description = paste(
-        "Totales de carrera en la LMB de un jugador (conteos sumados y tasas recalculadas).",
-        "Para temporadas individuales usa consultar_datos filtrando por PlayerId."),
+        "Totales de TODA la carrera en la LMB de un jugador (conteos sumados y tasas recalculadas).",
+        "No sirve para una temporada concreta: para eso usa temporadas_jugador."),
       arguments = list(
         player_id = ellmer::type_integer("player_id de buscar_jugador."),
         tipo = ellmer::type_enum(c("hitting", "pitching"), "Bateo o pitcheo.")
       ),
       annotations = ellmer::tool_annotations(title = "Calculando carrera", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(player_id, tipo, temporada = NULL) {
+        tbl <- datasets[[tipo]]
+        res <- tbl[tbl$PlayerId == as.integer(player_id), , drop = FALSE]
+        if (!nrow(res)) stop("Sin datos de ", tipo, " para ese player_id.", call. = FALSE)
+        name <- res$Name[1]
+        temporada <- as.character(unlist(temporada))
+        temporada <- temporada[nzchar(temporada)]
+        if (length(temporada)) {
+          res <- res[as.character(res$Year) %in% as.character(temporada), , drop = FALSE]
+          if (!nrow(res)) {
+            stop(name, " no tiene datos de ", tipo, " en ", paste(temporada, collapse = ", "),
+                 ". Temporadas con datos: ", paste(unique(tbl$Year[tbl$PlayerId == as.integer(player_id)]), collapse = ", "),
+                 call. = FALSE)
+          }
+        }
+        res <- res[order(-as.numeric(res$Year)), intersect(CHAT_SEASON_COLS[[tipo]], names(res)), drop = FALSE]
+        chat_tool_result(format_chat_result(cbind(Name = name, res)), paste("Temporadas de", name))
+      },
+      name = "temporadas_jugador",
+      description = paste(
+        "Línea de un jugador temporada por temporada (una fila por temporada y equipo; si lo cambiaron",
+        "de equipo aparece una fila por equipo). Úsala para preguntas sobre una o varias temporadas concretas."),
+      arguments = list(
+        player_id = ellmer::type_integer("player_id de buscar_jugador."),
+        tipo = ellmer::type_enum(c("hitting", "pitching"), "Bateo o pitcheo."),
+        temporada = ellmer::type_array(ellmer::type_string(), "Temporadas a mostrar (p. ej. [\"2024\", \"2026\"]); omite para todas.", required = FALSE)
+      ),
+      annotations = ellmer::tool_annotations(title = "Consultando temporadas", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(tipo, temporada = NULL, estadistica = NULL, orden = NULL, n = 25) {
+        res <- datasets[[paste0("team_", tipo)]]
+        if (length(temporada) && nzchar(temporada)) {
+          res <- res[as.character(res$Season) == as.character(temporada), , drop = FALSE]
+          if (!nrow(res)) stop("No hay estadísticas de equipo para la temporada ", temporada, ".", call. = FALSE)
+        }
+        cols <- intersect(CHAT_TEAM_COLS[[tipo]], names(res))
+        if (length(estadistica) && nzchar(estadistica)) {
+          if (!estadistica %in% names(res)) {
+            stop("Columna no disponible en team_", tipo, ". Opciones: ",
+                 paste(setdiff(names(res), c("Season", "Team", "team_id", "abbreviation")), collapse = ", "),
+                 call. = FALSE)
+          }
+          asc <- if (length(orden) && nzchar(orden)) orden == "asc" else estadistica %in% CHAT_LOWER_BETTER[[tipo]]
+          res <- res[order(res[[estadistica]], decreasing = !asc), , drop = FALSE]
+          cols <- unique(c("Season", "Team", "team_id", estadistica, cols))
+        }
+        n <- min(as.integer(n %||% 25), 25L)
+        chat_tool_result(format_chat_result(utils::head(res[cols], n)),
+                         paste("Equipos", tipo, temporada %||% "todas las temporadas"))
+      },
+      name = "equipos",
+      description = paste(
+        "Estadísticas colectivas de EQUIPO por temporada (bateo, pitcheo o fildeo), ordenadas por una",
+        "columna. Úsala para cualquier pregunta sobre equipos: más jonrones, mejor efectividad, etc."),
+      arguments = list(
+        tipo = ellmer::type_enum(c("hitting", "pitching", "fielding"), "Bateo, pitcheo o fildeo."),
+        temporada = ellmer::type_string('Temporada como texto ("2024"); omite para todas las temporadas.', required = FALSE),
+        estadistica = ellmer::type_string("Columna para ordenar, p. ej. HR, R, AVG, ERA, WHIP, E.", required = FALSE),
+        orden = ellmer::type_enum(c("desc", "asc"), "Omite para usar el orden natural (ERA ascendente, HR descendente).", required = FALSE),
+        n = ellmer::type_integer("Cuántos equipos (máximo 25).", required = FALSE)
+      ),
+      annotations = ellmer::tool_annotations(title = "Consultando equipos", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
+      function(temporada) {
+        res <- get_attendance(temporada)
+        if (!nrow(res)) stop("No hay datos de asistencia para la temporada ", temporada, ".", call. = FALSE)
+        cols <- c("full_name", "home_games", "avg_attendance", "total_attendance", "capacity_pct")
+        chat_tool_result(format_chat_result(res[cols], max_rows = 25), paste("Asistencia", temporada))
+      },
+      name = "asistencia",
+      description = paste(
+        "Asistencia como local de cada equipo en una temporada: juegos en casa, promedio, total y",
+        "porcentaje de la capacidad del estadio. Ordenada de mayor a menor promedio."),
+      arguments = list(temporada = season_type()),
+      annotations = ellmer::tool_annotations(title = "Consultando asistencia", read_only_hint = TRUE)
     ),
 
     ellmer::tool(
