@@ -17,13 +17,12 @@ Estado: ✅ hecho · 🟡 en curso · ⬜ pendiente · ⏸️ descartado o pospu
 | 4 | Seguridad y costo | ✅ (caché y esquema reducido descartados) |
 | 5 | Experiencia de uso | 🟡 (falta enlazar jugadores a su perfil) |
 | 6 | Mantenimiento y pruebas | ✅ |
-| 7 | Evaluación con OpenAI real | ✅ (falta wRC+) |
+| 7 | Evaluación con OpenAI real | ✅ |
+| 8 | Glosario del ETL | ✅ |
 
 Calidad verificada con OpenAI real (`gpt-4o-mini`) el 2026-12-19 con
-`scripts/eval_chatbot.R` (20 preguntas con cifras de Gold): 12/20 correctas
-antes de los ajustes del bloque 7, 20/20 después. Pendiente: el modelo
-describe el wRC+ como "ajustado por parque", algo que el glosario no dice;
-confirmar en `lmb_etl_v4` y, si es así o no, decirlo en el glosario.
+`scripts/eval_chatbot.R`: 12/20 correctas antes del bloque 7, 20/20 después;
+con el glosario del ETL (bloque 8) la batería sube a 23 preguntas.
 
 ---
 
@@ -166,15 +165,31 @@ y arreglos:
   actual) → herramienta `asistencia` sobre `get_attendance()`.
 - ✅ Nombre no encontrado ("Juan Pérez Gómez") resuelto en silencio con otro
   jugador → el prompt pide decirlo; ahora pregunta antes.
-- ⬜ wRC+ descrito como ajustado por parque (ver arriba).
+- ✅ wRC+ descrito como ajustado por parque: es correcto (`ParkAdj`, glosario del ETL).
+
+## 8. Glosario del ETL ✅
+
+`data/static/glosario_stats.md` lo escribe `lmb_etl_v4` (qué es cada columna
+de Gold y su fórmula exacta). Vive en `data/static/` porque `docs/` no se
+despliega; al cambiar en el ETL, reemplazar la copia.
+- ✅ `get_stats_glossary()` / `find_stat_definition()` en `data_access.R`:
+  parsea las tablas del markdown (130 filas) y los bloques de convenciones,
+  calificados y particularidades. Opcional: sin el archivo, el asistente usa
+  el glosario corto.
+- ✅ Herramienta `definicion`: definición y fórmula, más las de los términos
+  que usa la fórmula (mWAR → RAA9, dRPW, rpL, RpW).
+- ✅ Prompt: convenciones, umbrales de calificado con `nGames` definido
+  (juegos por equipo, no del jugador) y particularidades (BB/K ×100, BsR solo
+  robos), sin inventar el porqué.
+- ✅ Los nombres `gold.*` del glosario se traducen a las tablas del sandbox:
+  al verlos, el modelo escribía `gold.player_hitting %>% ...`.
+- ✅ Fórmulas en texto: el modelo usaba LaTeX, que el chat no muestra. La regla del prompt no bastó; la indicación va también en el resultado de `definicion`.
+- ⬜ `gpt-4o-mini` a veces aún inventa el porqué de una particularidad
+  ("BB/K ×100 para leerlo como porcentaje"). Resultado: 23/23 con cifras.
+- ✅ Límite de 90 s por llamada a OpenAI (ellmer espera 5 min y reintenta;
+  una corrida se quedó colgada 10 min) y mensaje en español al agotarse.
 
 ## Registro
-
-**2026-12-19. Bloque 7: evaluación con OpenAI real** (`b96a4f8`; snapshot `90a179b`)
-- `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
-  `scripts/eval_chatbot.R` (nuevo), `CLAUDE.md`, este documento.
-- Resultado: 12/20 → 20/20 (US$0.03–0.04 por corrida).
-
 
 **2026-12-18. Bloques 0, 1, 3 (RAG ligero), 4 (HTML) y 6 (pruebas)** (`6ddda10`)
 - `R/modules/mod_chatbot.R`, `R/data_access.R` (`get_team_catalog()`),
@@ -189,3 +204,13 @@ y arreglos:
   `DESCRIPTION`, `renv.lock`, `manifest.json`, `tests/testthat/test-chatbot.R`,
   `tests/testthat/test-modules.R`, `docs/unused_data_files.md`, `README.md`,
   `CLAUDE.md`, este documento.
+
+**2026-12-19. Bloque 7: evaluación con OpenAI real** (`b96a4f8`; snapshot `90a179b`)
+- `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
+  `scripts/eval_chatbot.R` (nuevo), `CLAUDE.md`, este documento.
+- Resultado: 12/20 → 20/20 (US$0.03–0.04 por corrida).
+
+**2026-12-19. Bloque 8: glosario del ETL**
+- `data/static/glosario_stats.md` (nuevo, del ETL), `R/data_access.R`,
+  `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
+  `scripts/eval_chatbot.R`, `CLAUDE.md`, este documento.

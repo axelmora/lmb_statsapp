@@ -21,10 +21,42 @@ test_that("the system prompt carries season, tools, Gold rules, team catalog and
   expect_match(p, "`lideres`", fixed = TRUE)
   expect_match(p, "Nunca deduzcas cifras de un equipo a partir de sus jugadores", fixed = TRUE)
   expect_match(p, "Nunca presentes totales de carrera", fixed = TRUE)
+  expect_match(p, "No uses LaTeX", fixed = TRUE)
   expect_match(p, "UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA", fixed = TRUE)
   expect_match(p, "team_id 434: Potros de Tijuana [TIJ] 2005-2006; Bravos de Leon [LEO] 2007-2013", fixed = TRUE)
   expect_match(p, "- wOBA: Weighted On-Base Average", fixed = TRUE)
   expect_match(p, "- hitting (4 filas): Year, PlayerId", fixed = TRUE)
+})
+
+test_that("the ETL glossary is parsed into stat rows and prompt rules", {
+  g <- get_stats_glossary()
+  skip_if(is.null(g), "data/static/glosario_stats.md is missing")
+  expect_gt(nrow(g$stats), 100)
+  wrc <- find_stat_definition("wRC+", g)
+  expect_equal(nrow(wrc), 1)
+  expect_match(wrc$calculo, "ParkAdj", fixed = TRUE)
+  expect_equal(nrow(find_stat_definition("`K%`", g)), 2)            # bateo and pitcheo
+  expect_true("1B" %in% unlist(find_stat_definition("1B", g)$keys))  # a row listing several columns
+  expect_match(paste(find_stat_definition("reemplazo", g)$stat, collapse = " "), "Replacement", fixed = TRUE)
+  expect_equal(nrow(find_stat_definition("no existe", g)), 0)
+  expect_null(get_stats_glossary(tempfile()))
+
+  rules <- chat_etl_rules_text(g)
+  expect_match(rules, "PA ≥ 2.7 × nGames", fixed = TRUE)
+  expect_match(rules, "`BB/K` va ×100", fixed = TRUE)
+  expect_match(rules, "nGames = Juegos por equipo en la temporada", fixed = TRUE)
+  expect_match(rules, "no inventes una razón", fixed = TRUE)
+
+  # A formula brings the definitions of its terms, once, from its own section
+  ref <- chat_referenced_terms(find_stat_definition("mWAR", g), g)
+  expect_true(all(c("RAA9", "dRPW", "rpL", "RpW") %in% unlist(ref$keys)))
+  r <- chat_referenced_terms(find_stat_definition("wRC+", g), g)
+  expect_false(any(duplicated(unlist(r$keys))))
+  expect_true(all(grepl("Bateo|Constantes", r$section)))
+  expect_no_match(rules, "Columnas de control", fixed = TRUE)
+  expect_no_match(rules, "gold.", fixed = TRUE)             # the model wrote code against gold.player_hitting
+  expect_match(rules, "Bateo — tabla `hitting`", fixed = TRUE)
+  expect_equal(chat_etl_rules_text(NULL), "")
 })
 
 test_that("the real team catalog lists reused abbreviations under their own team_id", {
@@ -60,6 +92,7 @@ test_that("summarise() in the sandbox drops groups, so a top-n is global", {
 test_that("the sandbox has no way out and stops slow code", {
   sb <- make_sandbox_env(chat_ds())
   expect_error(safe_eval_code('system("ls")', sb), "inseguro")
+  expect_equal(nrow(safe_eval_code("library(dplyr) %>% hitting", sb)), 4)
   expect_error(safe_eval_code("readLines('x')", sb), "could not find")
   expect_error(safe_eval_code("base::readLines('x')", sb), "could not find")
   # R-level work (as in dplyr) checks the limit; Sys.sleep() on macOS does not.
@@ -79,7 +112,7 @@ test_that("tools answer from Gold with the app's own logic", {
   tools <- chat_tools(get_chatbot_datasets())
   tools <- setNames(tools, vapply(tools, function(t) t@name, character(1)))
   expect_setequal(names(tools), c("consultar_datos", "lideres", "buscar_jugador", "carrera_jugador",
-                                  "temporadas_jugador", "equipos", "asistencia", "standings"))
+                                  "temporadas_jugador", "equipos", "asistencia", "definicion", "standings"))
 
   hr <- tool_value(tools$lideres(tipo = "hitting", estadistica = "HR", temporada = "2024", n = 3))
   ref <- get_leaders("hitting", "HR", "2024", n = 3)
@@ -112,6 +145,11 @@ test_that("tools answer from Gold with the app's own logic", {
                th$Team[which.max(th$HR)], fixed = TRUE)
   expect_error(tools$equipos(tipo = "hitting", temporada = "2024", estadistica = "XYZ"), "Opciones")
 
+  def <- tool_value(tools$definicion(termino = "wRC+"))
+  expect_match(def, "ajustado por parque", fixed = TRUE)
+  expect_no_match(def, "gold.", fixed = TRUE)
+  expect_error(tools$definicion(termino = "zzz"), "no está en el glosario")
+
   att <- get_attendance("2025")
   expect_match(tool_value(tools$asistencia(temporada = "2025")), att$full_name[1], fixed = TRUE)
   expect_match(tool_value(tools$consultar_datos(codigo = 'teams %>% filter(team_id == 5010) %>% select(full_name)')),
@@ -138,6 +176,7 @@ test_that("provider errors become clear Spanish messages", {
   expect_match(chat_error_message(e("Request errored (insufficient_quota)\nYou have no credits remaining.")), "no tiene créditos")
   expect_match(chat_error_message(e("HTTP 401 Unauthorized. Incorrect API key provided")), "no es válida")
   expect_match(chat_error_message(e("HTTP 429 Too Many Requests: rate_limit_exceeded")), "limitando")
+  expect_match(chat_error_message(e("Timeout was reached after 90000 ms")), "tardó demasiado")
   expect_match(chat_error_message(e("algo raro")), "No pude obtener")
 })
 

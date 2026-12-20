@@ -898,6 +898,81 @@ get_zone_division <- function(season, zone) {
 # Every name/abbreviation each franchise used, with its years. Abbreviations
 # are reused across franchises (TIJ, LAR, VER), so the assistant filters by
 # team_id and uses this to resolve what the user typed.
+# ---- ETL stats glossary --------------------------------------------------
+
+# Glossary written by lmb_etl_v4 (what each Gold column means and how v4
+# computes it). Optional: the assistant falls back to the short app glossary.
+STATS_GLOSSARY_FILE <- "data/static/glosario_stats.md"
+
+# Parses the glossary once per process into
+# - stats: one row per table row (section, subsection, stat, que_es, calculo,
+#   and `keys`, the backticked column names of the row, for exact lookup);
+# - conventions / notes / qualified: prose blocks the assistant needs always.
+get_stats_glossary <- function(path = lmb_path(STATS_GLOSSARY_FILE)) {
+  cache <- missing(path)                                      # only the app's own file is cached
+  if (cache && !is.null(.lmb_db$stats_glossary)) return(.lmb_db$stats_glossary)
+  if (!file.exists(path)) return(NULL)
+  lines <- readLines(path, encoding = "UTF-8", warn = FALSE)
+  cells <- function(x) {
+    x <- gsub("\\|", "\u00a6", x, fixed = TRUE)           # escaped pipes (\|) inside cells
+    x <- trimws(strsplit(sub("^\\|", "", sub("\\|\\s*$", "", x)), "|", fixed = TRUE)[[1]])
+    gsub("\u00a6", "|", x, fixed = TRUE)
+  }
+  rows <- list(); section <- subsection <- ""; header <- NULL
+  for (ln in lines) {
+    if (startsWith(ln, "## ")) { section <- sub("^## ", "", ln); subsection <- ""; header <- NULL; next }
+    if (startsWith(ln, "### ")) { subsection <- sub("^### ", "", ln); header <- NULL; next }
+    if (!startsWith(ln, "|")) { header <- NULL; next }
+    if (grepl("^\\|[-|: ]+\\|\\s*$", ln)) next            # separator row
+    x <- cells(ln)
+    if (is.null(header)) { header <- x; next }
+    if (!header[1] %in% c("Stat", "Constante") || !nzchar(x[1])) next
+    two <- length(header) == 2                                # "Stat | Cálculo" tables
+    rows[[length(rows) + 1]] <- data.frame(
+      section = section, subsection = subsection, stat = x[1],
+      que_es = if (two) subsection else x[2],
+      calculo = if (two) x[2] else (if (length(x) >= 3) x[3] else ""),
+      stringsAsFactors = FALSE)
+  }
+  stats <- do.call(rbind, rows)
+  stats$keys <- lapply(regmatches(stats$stat, gregexpr("`[^`]+`", stats$stat)),
+                       function(k) gsub("`", "", k))
+
+  block <- function(from, to) {                               # lines after `from` up to `to`
+    i <- grep(from, lines)[1]
+    if (is.na(i)) return("")
+    j <- grep(to, lines[-(1:i)])[1]
+    j <- if (is.na(j)) length(lines) else i + j - 1
+    trimws(paste(lines[(i + 1):j], collapse = "\n"))
+  }
+  qualified <- grep("^`Qualified = ", lines, value = TRUE)
+  names(qualified) <- vapply(grep("^`Qualified = ", lines), function(i) {
+    tail(grep("^## ", lines[1:i], value = TRUE), 1)
+  }, character(1))
+
+  g <- list(
+    stats = stats,
+    conventions = block("^Convenciones generales", "^---"),
+    notes = block("^## 6\\.", "^## 7\\."),
+    qualified = qualified
+  )
+  if (cache) .lmb_db$stats_glossary <- g
+  g
+}
+
+# Glossary rows for one stat: exact column name first (`K%` -> bateo and
+# pitcheo), otherwise an accent-insensitive search in names and definitions.
+find_stat_definition <- function(term, glossary = get_stats_glossary()) {
+  if (is.null(glossary)) return(NULL)
+  st <- glossary$stats
+  term <- trimws(gsub("`", "", term %||% ""))
+  if (!nzchar(term)) return(st[0, ])
+  exact <- vapply(st$keys, function(k) tolower(term) %in% tolower(k), logical(1))
+  if (any(exact)) return(st[exact, ])
+  q <- normalize_text(term)
+  st[grepl(q, normalize_text(st$stat), fixed = TRUE) | grepl(q, normalize_text(st$que_es), fixed = TRUE), ]
+}
+
 get_team_catalog <- function() {
   db_get("
     SELECT team_id, full_name, abbreviation,

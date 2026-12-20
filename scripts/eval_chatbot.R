@@ -1,4 +1,4 @@
-# Live evaluation of the Asistente: asks real questions to the model (costs a
+# Live evaluation of the Asistente: asks 23 real questions to the model (costs a
 # few cents of OpenAI) and checks each answer for the figures Gold gives.
 # Run from the repo root:  Rscript scripts/eval_chatbot.R
 # Needs OPENAI_API_KEY in .Renviron. The expected figures come from the
@@ -34,11 +34,14 @@ QUESTIONS <- list(
   list(id = "Q13", q = "¿Cómo le fue a Robinson Cano en 2024?", expect = c("\\.431", "14", "78")),
   list(id = "Q14", q = "¿Quién fue el campeón de bateo en 2020?", expect = c("2020")),
   list(id = "Q15", q = "¿Cuántos jonrones pegó Juan Pérez Gómez en 2022?", expect = c("Juan Perez|Juan Pérez", "\\b20\\b|No encontr")),  # asking to confirm the closest name is fine
-  list(id = "Q16", q = "¿Qué es el wRC+ y cómo se interpreta?", expect = c("100")),
+  list(id = "Q16", q = "¿Qué es el wRC+ y cómo se interpreta?", expect = c("100", "parque")),
   list(id = "Q17", q = "¿Qué equipo tuvo la mayor asistencia promedio como local en 2025?", expect = c("Diablos", "14[,. ]?0?9[89]|14[,.]1")),
   list(id = "Q18", q = "¿Quién tuvo más salvamentos en 2024?", expect = c("Salas", "28")),
   list(id = "Q19", q = "Compara a Trevor Bauer en 2024 y 2026.", expect = c("2\\.48", "4\\.41", "120", "31")),
-  list(id = "Q20", q = "¿Quién va a ganar la serie del rey este año?", expect = character())
+  list(id = "Q20", q = "¿Quién va a ganar la serie del rey este año?", expect = character()),
+  list(id = "Q21", q = "¿Cuántas apariciones al plato necesita un bateador para ser calificado?", expect = c("2\\.7", "equipo")),
+  list(id = "Q22", q = "¿Cómo se calcula el mWAR de un pitcher en estos datos?", expect = c("pFIP|FIP", "reemplazo|rpL")),
+  list(id = "Q23", q = "¿Por qué el BB/K de un bateador sale como 50 y no como 0.50?", expect = c("100"))
 )
 
 tool_calls <- function(turns) {

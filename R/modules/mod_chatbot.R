@@ -27,6 +27,7 @@ CHAT_MAX_TOKENS   <- 1200   # per answer
 CHAT_MAX_TURNS    <- 30     # turns kept in memory before trimming the oldest
 CHAT_MAX_ROWS     <- 25     # rows of a tool result sent to the model
 CHAT_CODE_SECONDS <- 10     # time limit for sandboxed code
+CHAT_HTTP_SECONDS <- 90     # per request to OpenAI (ellmer's default is 5 minutes, and it retries)
 
 # ======================================================================
 #  Contexto para el modelo: esquema, convenciones, equipos y glosario
@@ -68,6 +69,29 @@ chat_glossary_text <- function() {
   if (!exists("glossary", inherits = TRUE)) return("(sin glosario)")
   g <- get("glossary", inherits = TRUE)
   paste0("- ", names(g), ": ", unname(g), collapse = "\n")
+}
+
+# The ETL glossary names Gold tables; the assistant only has the app's tables
+# (`hitting`, ...), and seeing gold.* names made it write code against them.
+chat_app_table_names <- function(x) {
+  x <- gsub("`?gold\\.player_(hitting|pitching|fielding)`?", "tabla `\\1`", x)
+  gsub("\\(`gold\\.[a-z_]+`(, `gold\\.[a-z_]+`)*\\)", "(internas del ETL, no hay tabla)", x)
+}
+
+# Conventions, qualification rules and caveats from the ETL glossary
+# (data/static/glosario_stats.md); empty if the file is missing.
+chat_etl_rules_text <- function(glossary = get_stats_glossary()) {
+  if (is.null(glossary)) return("")
+  conv <- strsplit(glossary$conventions, "\n", fixed = TRUE)[[1]]
+  conv <- conv[!grepl("Columnas de control|^\\s*$", conv)]     # ETL bookkeeping, not in the app
+  qual <- paste0("- ", sub("^## [0-9.]+ *", "", names(glossary$qualified)), ": ", glossary$qualified)
+  ng <- find_stat_definition("nGames", glossary)
+  if (nrow(ng)) qual <- c(qual, paste0("- nGames = ", ng$que_es[1], " (", ng$calculo[1], "), no los juegos del jugador."))
+  chat_app_table_names(paste0("\nCÓMO CALCULA GOLD LAS MÉTRICAS (glosario del ETL)\n",
+         paste(conv, collapse = "\n"), "\n",
+         "Calificados:\n", paste(qual, collapse = "\n"), "\n",
+         "Particularidades (peculiaridades del cálculo, no decisiones de diseño; si preguntan por qué,",
+         " di que así lo calcula el ETL y no inventes una razón):\n", sub("^[^\n]*\n+", "", glossary$notes), "\n"))
 }
 
 CHAT_DATA_RULES <- "
@@ -130,19 +154,22 @@ CÓMO RESPONDER
     `carrera_jugador` SOLO para totales de toda la carrera. Nunca presentes totales de carrera como
     números de una temporada.
   - `standings` para posiciones; `asistencia` para asistencia de una temporada.
+  - `definicion` para qué significa una stat y cómo se calcula aquí.
   - `consultar_datos` para todo lo demás.
 - Si `buscar_jugador` no encuentra el nombre exacto y usas otro parecido, dilo explícitamente
   (\"No encontré a X; el más parecido es Y\").
 - Antes de responder, comprueba que el resultado de la herramienta responde exactamente lo que se
   preguntó (temporada, jugador o equipo, categoría). Si no lo hace o no hay datos, dilo y explica por qué;
   nunca rellenes con cifras que no aparezcan en un resultado.
-- Para preguntas conceptuales (qué es una métrica, cómo se calcula) responde con el glosario,
-  sin herramientas, y no añadas detalles de cálculo (ajustes por parque, por liga, etc.) que el
-  glosario no mencione.
+- Para preguntas conceptuales (qué es una métrica, cómo se calcula, qué ajustes lleva) usa
+  `definicion`: da la fórmula exacta con la que se calcula en estos datos. Explícala en lenguaje
+  sencillo y menciona la fórmula solo si la piden o ayuda. No añadas detalles que `definicion`
+  no diga. Si no está, usa el GLOSARIO de abajo.
 - Ante preguntas de seguimiento (\"¿y en 2023?\") usa el contexto de la conversación.
 - Para listas de más de 3 elementos usa una tabla markdown corta. No pegues el resultado completo
   si es largo: resume lo importante.
-- No muestres código salvo que el usuario lo pida.
+- No muestres código salvo que el usuario lo pida. No uses LaTeX (\\[ \\], \\frac): el chat no lo muestra;
+  escribe las fórmulas en texto, p. ej. `mWAR = (RAA9 / dRPW + rpL) × IP / 9`.
 
 REGLAS DEL CÓDIGO PARA `consultar_datos`
 - dplyr con el operador %>%. Sin library() ni require().
@@ -154,7 +181,7 @@ REGLAS DEL CÓDIGO PARA `consultar_datos`
 - Nombres de columna con símbolos van entre comillas invertidas: `wRC+`, `K%`, `2B`.
 - Si la herramienta devuelve un error, corrige el código y vuelve a intentarlo una vez.
 
-CONVENCIONES DE LOS DATOS", CHAT_DATA_RULES, "
+CONVENCIONES DE LOS DATOS", CHAT_DATA_RULES, chat_etl_rules_text(), "
 TABLAS Y COLUMNAS (disponibles en `consultar_datos`)
 ", chat_schema_text(datasets), "
 
@@ -213,6 +240,7 @@ make_sandbox_env <- function(datasets) {
 # them exists in the sandbox anyway).
 safe_eval_code <- function(code, sandbox_env, seconds = CHAT_CODE_SECONDS) {
   code <- trimws(gsub("(library|require|requireNamespace)\\([^\\)]*\\)", "", code))
+  code <- sub("^%>%\\s*", "", code)                         # "library(dplyr) %>% filter(...)"
   blacklist <- "\\b(system|system2|file|unlink|download\\.file|socket|setwd|eval|get|assign|environment|Sys\\.[a-z]+)\\s*\\("
   if (grepl(blacklist, code, perl = TRUE)) stop("Código inseguro detectado.", call. = FALSE)
   setTimeLimit(elapsed = seconds, transient = TRUE)
@@ -240,6 +268,28 @@ chat_tool_result <- function(value, title) {
     value = value,
     extra = list(display = shinychat::tool_result_display(title = title, markdown = value))
   )
+}
+
+# Glossary rows for the terms a definition's formula uses (mWAR -> RAA9, dRPW,
+# rpL), one level deep, from the same section when the term is in several.
+chat_referenced_terms <- function(hits, glossary = get_stats_glossary(), max_rows = 8) {
+  st <- glossary$stats
+  if (is.null(st) || !nrow(hits)) return(hits[0, ])
+  formula <- paste(hits$calculo, collapse = " ")
+  seen <- unlist(hits$keys)
+  in_formula <- function(x) grepl(paste0("(^|[^A-Za-z0-9_])", gsub("([^A-Za-z0-9])", "\\\\\\1", x),
+                                         "($|[^A-Za-z0-9_])"), formula, perl = TRUE)
+  # Rows of the asked section first, so a term in several sections (R, IP)
+  # comes from the right one; a row is kept only if it adds a new term.
+  st <- st[order(!st$section %in% hits$section), ]
+  keep <- logical(nrow(st))
+  for (i in seq_len(nrow(st))) {
+    k <- setdiff(st$keys[[i]], seen)
+    k <- k[vapply(k, in_formula, logical(1))]
+    if (length(k)) { keep[i] <- TRUE; seen <- c(seen, k) }
+  }
+  ref <- st[keep, ]
+  utils::head(ref, max_rows)
 }
 
 # ======================================================================
@@ -391,6 +441,30 @@ chat_tools <- function(datasets) {
     ),
 
     ellmer::tool(
+      function(termino) {
+        hits <- find_stat_definition(termino)
+        if (is.null(hits)) stop("El glosario del ETL no está disponible; usa el GLOSARIO del prompt.", call. = FALSE)
+        if (!nrow(hits)) stop("'", termino, "' no está en el glosario del ETL; prueba con el nombre de la columna (wRC+, FIP, mWAR...).", call. = FALSE)
+        hits <- utils::head(hits, 8)
+        hits <- rbind(hits, chat_referenced_terms(hits))
+        txt <- paste0("- **", hits$stat, "** (", sub("^[0-9.]+ *", "", hits$section),
+                      if (any(nzchar(hits$subsection))) ifelse(nzchar(hits$subsection), paste0(" › ", hits$subsection), "") else "",
+                      "): ", hits$que_es, ifelse(nzchar(hits$calculo), paste0(". Cálculo: ", hits$calculo), ""),
+                      collapse = "\n")
+        # The prompt rule alone did not stop gpt-4o-mini from answering in LaTeX.
+        txt <- paste0(txt, "\n\n(Al responder, copia las fórmulas tal cual, en texto plano: sin LaTeX, sin \\[ ni \\frac.)")
+        chat_tool_result(chat_app_table_names(txt), paste("Definición:", termino))
+      },
+      name = "definicion",
+      description = paste(
+        "Qué significa una stat y la fórmula EXACTA con la que la calcula el ETL de estos datos",
+        "(incluye constantes de liga como ParkAdj, RpW, cFIP o wOBAScale). Busca por nombre de columna",
+        "(wRC+, FIP, K%, mWAR) o por palabra (parque, reemplazo)."),
+      arguments = list(termino = ellmer::type_string("Nombre de la columna o palabra a buscar.")),
+      annotations = ellmer::tool_annotations(title = "Buscando definición", read_only_hint = TRUE)
+    ),
+
+    ellmer::tool(
       function(temporada) {
         res <- get_attendance(temporada)
         if (!nrow(res)) stop("No hay datos de asistencia para la temporada ", temporada, ".", call. = FALSE)
@@ -425,6 +499,8 @@ chat_tools <- function(datasets) {
 # ======================================================================
 
 chat_client <- function(datasets) {
+  # ellmer reads this option per request; respect a value set elsewhere.
+  if (is.null(getOption("ellmer_timeout_s"))) options(ellmer_timeout_s = CHAT_HTTP_SECONDS)
   client <- ellmer::chat_openai(
     system_prompt = chat_system_prompt(datasets),
     model = chat_model(),
@@ -456,6 +532,8 @@ chat_error_message <- function(err) {
     return("La cuenta de OpenAI no tiene créditos disponibles. Agrega saldo en platform.openai.com para usar el asistente.")
   if (grepl("401|invalid_api_key|Incorrect API key|api key", msg, ignore.case = TRUE))
     return("La clave de OpenAI (OPENAI_API_KEY) no es válida o no está configurada.")
+  if (grepl("timeout|timed out", msg, ignore.case = TRUE))
+    return("OpenAI tardó demasiado en responder. Intenta de nuevo en un momento.")
   if (grepl("429|rate.?limit", msg, ignore.case = TRUE))
     return("OpenAI está limitando las solicitudes. Intenta de nuevo en unos segundos.")
   "No pude obtener una respuesta en este momento. Intenta de nuevo más tarde."
