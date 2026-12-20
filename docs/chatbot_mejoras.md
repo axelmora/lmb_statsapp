@@ -170,7 +170,7 @@ y arreglos:
 
 ## Registro
 
-**2026-12-19. Bloque 7: evaluación con OpenAI real**
+**2026-12-19. Bloque 7: evaluación con OpenAI real** (`b96a4f8`; snapshot `90a179b`)
 - `R/modules/mod_chatbot.R`, `tests/testthat/test-chatbot.R`,
   `scripts/eval_chatbot.R` (nuevo), `CLAUDE.md`, este documento.
 - Resultado: 12/20 → 20/20 (US$0.03–0.04 por corrida).
