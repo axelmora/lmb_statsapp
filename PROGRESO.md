@@ -19,7 +19,7 @@ siguiente lo reemplaza por el hash.
 | 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
 | 5. Verificación, limpieza y documentación | Hecha | `a3e6cd2` … `f3a481a` |
 | 6. Publicación | Hecha | `c2d45f9` … |
-| 7. Segunda liga: LMP (L5) | Paso 7.1 hecho | este commit |
+| 7. Segunda liga: LMP (L5) | Pasos 7.1 y 7.2 hechos | `c88865e`, este commit |
 
 ---
 
@@ -235,7 +235,7 @@ siguiente lo reemplaza por el hash.
 
 Hoja de entrega del ETL: `docs/lmp_para_app.md` (fases L0-L4 del ETL completadas).
 
-**7.1 La app lee la LMP** (este commit)
+**7.1 La app lee la LMP** (`c88865e`)
 - Una sola app, con la liga elegida por sesión: `?liga=lmp` o el selector LMB / LMP de la barra (un enlace que recarga la sesión). Por defecto, LMB.
 - `R/data_access.R`:
   - `LEAGUES` describe cada liga: archivo y variable de entorno (`LMP_GOLD_PATH`), y si tiene divisiones, archivos de v3, temporada de invierno y park factors medidos.
@@ -262,6 +262,12 @@ Hoja de entrega del ETL: `docs/lmp_para_app.md` (fases L0-L4 del ETL completadas
   - App arrancada con `runApp()` y recorrida en Chrome headless en las dos ligas (Posiciones, Guts, Jugadores, Líderes, Equipos, Game Logs, Asistencia, Ritmo, Comparar, Reportes, Asistente), sin errores de salida ni de servidor.
 - `manifest.json` regenerado (incluye `data/lmp_gold.duckdb`).
 - Archivos: `R/data_access.R`, `R/_disable_autoload.R` (nuevo), `app.R`, `R/modules/{module_standings,module_guts,module_att,mod_chatbot,mod_player_filters,module_profile,module_leaders,module_reports,mod_team_comparison,server_player_comparison,server_player_stats,server_team_stats}.R`, `R/helpers/{tables,views,url_state,glossary}.R`, `www/lmb.css`, `tests/testthat/{test-leagues.R (nuevo),test-chatbot.R,test-modules.R}`, `data/lmp_gold.duckdb` (nuevo), `docs/lmp_para_app.md` (nuevo), `manifest.json`, `README.md`, `CLAUDE.md`, `PROGRESO.md`
+
+**7.2 Nuevo nombre: PeloDatero Stats** (este commit)
+- El título de la barra, el de la pestaña del navegador y el de inicio dicen "PeloDatero Stats" en las dos ligas. El nombre de la liga sigue en el texto de inicio y en el selector.
+- También cambian la marca de agua de los PDF, el prompt del asistente, el README y CLAUDE.md.
+- 91 pruebas en verde. `manifest.json` regenerado. Rama `lmp-second-league` unida a `master` y publicada con push.
+- Archivos: `app.R`, `R/modules/{module_reports,mod_chatbot}.R`, `R/templates/report_template.qmd`, `tests/testthat/test-leagues.R`, `README.md`, `CLAUDE.md`, `manifest.json`, `PROGRESO.md`
 
 ---
 

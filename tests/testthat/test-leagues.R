@@ -128,7 +128,7 @@ test_that("app.R builds the LMP interface from ?liga=lmp", {
   env <- new.env()
   app <- withr::with_dir(project_root, source("app.R", local = env)$value)
   lmp <- with_league("lmp", as.character(env$app_ui()))
-  expect_match(lmp, "LMP Analytics", fixed = TRUE)
+  expect_match(lmp, "PeloDatero Stats", fixed = TRUE)
   expect_match(lmp, "Liga Mexicana del Pacífico", fixed = TRUE)
   expect_match(lmp, "Datos desde 2010-11", fixed = TRUE)
   expect_false(grepl("ui_zone_std_1", lmp, fixed = TRUE))
@@ -138,6 +138,6 @@ test_that("app.R builds the LMP interface from ?liga=lmp", {
   expect_match(lmb, "ui_zone_std_1", fixed = TRUE)
   expect_match(lmb, "Datos desde 2005", fixed = TRUE)
   # The request's query string chooses the league
-  expect_match(as.character(env$ui(list(QUERY_STRING = "?liga=lmp"))), "LMP Analytics", fixed = TRUE)
-  expect_match(as.character(env$ui(list(QUERY_STRING = ""))), "LMB Analytics", fixed = TRUE)
+  expect_match(as.character(env$ui(list(QUERY_STRING = "?liga=lmp"))), "Liga Mexicana del Pacífico", fixed = TRUE)
+  expect_match(as.character(env$ui(list(QUERY_STRING = ""))), "Liga Mexicana de Béisbol", fixed = TRUE)
 })

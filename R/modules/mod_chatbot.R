@@ -160,7 +160,7 @@ chat_system_prompt <- function(datasets, league = current_league()) {
   seasons <- unique(as.character(datasets$hitting$Year))
   first <- if (length(seasons)) seasons[which.min(as.numeric(seasons))] else NA_character_
   paste0(
-"Eres el asistente de ", info$code, " Analytics, experto en estadísticas de la ", info$name, " (", info$code, ").
+"Eres el asistente de PeloDatero Stats, experto en estadísticas de la ", info$name, " (", info$code, ").
 Solo tienes datos de la ", info$code, ". Los datos van de la temporada ", season_label(first, league),
 " a la ", season_label(chat_latest_season(datasets), league), ".
 Responde SIEMPRE en español, en tono natural y breve.

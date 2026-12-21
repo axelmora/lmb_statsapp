@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**LMB Analytics**: a Shiny app (R) for exploring Liga Mexicana de Béisbol stats from 2005 on, and Liga Mexicana del Pacífico (LMP) regular-season stats from 2010-11 on: players (stats, leaders, profile), teams, comparisons, standings, game logs, pace, attendance, guts/park factors, PDF reports, and an LLM assistant. The UI text is in **Spanish**, so new labels should be Spanish too; code and comments are in English. It is deployed to Posit Cloud from the GitHub repo (via `manifest.json`) and to shinyapps.io (account `axelmora`, see `rsconnect/`), which is being discontinued.
+**PeloDatero Stats** (formerly LMB Analytics): a Shiny app (R) for exploring Liga Mexicana de Béisbol stats from 2005 on, and Liga Mexicana del Pacífico (LMP) regular-season stats from 2010-11 on: players (stats, leaders, profile), teams, comparisons, standings, game logs, pace, attendance, guts/park factors, PDF reports, and an LLM assistant. The UI text is in **Spanish**, so new labels should be Spanish too; code and comments are in English. It is deployed to Posit Cloud from the GitHub repo (via `manifest.json`) and to shinyapps.io (account `axelmora`, see `rsconnect/`), which is being discontinued.
 
 Although it has a `DESCRIPTION` file, this is **not** an R package. `app.R` is the entry point and `source()`s everything. renv reads `DESCRIPTION` to decide which packages to keep, so keep its `Imports` in step with what the code uses.
 

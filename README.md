@@ -1,4 +1,4 @@
-# LMB Analytics
+# PeloDatero Stats
 
 Aplicación Shiny (R) para explorar las estadísticas de la Liga Mexicana de
 Béisbol (LMB, desde 2005) y de la Liga Mexicana del Pacífico (LMP, temporada

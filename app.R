@@ -94,7 +94,7 @@ home_ui <- function(info = league_info()) {
   tagList(
   div(
     class = "lmb-hero",
-    h1(paste(info$code, "Analytics")),
+    h1("PeloDatero Stats"),
     p(sprintf("Estadísticas, posiciones y análisis de la %s en un solo lugar.", info$name)),
     if (!is.na(hs$first)) p(sprintf("Datos desde %s%s.", season_label(hs$first),
                                     if (info$code == "LMP") ", solo temporada regular" else ""))
@@ -163,9 +163,9 @@ app_ui <- function(info = league_info()) bslib::page_navbar(
   id           = "tabs",
   title        = tags$span(
     tags$span(class = "lmb-brand-mark", icon("baseball")),
-    paste(info$code, "Analytics")
+    "PeloDatero Stats"
   ),
-  window_title = paste(info$code, "Analytics"),
+  window_title = "PeloDatero Stats",
   footer       = lmb_footer(),
   theme        = lmb_theme(),
   fillable     = FALSE,

@@ -194,7 +194,7 @@ server_reports <- function(id) {
               df = df_to_render,
               include_chart = input$include_chart,
               chart_path = chart_path,
-              watermark = paste(league_info()$code, "Analytics | Axel Mora |", Sys.Date()),
+              watermark = paste("PeloDatero Stats |", league_info()$code, "| Axel Mora |", Sys.Date()),
               source = input$data_source,
               fields = input$fields,
               year = if (!is.null(input$filter_year) && input$filter_year != "All") input$filter_year else NULL,

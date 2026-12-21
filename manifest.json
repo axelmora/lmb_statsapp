@@ -4170,16 +4170,16 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "70cabd60ca30b801b663a5bd0fa6d7d9"
+      "checksum": "f83feb20a7645ada211a91ab7a053c22"
     },
     "app.R": {
-      "checksum": "8a8e8d8d4f6fccaf16a3d1362a68b823"
+      "checksum": "36a2e51492ccde0cd87d639a1a2b1962"
     },
     "CAMBIOS.md": {
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "c1f9c72b8c2e098161a7575c7c2eb646"
+      "checksum": "907a981488a66e51e77ac44ac1fdfd8a"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4395,7 +4395,7 @@
       "checksum": "85a80286b611b620a1ba32aa37aada58"
     },
     "data/lmp_gold.duckdb": {
-      "checksum": "4af8fe903cd04632ed575a04529b381d"
+      "checksum": "5f1949aa75c401d0c3c32d1c8b38c682"
     },
     "data/static/glosario_stats.md": {
       "checksum": "97b28013c936026ae77de8e18d2bf4ec"
@@ -4443,7 +4443,7 @@
       "checksum": "dabaa00f04f9075cd59a7f82056d3f19"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "f53463772333a60d3e02b154c62eb8ae"
+      "checksum": "f68d841c433e278409b7b1014838662e"
     },
     "R/modules/mod_player_filters.R": {
       "checksum": "8888b750a91b9228eaeff527b256055d"
@@ -4473,7 +4473,7 @@
       "checksum": "006a96bca47b7df14a4d0879d7ffc661"
     },
     "R/modules/module_reports.R": {
-      "checksum": "27161ae62fa9eefc3d5665f6563d7476"
+      "checksum": "4bd54ae849b1c9d814e374000ee3e0d4"
     },
     "R/modules/module_standings.R": {
       "checksum": "48622d94a648bbad5162b9b57bd30dc9"
@@ -4503,10 +4503,10 @@
       "checksum": "b2e77ec63bac6792fbb3d83b20142853"
     },
     "R/templates/report_template.qmd": {
-      "checksum": "c5d5af4236091395070af68371a8e8fb"
+      "checksum": "2a0467b2409fa6674f9784aca21f569f"
     },
     "README.md": {
-      "checksum": "cd0a8d0855b474eb0e1257da349c6bb3"
+      "checksum": "dab92653a680448fea2bb9bc1d7b8fd6"
     },
     "renv.lock": {
       "checksum": "ba0b99cbf089690a118556b932041152"

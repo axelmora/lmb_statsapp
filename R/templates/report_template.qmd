@@ -5,7 +5,7 @@ params:
   df: NULL
   include_chart: false
   chart_path: NULL
-  watermark: "LMB Analytics"
+  watermark: "PeloDatero Stats"
   source: NULL
   fields: NULL
   year: NULL
