@@ -65,6 +65,7 @@ ui_reports <- function(id) {
 # ---- SERVER ----
 server_reports <- function(id) {
   moduleServer(id, function(input, output, session) {
+    league <- league_info()$code
     ns <- session$ns
 
     is_player <- reactive(identical(input$data_source, "Player Stats"))
@@ -95,7 +96,7 @@ server_reports <- function(id) {
     output$filters_ui <- renderUI({
       seasons <- get_seasons(if (is_player()) "player" else "team")
       tagList(
-        selectInput(ns("filter_year"), "Temporada:", choices = c("Todas" = "All", seasons)),
+        selectInput(ns("filter_year"), "Temporada:", choices = c("Todas" = "All", season_choices(seasons))),
         selectInput(ns("filter_team"), "Equipo:", choices = c("Todos" = "All", team_choices()))
       )
     })
@@ -193,7 +194,7 @@ server_reports <- function(id) {
               df = df_to_render,
               include_chart = input$include_chart,
               chart_path = chart_path,
-              watermark = paste("LMB Analytics | Axel Mora |", Sys.Date()),
+              watermark = paste(league_info()$code, "Analytics | Axel Mora |", Sys.Date()),
               source = input$data_source,
               fields = input$fields,
               year = if (!is.null(input$filter_year) && input$filter_year != "All") input$filter_year else NULL,
@@ -216,7 +217,7 @@ server_reports <- function(id) {
     
     # ---- Bateo vs Pitcheo ----
     team_seasons <- get_seasons("team")
-    updateSelectInput(session, "year_filter", choices = team_seasons, selected = team_seasons[1])
+    updateSelectInput(session, "year_filter", choices = season_choices(team_seasons), selected = team_seasons[1])
 
     output$team_filter <- renderUI({
       req(input$year_filter)
@@ -270,7 +271,7 @@ server_reports <- function(id) {
         geom_hline(yintercept = mean_y, linetype = "dashed", color = lmb_pal$line) +
         scale_color_gradient(low = lmb_pal$pct_low, high = lmb_pal$accent_dark) +
         labs(
-          title = paste("Equipos LMB:", input$y_var, "vs", input$x_var),
+          title = paste0("Equipos ", league, ": ", input$y_var, " vs ", input$x_var),
           subtitle = "Líneas punteadas = promedio de la liga",
           x = input$x_var,
           y = input$y_var,
@@ -286,7 +287,7 @@ server_reports <- function(id) {
     # Download chart as PNG
     output$download_chart <- downloadHandler(
       filename = function() {
-        paste0("LMB_chart_", Sys.Date(), ".png")
+        paste0(league, "_chart_", Sys.Date(), ".png")
       },
       content = function(file) {
         ggsave(file, plot = chart_obj(), width = 10, height = 7, dpi = 300)

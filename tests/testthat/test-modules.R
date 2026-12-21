@@ -167,7 +167,7 @@ test_that("standings, head-to-head and evolution render for the current season",
     expect_type(output$standing_sur, "character")
   })
   testServer(server_std, args = list(scope = "league"), {
-    expect_type(output$standing_lmb, "character")
+    expect_type(output$standing_league, "character")
   })
   testServer(server_h2h, {
     expect_equal(nrow(nte()), 10)

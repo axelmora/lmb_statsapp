@@ -35,7 +35,7 @@ sync_with_state <- function(input, session, state, key, input_id, update) {
 # Seasons and teams (teams depend on the season; an unknown team falls back to "All").
 setup_season_team <- function(input, session, state, scope) {
   seasons <- get_seasons(scope)
-  updateSelectInput(session, "season", choices = c("Todas" = "All", seasons),
+  updateSelectInput(session, "season", choices = c("Todas" = "All", season_choices(seasons)),
                     selected = isolate(state$season))
   sync_with_state(input, session, state, "season", "season",
                   function(v) updateSelectInput(session, "season", selected = v))

@@ -73,6 +73,7 @@ write_view_csv <- function(df, file, outs_col = NULL) {
   out <- df
   if (!is.null(outs_col) && all(c("IP", outs_col) %in% names(out))) out$IP <- format_ip(out[[outs_col]])
   out <- out[, setdiff(names(out), SUPPORT_COLS), drop = FALSE]
+  for (nm in intersect(c("Year", "Season"), names(out))) out[[nm]] <- season_label(out[[nm]])
   labels <- c(Year = "Temporada", Season = "Temporada", col_labels)
   labels <- labels[!duplicated(names(labels))]
   names(out) <- ifelse(names(out) %in% names(labels), labels[names(out)], names(out))
@@ -82,8 +83,8 @@ write_view_csv <- function(df, file, outs_col = NULL) {
   utils::write.csv(out, con, row.names = FALSE, na = "")
 }
 
-# File name like "lmb_bateo_2026_basicas.csv".
+# File name like "lmb_bateo_2026_basicas.csv" (prefix: the league's code).
 csv_name <- function(...) {
-  parts <- normalize_text(c("lmb", ...))
+  parts <- normalize_text(c(league_info()$code, ...))
   paste0(gsub("[^a-z0-9]+", "_", paste(parts, collapse = "_")), ".csv")
 }

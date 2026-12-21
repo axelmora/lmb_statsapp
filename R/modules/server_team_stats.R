@@ -45,7 +45,7 @@ server_team_stats <- function(id, filters) {
       filename = function() {
         name <- input$team_stat_tabs %||% "hitting"
         csv_name("equipos", c(hitting = "bateo", pitching = "pitcheo", fielding = "fildeo")[[name]],
-                 filters$season(), view_labels[[view_for(name)]])
+                 season_label(filters$season()), view_labels[[view_for(name)]])
       },
       content = function(file) {
         name <- input$team_stat_tabs %||% "hitting"

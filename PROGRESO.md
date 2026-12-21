@@ -19,6 +19,7 @@ siguiente lo reemplaza por el hash.
 | 4. Funciones nuevas de UI | Hecha | `fe36e7a`, `6e88048` |
 | 5. Verificación, limpieza y documentación | Hecha | `a3e6cd2` … `f3a481a` |
 | 6. Publicación | Hecha | `c2d45f9` … |
+| 7. Segunda liga: LMP (L5) | Paso 7.1 hecho | este commit |
 
 ---
 
@@ -230,6 +231,40 @@ siguiente lo reemplaza por el hash.
 
 ---
 
+## Fase 7: segunda liga, LMP (L5)
+
+Hoja de entrega del ETL: `docs/lmp_para_app.md` (fases L0-L4 del ETL completadas).
+
+**7.1 La app lee la LMP** (este commit)
+- Una sola app, con la liga elegida por sesión: `?liga=lmp` o el selector LMB / LMP de la barra (un enlace que recarga la sesión). Por defecto, LMB.
+- `R/data_access.R`:
+  - `LEAGUES` describe cada liga: archivo y variable de entorno (`LMP_GOLD_PATH`), y si tiene divisiones, archivos de v3, temporada de invierno y park factors medidos.
+  - `current_league()` / `with_league()`: cada `get_*()` lee el snapshot de la liga de la sesión. Hay una conexión por liga, y el snapshot y los datos del asistente se guardan por liga.
+  - `snapshot_key()` empieza con la liga, así que el caché nunca mezcla snapshots.
+  - `season_label()` / `season_choices()`: la temporada `"2025"` de la LMP se muestra como `2025-26` (decisión C1), y la llave no cambia.
+  - `get_h2h_matrix()` y `get_standings_evolution()` aceptan `division_id = NULL` (toda la liga).
+  - Los archivos de v3 (rosters, transacciones, logos, colores) dan tablas vacías en la LMP.
+  - `validate_gold(league)` no exige esos archivos a la LMP. Si falta el snapshot LMP, la app arranca solo con la LMB.
+- `app.R`:
+  - La UI se arma por petición (`ui(req)`).
+  - El título, el texto de inicio y los accesos cambian según la liga.
+  - En la LMP no hay Zonas, Rosters ni Transacciones.
+- Posiciones (LMP): tabla de la liga, cabeza a cabeza y evolución de toda la liga. Los equipos sin color toman uno de la paleta Okabe-Ito.
+- Guts: en la LMP la pestaña Park Factors explica que no están medidos (todos valen 100, decisión E2 del ETL) en lugar de mostrarlos.
+- Tablas y CSV muestran la temporada con los dos años. Lo mismo hacen los selectores de temporada (filtros, reportes, comparación de equipos, perfil y comparación de jugadores) y la nota de líderes.
+- Asistencia: el KPI "% promedio de capacidad" muestra "—" si algún estadio no tiene capacidad (casi ninguno de la LMP la tiene en `venue_capacity.csv`).
+- Asistente:
+  - El prompt se arma por liga: nombre, rango de temporadas en `2025-26` y reglas de la LMP (solo temporada regular, sin zonas ni vueltas, park factors neutros, no comparar escalas con la LMB).
+  - Las herramientas quedan fijadas a la liga de la sesión. `standings` usa la tabla de la liga cuando no hay zonas.
+- **Corrección de paso:** se agrega `R/_disable_autoload.R`. Con `runApp()`, Shiny cargaba `R/data_access.R` por su cuenta además de `app.R`, en otro entorno: había dos conexiones y dos estados. Con ligas, la UI de los módulos leía el estado equivocado (lo encontró la prueba en navegador).
+- Verificado:
+  - 91 pruebas (399 expectativas) en verde. Nuevas en `tests/testthat/test-leagues.R`.
+  - App arrancada con `runApp()` y recorrida en Chrome headless en las dos ligas (Posiciones, Guts, Jugadores, Líderes, Equipos, Game Logs, Asistencia, Ritmo, Comparar, Reportes, Asistente), sin errores de salida ni de servidor.
+- `manifest.json` regenerado (incluye `data/lmp_gold.duckdb`).
+- Archivos: `R/data_access.R`, `R/_disable_autoload.R` (nuevo), `app.R`, `R/modules/{module_standings,module_guts,module_att,mod_chatbot,mod_player_filters,module_profile,module_leaders,module_reports,mod_team_comparison,server_player_comparison,server_player_stats,server_team_stats}.R`, `R/helpers/{tables,views,url_state,glossary}.R`, `www/lmb.css`, `tests/testthat/{test-leagues.R (nuevo),test-chatbot.R,test-modules.R}`, `data/lmp_gold.duckdb` (nuevo), `docs/lmp_para_app.md` (nuevo), `manifest.json`, `README.md`, `CLAUDE.md`, `PROGRESO.md`
+
+---
+
 ## Pendiente (decisiones del dueño)
 
 Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
@@ -241,4 +276,9 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Problemas de Gold para el ETL** (detalle en `docs/parity_report.md`, clasificados con `scripts/parity_known_issues.csv`): AO de `team_hitting` que no cuadra con sus jugadores (29 a 99 por temporada, abierto: W1/W2); 2 filas sin nombre en `dim_player`; muy pocos pitchers calificados por temporada (5 en 2026, 7 en 2025). Con el snapshot del 18/12 ya se resolvieron el GO de 2019, las decisiones acreditadas a equipos y el CI de receptores.
 - **Sin verificar en el navegador**: respuesta del Asistente (llama a OpenAI), descarga real del PDF y del CSV, botón de copiar enlace.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
+- **LMP, pendientes**:
+  - Nombre del equipo 6484 (2025): Gold trae "Tucson Baseball Team" tal como lo da el API. Falta decidir el nombre correcto para un override en la app.
+  - Logos, colores y capacidad de estadios de la LMP (no existen en los archivos estáticos).
+  - Perfil con las dos ligas para un mismo `player_id` (habría que abrir los dos snapshots).
+  - Standings por vueltas con puntos: primero en Gold, en el ETL (sección 8 de la hoja de entrega).
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

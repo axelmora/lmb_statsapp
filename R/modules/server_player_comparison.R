@@ -83,7 +83,7 @@ playerComparisonServer <- function(id) {
     season_choices <- function(player_id, kind) {
       if (!is_active_filter(player_id)) return(character(0))
       s <- get_player_seasons(player_id, kind)
-      stats::setNames(paste(s$season, s$team, sep = "|"), paste(s$season, "·", s$team))
+      stats::setNames(paste(s$season, s$team, sep = "|"), paste(season_label(s$season), "·", s$team))
     }
 
     split_season <- function(x) strsplit(x, "|", fixed = TRUE)[[1]]
@@ -132,7 +132,7 @@ playerComparisonServer <- function(id) {
             st <- split_season(x$season)
             season_fn(x$id, st[1], st[2])
           }))
-          lab <- sprintf("%s (%s · %s)", df$Name, df$Year, df$Team)
+          lab <- sprintf("%s (%s · %s)", df$Name, season_label(df$Year), df$Team)
         }
         list(df = df, labels = make.unique(lab, sep = " #"))
       })

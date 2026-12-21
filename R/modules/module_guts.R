@@ -4,11 +4,23 @@ ui_guts <- function(id) {
     id = ns("guts_tabs"),
     bslib::nav_panel("Guts (constantes)",
                      lmb_card(NULL, reactableOutput(ns("woba_fip_dt")))),
-    bslib::nav_panel("Park Factors",
-                     lmb_card(NULL, reactableOutput(ns("pf_dt")),
-                              p(class = "lmb-note mt-2",
-                                "100 = neutral. Promedio simple de las últimas 5 temporadas con dato.")))
+    bslib::nav_panel("Park Factors", park_factors_panel(ns))
   )
+}
+
+# Park factors that Gold has not measured (LMP: all 100 by ETL decision E2)
+# are not shown as if they were measured.
+park_factors_panel <- function(ns) {
+  if (!league_info()$park_factors_measured) {
+    return(lmb_card(NULL, p(
+      class = "lmb-note",
+      sprintf("En la %s los factores de parque todavía no se miden: por ahora todos valen 100 (neutro). ",
+              league_info()$code),
+      "Las métricas ajustadas por parque (wRC+, ERA-, FIP- y similares) se calculan sin ajuste de parque.")))
+  }
+  lmb_card(NULL, reactableOutput(ns("pf_dt")),
+           p(class = "lmb-note mt-2",
+             "100 = neutral. Promedio simple de las últimas 5 temporadas con dato."))
 }
 
 server_guts <- function(id) {

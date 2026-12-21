@@ -62,7 +62,7 @@ server_profile <- function(id, request = reactive(NULL)) {
 
     observeEvent(seasons(), {
       s <- seasons()
-      ch <- stats::setNames(paste(s$season, s$team, sep = "|"), paste(s$season, "·", s$team))
+      ch <- stats::setNames(paste(s$season, s$team, sep = "|"), paste(season_label(s$season), "·", s$team))
       updateSelectInput(session, "season", choices = ch, selected = if (length(ch)) ch[[1]])
     })
 
@@ -93,8 +93,9 @@ server_profile <- function(id, request = reactive(NULL)) {
                   paste0(format(as.Date(b$birth_date), "%d/%m/%Y"), if (!is.null(age) && isTRUE(b$is_active)) paste0(" (", age, " años)"))),
                 item("País", b$birth_country),
                 item("Estatura / Peso", if (!is.na(b$height)) paste0(b$height, " · ", b$weight, " lb")),
-                item("Temporadas en LMB", sprintf("%s (%s–%s)", b$seasons_loaded,
-                                                  b$first_season_loaded, b$last_season_loaded))
+                item(paste("Temporadas en", league_info()$code),
+                     sprintf("%s (%s–%s)", b$seasons_loaded, season_label(b$first_season_loaded),
+                             season_label(b$last_season_loaded)))
             ))
       )
     })
@@ -122,7 +123,7 @@ server_profile <- function(id, request = reactive(NULL)) {
       })
       tagList(
         p(class = "lmb-note", sprintf("%s · %s. Percentil frente a los %d %s de la temporada (100 = mejor).",
-                                      st$season, st$team, pool, basis),
+                                      season_label(st$season), st$team, pool, basis),
           if (identical(pc$basis[1], "mid")) " Hay menos de 20 calificados, por eso se usa ese mínimo."),
         rows
       )

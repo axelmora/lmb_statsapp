@@ -56,8 +56,11 @@ server_att <- function(id) {
       fmt_int(sum(a$total_attendance) / sum(a$games_with_att))
     })
 
+    # Only when every venue has a capacity (the static file has none for most
+    # LMP venues); a mean over a few venues would mislead.
     output$lmb_cap_pct <- renderText({
       a <- att()
+      if (!nrow(a) || anyNA(a$capacity)) return("\u2014")
       paste0(formatC((sum(a$total_attendance) / sum(a$games_with_att)) * 100 /
                        mean(a$capacity, na.rm = TRUE), format = "f", digits = 1), "%")
     })

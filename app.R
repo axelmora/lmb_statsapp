@@ -17,9 +17,16 @@ options(
   shiny.suppressDuplicateIDs = TRUE
 )
 
-# ---- Data access (single source: data/lmb_gold.duckdb, read-only) ----
+# ---- Data access (Gold snapshots in data/, read-only, one per league) ----
 source("R/data_access.R")
-gold_problems <- validate_gold()
+league_problems <- lapply(stats::setNames(nm = names(LEAGUES)), validate_gold)
+gold_problems <- league_problems[[DEFAULT_LEAGUE]]   # the app needs the LMB snapshot
+for (lg in setdiff(names(LEAGUES), DEFAULT_LEAGUE)) {
+  if (length(league_problems[[lg]])) {
+    message("Liga ", LEAGUES[[lg]]$code, " no disponible: ", paste(league_problems[[lg]], collapse = " "))
+  }
+}
+set_available_leagues(names(Filter(function(p) !length(p), league_problems)))
 onStop(db_close)
 
 # ---- Source Helpers & Modules ----
@@ -55,21 +62,25 @@ source("R/modules/mod_team_comparison.R")
 # Todas las tablas reactable heredan el estilo de la app
 options(reactable.theme = lmb_reactable_theme(), reactable.language = lmb_reactable_lang())
 
-# ---- Inicio: cifras rápidas (con respaldo si algo falta) ----
-home_stats <- tryCatch({
-  hs <- get_home_stats()
-  list(years = hs$years, players = hs$players)
-}, error = function(e) list(years = "-", players = "-"))
+# ---- Inicio: cifras rápidas de la liga (con respaldo si algo falta) ----
+home_stats <- function() {
+  tryCatch({
+    hs <- get_home_stats()
+    list(years = hs$years, players = hs$players, first = utils::tail(get_seasons("player"), 1))
+  }, error = function(e) list(years = "-", players = "-", first = NA))
+}
 
-home_tiles <- list(
+# Same ids in every league (the server wires them all); the text follows
+# what the league has (no zones nor rosters in the LMP).
+home_tiles <- function(info = league_info()) list(
   list(id = "players",  icon = "user",           title = "Jugadores",
        sub = "Bateo, pitcheo y fildeo por temporada"),
   list(id = "teams",    icon = "people-group",   title = "Equipos",
-       sub = "Estadísticas, rosters y transacciones"),
+       sub = if (info$legacy) "Estadísticas, rosters y transacciones" else "Estadísticas y jugadores utilizados"),
   list(id = "compare",  icon = "code-compare",   title = "Comparar",
        sub = "Jugador vs jugador y equipos bateo/pitcheo"),
   list(id = "standings", icon = "trophy",        title = "Posiciones",
-       sub = "Zonas, liga, cabeza a cabeza y evolución"),
+       sub = if (info$divisions) "Zonas, liga, cabeza a cabeza y evolución" else "Liga, cabeza a cabeza y evolución"),
   list(id = "gamelogs", icon = "list-ul",        title = "Game Logs",
        sub = "Resultados juego por juego"),
   list(id = "assistant", icon = "robot",         title = "Asistente",
@@ -78,21 +89,24 @@ home_tiles <- list(
        sub = "Genera y descarga reportes")
 )
 
-home_ui <- tagList(
+home_ui <- function(info = league_info()) {
+  hs <- home_stats()
+  tagList(
   div(
     class = "lmb-hero",
-    h1("LMB Analytics"),
-    p("Estadísticas, posiciones y análisis de la Liga Mexicana de Béisbol en un solo lugar."),
-    p("Datos desde 2005.")
+    h1(paste(info$code, "Analytics")),
+    p(sprintf("Estadísticas, posiciones y análisis de la %s en un solo lugar.", info$name)),
+    if (!is.na(hs$first)) p(sprintf("Datos desde %s%s.", season_label(hs$first),
+                                    if (info$code == "LMP") ", solo temporada regular" else ""))
   ),
   bslib::layout_column_wrap(
     width = "180px", fill = FALSE,
-    lmb_kpi("Temporadas",       home_stats$years,  "calendar"),
-    lmb_kpi("Jugadores",        home_stats$players, "user")
+    lmb_kpi("Temporadas",       hs$years,  "calendar"),
+    lmb_kpi("Jugadores",        hs$players, "user")
   ),
   div(
     class = "lmb-tiles",
-    lapply(home_tiles, function(t) {
+    lapply(home_tiles(info), function(t) {
       actionLink(
         paste0("go_", t$id),
         class = "lmb-tile",
@@ -104,7 +118,25 @@ home_ui <- tagList(
       )
     })
   )
-)
+  )
+}
+
+# ---- League switch: a plain link, so the whole session reloads with the
+# other snapshot (?liga=lmp). Hidden when only one league is available.
+league_switch <- function(league = current_league()) {
+  leagues <- available_leagues()
+  if (length(leagues) < 2) return(NULL)
+  bslib::nav_item(
+    tags$div(
+      class = "lmb-league-switch", role = "group", `aria-label` = "Liga",
+      lapply(leagues, function(lg) {
+        tags$a(href = paste0("?liga=", lg), class = if (lg == league) "active",
+               `aria-current` = if (lg == league) "page",
+               title = LEAGUES[[lg]]$name, LEAGUES[[lg]]$code)
+      })
+    )
+  )
+}
 
 # ---- Footer: snapshot the app is reading ----
 lmb_footer <- function() {
@@ -125,13 +157,15 @@ lmb_footer <- function() {
 }
 
 # ---- App UI ----
-ui <- bslib::page_navbar(
+# Built per request for the league in the URL (?liga=lmp); module UIs read
+# league_info() while it is built.
+app_ui <- function(info = league_info()) bslib::page_navbar(
   id           = "tabs",
   title        = tags$span(
     tags$span(class = "lmb-brand-mark", icon("baseball")),
-    "LMB Analytics"
+    paste(info$code, "Analytics")
   ),
-  window_title = "LMB Analytics",
+  window_title = paste(info$code, "Analytics"),
   footer       = lmb_footer(),
   theme        = lmb_theme(),
   fillable     = FALSE,
@@ -146,7 +180,7 @@ ui <- bslib::page_navbar(
   # ---- Inicio ----
   bslib::nav_panel(
     title = tagList(icon("house"), "Inicio"), value = "home",
-    home_ui
+    home_ui(info)
   ),
 
   # ---- Jugadores ----
@@ -165,15 +199,17 @@ ui <- bslib::page_navbar(
   # ---- Equipos ----
   bslib::nav_panel(
     title = tagList(icon("people-group"), "Equipos"), value = "teams",
-    lmb_page_header("Equipos", "Estadísticas, rosters y movimientos"),
+    lmb_page_header("Equipos", if (info$legacy) "Estadísticas, rosters y movimientos"
+                              else "Estadísticas y jugadores utilizados"),
     teamFiltersUI("team_filters", season_condition = "input.team_sub == 'stats' || input.team_sub == 'used'"),
-    bslib::navset_pill(
+    # Rosters and transactions come from LMB-only v3 files
+    do.call(bslib::navset_pill, Filter(Negate(is.null), list(
       id = "team_sub",
       bslib::nav_panel("Estadísticas", value = "stats", ui_team_stats("ui_team_stats_1")),
-      bslib::nav_panel("Rosters", value = "rosters", ui_rosters("ui_rosters_1")),
+      if (info$legacy) bslib::nav_panel("Rosters", value = "rosters", ui_rosters("ui_rosters_1")),
       bslib::nav_panel("Jugadores utilizados", value = "used", ui_players_used("ui_players_used_1")),
-      bslib::nav_panel("Transacciones", value = "trans", ui_transactions("ui_transactions_1"))
-    )
+      if (info$legacy) bslib::nav_panel("Transacciones", value = "trans", ui_transactions("ui_transactions_1"))
+    )))
   ),
 
   # ---- Comparar ----
@@ -190,14 +226,16 @@ ui <- bslib::page_navbar(
   # ---- Posiciones ----
   bslib::nav_panel(
     title = tagList(icon("trophy"), "Posiciones"), value = "standings",
-    lmb_page_header("Posiciones", "Tabla por zona, liga y cabeza a cabeza"),
-    bslib::navset_pill(
+    lmb_page_header("Posiciones", if (info$divisions) "Tabla por zona, liga y cabeza a cabeza"
+                                  else "Tabla de la liga y cabeza a cabeza"),
+    # A league without divisions (LMP) has no zone page
+    do.call(bslib::navset_pill, Filter(Negate(is.null), list(
       id = "standings_sub",
-      bslib::nav_panel("Zonas", value = "zones", ui_zone_std("ui_zone_std_1")),
+      if (info$divisions) bslib::nav_panel("Zonas", value = "zones", ui_zone_std("ui_zone_std_1")),
       bslib::nav_panel("Liga", value = "league", ui_lg_std("ui_lg_std_1")),
       bslib::nav_panel("Cabeza a cabeza", value = "h2h", ui_h2h("ui_h2h_1")),
       bslib::nav_panel("Evolución", value = "evolution", ui_std_evol("ui_std_evol_1"))
-    )
+    )))
   ),
 
   # ---- Game Logs ----
@@ -235,17 +273,27 @@ ui <- bslib::page_navbar(
   # ---- Asistente ----
   bslib::nav_panel(
     title = tagList(icon("robot"), "Asistente"), value = "assistant",
-    lmb_page_header("Asistente LMB", "Consulta los datos en lenguaje natural"),
+    lmb_page_header(paste("Asistente", info$code), "Consulta los datos en lenguaje natural"),
     chatbotUI("chatmod")
-  )
+  ),
+
+  bslib::nav_spacer(),
+  league_switch()
 )
+
+ui <- function(req) with_league(league_from_query(req$QUERY_STRING), app_ui())
 
 
 # ---- App Server ----
 server <- function(input, output, session) {
 
+  # Liga de la sesión: la de la URL (?liga=lmp). Todas las lecturas de datos
+  # de esta sesión usan su snapshot (current_league() en data_access.R).
+  # (session$request is the websocket's request, without the page's query.)
+  session$userData$league <- league_from_query(isolate(session$clientData$url_search))
+
   # Accesos rápidos de la pantalla de inicio
-  lapply(home_tiles, function(t) {
+  lapply(home_tiles(), function(t) {
     observeEvent(input[[paste0("go_", t$id)]], {
       bslib::nav_select("tabs", t$id)
     })
@@ -271,9 +319,9 @@ server <- function(input, output, session) {
 
   # Equipos
   server_team_stats("ui_team_stats_1", filters)
-  server_rosters("ui_rosters_1", filters)
+  if (league_info()$legacy) server_rosters("ui_rosters_1", filters)
   server_players_used("ui_players_used_1", filters)
-  server_transactions("ui_transactions_1", filters)
+  if (league_info()$legacy) server_transactions("ui_transactions_1", filters)
 
   # Comparar
   playerComparisonServer("comparison")
@@ -283,7 +331,7 @@ server <- function(input, output, session) {
   server_game_logs("ui_game_logs_1")
 
   # Posiciones
-  server_std("ui_zone_std_1", scope = "division")
+  if (league_info()$divisions) server_std("ui_zone_std_1", scope = "division")
   server_h2h("ui_h2h_1")
   server_std("ui_lg_std_1", scope = "league")
   server_std_evol("ui_std_evol_1")

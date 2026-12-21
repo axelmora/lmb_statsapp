@@ -94,11 +94,29 @@ chat_etl_rules_text <- function(glossary = get_stats_glossary()) {
          " di que así lo calcula el ETL y no inventes una razón):\n", sub("^[^\n]*\n+", "", glossary$notes), "\n"))
 }
 
-CHAT_DATA_RULES <- "
+# Season and division rules that differ by league (docs/lmp_para_app.md).
+CHAT_LEAGUE_RULES <- list(
+  lmb = "
 - Las temporadas son texto: hitting/pitching/fielding usan Year y team_* usan Season (\"2024\", no 2024).
   2018 tuvo dos temporadas cortas, \"2018.1\" y \"2018.2\"; no hubo temporada 2020. Si preguntan por 2018
   sin más detalle, incluye ambas y dilo.
-- hitting, pitching y fielding tienen UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA. Un jugador cambiado de
+- La liga tiene dos zonas (Norte y Sur); `standings` da las posiciones por zona.",
+  lmp = "
+- Las temporadas son texto: hitting/pitching/fielding usan Year y team_* usan Season (\"2024\", no 2024).
+  La LMP es una liga de invierno: la temporada \"2025\" es la 2025-26 (octubre de 2025 a enero de 2026).
+  Al responder escribe la temporada como \"2025-26\", pero en las herramientas y el código usa \"2025\".
+  Si el usuario dice \"2025-26\" usa \"2025\"; si dice solo un año, pregunta o aclara cuál temporada tomaste.
+- Solo hay temporada regular: no hay playoffs, final ni Serie del Caribe. Si preguntan por eso, dilo.
+- La liga no tiene zonas ni divisiones: `standings` da la tabla general (div_rank es el lugar en la liga).
+  No hay standings por vueltas ni puntos; si los piden, explica que estos datos solo tienen el récord
+  acumulado de la temporada.
+- Los park factors de la LMP no están medidos: todos valen 100 y las métricas \"+\"/\"-\" no llevan
+  ajuste de parque. No hay rosters ni transacciones de la LMP.
+- Las constantes (pesos de wOBA, escala, FIP) son propias de la LMP; nunca compares métricas de la LMP
+  con las de la LMB como si fueran la misma escala."
+)
+
+CHAT_DATA_RULES <- "- hitting, pitching y fielding tienen UNA FILA POR JUGADOR, EQUIPO Y TEMPORADA. Un jugador cambiado de
   equipo aparece varias veces en el mismo año. Para totales de temporada o de carrera agrupa por PlayerId
   (y Name) y suma los conteos; recalcula las tasas a partir de sus componentes
   (AVG = H/AB, OBP = (H+BB+HBP)/(AB+BB+HBP+SF), SLG = TB/AB, ERA = 27*ER/Outs, WHIP = 3*(BB+H)/Outs).
@@ -137,10 +155,14 @@ count, distinct, rename, slice_head, slice_max, slice_min, left_join, inner_join
 coalesce, if_else, case_when, head, tail, sum, mean, min, max, median, sd, round, abs, is.na, ifelse,
 paste, paste0, tolower, grepl, %in%, as.numeric, as.character, as.integer, c, unique, length, nrow"
 
-chat_system_prompt <- function(datasets) {
+chat_system_prompt <- function(datasets, league = current_league()) {
+  info <- league_info(league)
+  seasons <- unique(as.character(datasets$hitting$Year))
+  first <- if (length(seasons)) seasons[which.min(as.numeric(seasons))] else NA_character_
   paste0(
-"Eres el asistente de LMB Analytics, experto en estadísticas de la Liga Mexicana de Béisbol (LMB).
-Los datos van de 2005 a la temporada ", chat_latest_season(datasets), ".
+"Eres el asistente de ", info$code, " Analytics, experto en estadísticas de la ", info$name, " (", info$code, ").
+Solo tienes datos de la ", info$code, ". Los datos van de la temporada ", season_label(first, league),
+" a la ", season_label(chat_latest_season(datasets), league), ".
 Responde SIEMPRE en español, en tono natural y breve.
 
 CÓMO RESPONDER
@@ -181,7 +203,7 @@ REGLAS DEL CÓDIGO PARA `consultar_datos`
 - Nombres de columna con símbolos van entre comillas invertidas: `wRC+`, `K%`, `2B`.
 - Si la herramienta devuelve un error, corrige el código y vuelve a intentarlo una vez.
 
-CONVENCIONES DE LOS DATOS", CHAT_DATA_RULES, chat_etl_rules_text(), "
+CONVENCIONES DE LOS DATOS", CHAT_LEAGUE_RULES[[league]], CHAT_DATA_RULES, chat_etl_rules_text(), "
 TABLAS Y COLUMNAS (disponibles en `consultar_datos`)
 ", chat_schema_text(datasets), "
 
@@ -296,11 +318,21 @@ chat_referenced_terms <- function(hits, glossary = get_stats_glossary(), max_row
 #  Herramientas (tool calling)
 # ======================================================================
 
-chat_tools <- function(datasets) {
+# The tools run while a reply streams, which may be outside the session's
+# reactive context; each one is pinned to the league of the session that
+# created the client.
+chat_tools <- function(datasets, league = current_league()) {
   sandbox <- make_sandbox_env(datasets)
-  season_type <- function() ellmer::type_string('Temporada como texto: "2024", "2018.1"...')
-
-  list(
+  season_type <- function() ellmer::type_string(if (league_info(league)$winter)
+    'Temporada como texto: "2025" es la 2025-26.' else 'Temporada como texto: "2024", "2018.1"...')
+  # A ToolDef is itself the function: wrap its body, keep its S7 attributes.
+  in_league <- function(t) {
+    a <- attributes(t)
+    body(t) <- bquote(with_league(.(league), .(body(t))))
+    attributes(t) <- a
+    t
+  }
+  tools <- list(
     ellmer::tool(
       function(codigo) {
         res <- safe_eval_code(codigo, sandbox)
@@ -364,7 +396,7 @@ chat_tools <- function(datasets) {
       },
       name = "carrera_jugador",
       description = paste(
-        "Totales de TODA la carrera en la LMB de un jugador (conteos sumados y tasas recalculadas).",
+        "Totales de TODA la carrera en la liga de un jugador (conteos sumados y tasas recalculadas).",
         "No sirve para una temporada concreta: para eso usa temporadas_jugador."),
       arguments = list(
         player_id = ellmer::type_integer("player_id de buscar_jugador."),
@@ -481,33 +513,36 @@ chat_tools <- function(datasets) {
 
     ellmer::tool(
       function(temporada) {
-        res <- get_standings(temporada, "division")
+        divisions <- league_info()$divisions
+        res <- get_standings(temporada, if (divisions) "division" else "league")
         if (!nrow(res)) stop("No hay standings para la temporada ", temporada, ".", call. = FALSE)
-        cols <- intersect(c("division_name", "div_rank", "full_name", "w", "l", "pct", "gb", "rd", "streak"), names(res))
+        cols <- if (divisions) c("division_name", "div_rank") else "rank"
+        cols <- intersect(c(cols, "full_name", "w", "l", "pct", "gb", "rd", "streak"), names(res))
         chat_tool_result(format_chat_result(res[cols], max_rows = 40), paste("Standings", temporada))
       },
       name = "standings",
-      description = "Posiciones por división de una temporada (ganados, perdidos, porcentaje, juegos detrás, racha).",
+      description = "Posiciones de una temporada, por zona si la liga tiene zonas (ganados, perdidos, porcentaje, juegos detrás, racha).",
       arguments = list(temporada = season_type()),
       annotations = ellmer::tool_annotations(title = "Consultando standings", read_only_hint = TRUE)
     )
   )
+  lapply(tools, in_league)
 }
 
 # ======================================================================
 #  Cliente, memoria y errores
 # ======================================================================
 
-chat_client <- function(datasets) {
+chat_client <- function(datasets, league = current_league()) {
   # ellmer reads this option per request; respect a value set elsewhere.
   if (is.null(getOption("ellmer_timeout_s"))) options(ellmer_timeout_s = CHAT_HTTP_SECONDS)
   client <- ellmer::chat_openai(
-    system_prompt = chat_system_prompt(datasets),
+    system_prompt = chat_system_prompt(datasets, league),
     model = chat_model(),
     params = ellmer::params(temperature = 0.1, max_tokens = CHAT_MAX_TOKENS),
     echo = "none"
   )
-  client$register_tools(chat_tools(datasets))
+  client$register_tools(chat_tools(datasets, league))
   client
 }
 
@@ -562,7 +597,7 @@ chat_greeting_md <- function(has_key = chat_has_key()) {
       "El resto de la app funciona normalmente."))
   }
   paste0(
-    "¡Hola! Soy el asistente de la LMB. Pregúntame por líderes, jugadores, equipos o standings, ",
+    "¡Hola! Soy el asistente de la ", league_info()$code, ". Pregúntame por líderes, jugadores, equipos o standings, ",
     "o qué significa una métrica. Por ejemplo:\n\n",
     paste0("- <span class=\"suggestion\">", CHAT_SUGGESTIONS, "</span>", collapse = "\n")
   )

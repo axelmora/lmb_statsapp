@@ -57,7 +57,7 @@ server_leaders <- function(id, filters) {
       p(class = "lmb-note",
         if (identical(filters$season(), "All")) "Sin temporada elegida: se muestra la más reciente. ",
         sprintf("Temporada %s. Las tasas (AVG, ERA, K%%…) usan el mínimo “%s”; los conteos incluyen a todos.",
-                season(), if (identical(filters$min_level(), "all")) names(min_level_choices)[3] else min_txt),
+                season_label(season()), if (identical(filters$min_level(), "all")) names(min_level_choices)[3] else min_txt),
         if (identical(input$group, "pitching") && identical(filters$min_level(), "qual"))
           " Con el criterio de Gold califican pocos pitchers; prueba un mínimo de 30 IP.")
     })

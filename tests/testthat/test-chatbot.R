@@ -17,7 +17,8 @@ tool_value <- function(x) if (S7::S7_inherits(x, ellmer::ContentToolResult)) x@v
 
 test_that("the system prompt carries season, tools, Gold rules, team catalog and glossary", {
   p <- chat_system_prompt(chat_ds())
-  expect_match(p, "temporada 2024", fixed = TRUE)
+  expect_match(p, "de la temporada 2023 a la 2024", fixed = TRUE)
+  expect_match(p, "Liga Mexicana de Béisbol (LMB)", fixed = TRUE)
   expect_match(p, "`lideres`", fixed = TRUE)
   expect_match(p, "Nunca deduzcas cifras de un equipo a partir de sus jugadores", fixed = TRUE)
   expect_match(p, "Nunca presentes totales de carrera", fixed = TRUE)

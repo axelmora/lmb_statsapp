@@ -93,9 +93,10 @@ dodge_labels <- function(x, y, x_range, y_range, w = 0.05, h = 0.045, iter = 60)
 teamComparisonServer <- function(id) {
 
   moduleServer(id, function(input, output, session) {
+    league <- league_info()$code
 
     seasons <- get_seasons("team")
-    updateSelectInput(session, "season", choices = seasons, selected = seasons[1])
+    updateSelectInput(session, "season", choices = season_choices(seasons), selected = seasons[1])
     logos <- get_logos()
 
     # -------------------------------------------------------------------------
@@ -273,7 +274,7 @@ teamComparisonServer <- function(id) {
         # Labels
         labs(
           title    = if (k < 1) paste0(input$pit_var, " vs ", input$hit_var)
-                     else paste0("Equipos LMB: ", input$pit_var, " vs ", input$hit_var),
+                     else paste0("Equipos ", league, ": ", input$pit_var, " vs ", input$hit_var),
           subtitle = "Líneas punteadas = promedio de la liga",
           x        = al$x,
           y        = al$y

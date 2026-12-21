@@ -4,8 +4,13 @@
 # The ONLY place in the app that reads data. Modules call the get_*()
 # functions below; they never contain SQL nor read files.
 #
-# Source of truth: the Gold snapshot of lmb_etl_v4 (data/lmb_gold.duckdb),
-# opened read-only with one connection per R process.
+# Source of truth: the Gold snapshots of lmb_etl_v4, one per league
+# (data/lmb_gold.duckdb, data/lmp_gold.duckdb), each opened read-only with
+# one connection per R process. Both snapshots share one schema.
+#
+# League: every get_*() reads the snapshot of current_league(), which is the
+# league of the Shiny session (session$userData$league, set from ?liga= when
+# the session starts), or the one set by with_league(), or LMB.
 #
 # Rules followed here:
 # - SQL is built from fixed fragments; user values only travel as `?` params.
@@ -25,8 +30,67 @@
 # working directory, which is the app folder when Shiny runs it).
 lmb_path <- function(...) file.path(getOption("lmb.root", "."), ...)
 
-lmb_db_path <- function() {
-  Sys.getenv("LMB_GOLD_PATH", lmb_path("data", "lmb_gold.duckdb"))
+# ---- Leagues ---------------------------------------------------------------
+
+# Leagues the app can show. Both Gold snapshots have the same tables and
+# columns; what changes are the values (docs/lmp_para_app.md):
+# - divisions: LMB has zones (Norte/Sur); LMP has none (division_id NULL).
+# - legacy:    the v3 files (rosters, transactions, logos, colors) are LMB only.
+# - winter:    LMP seasons span two years; season_key "2025" is "2025-26".
+# - park_factors_measured: LMP park factors are all 100 by ETL decision (E2).
+LEAGUES <- list(
+  lmb = list(code = "LMB", name = "Liga Mexicana de Béisbol", env = "LMB_GOLD_PATH",
+             file = "lmb_gold.duckdb", divisions = TRUE, legacy = TRUE, winter = FALSE,
+             park_factors_measured = TRUE),
+  lmp = list(code = "LMP", name = "Liga Mexicana del Pacífico", env = "LMP_GOLD_PATH",
+             file = "lmp_gold.duckdb", divisions = FALSE, legacy = FALSE, winter = TRUE,
+             park_factors_measured = FALSE)
+)
+DEFAULT_LEAGUE <- "lmb"
+
+# Valid league code from user text ("LMP", "lmp"); anything else is NULL.
+parse_league <- function(x) {
+  x <- tolower(trimws(as.character(x %||% "")))
+  if (length(x) == 1 && x %in% names(LEAGUES)) x else NULL
+}
+
+# League of the current context: with_league() > Shiny session > default.
+current_league <- function() {
+  stack <- .lmb_db$league_stack
+  if (length(stack)) return(stack[[length(stack)]])
+  domain <- shiny::getDefaultReactiveDomain()
+  lg <- if (!is.null(domain)) parse_league(domain$userData$league)
+  lg %||% parse_league(getOption("lmb.league")) %||% DEFAULT_LEAGUE
+}
+
+# Evaluate `expr` reading the snapshot of `league` (tests, scripts, the UI
+# builder and the assistant's tools, which may run outside the session).
+with_league <- function(league, expr) {
+  league <- parse_league(league) %||% stop("Unknown league: ", league)
+  .lmb_db$league_stack <- c(.lmb_db$league_stack, league)
+  on.exit(.lmb_db$league_stack <- utils::head(.lmb_db$league_stack, -1), add = TRUE)
+  force(expr)
+}
+
+league_info <- function(league = current_league()) LEAGUES[[league]]
+
+lmb_db_path <- function(league = current_league()) {
+  info <- league_info(league)
+  Sys.getenv(info$env, lmb_path("data", info$file))
+}
+
+# Display label of a season key: "2025" -> "2025-26" in a winter league,
+# unchanged otherwise. Keys stay as they are in every query.
+season_label <- function(season, league = current_league()) {
+  season <- as.character(season)
+  if (!league_info(league)$winter) return(season)
+  y <- suppressWarnings(as.integer(substr(season, 1, 4)))
+  ifelse(is.na(y), season, sprintf("%d-%02d", y, (y + 1L) %% 100L))
+}
+
+# Named vector for selectInput(): names = label, values = season key.
+season_choices <- function(seasons, league = current_league()) {
+  stats::setNames(as.character(seasons), season_label(seasons, league))
 }
 
 # Legacy v3 files kept by decision (D7 transactions, D8 rosters) and static
@@ -90,28 +154,35 @@ GOLD_REQUIRED <- list(
 
 # ---- Connection ---------------------------------------------------------
 
+# Per-league state: connection, snapshot metadata and assistant datasets,
+# each a list keyed by league code.
 .lmb_db <- new.env(parent = emptyenv())
+.lmb_db$con <- list()
+.lmb_db$snapshot <- list()
+.lmb_db$chat <- list()
+.lmb_db$league_stack <- character()
 
-# One read-only connection per process, opened lazily.
-db_conn <- function() {
-  con <- .lmb_db$con
+# One read-only connection per league and process, opened lazily.
+db_conn <- function(league = current_league()) {
+  con <- .lmb_db$con[[league]]
   if (is.null(con) || !DBI::dbIsValid(con)) {
-    con <- DBI::dbConnect(duckdb::duckdb(), dbdir = lmb_db_path(), read_only = TRUE)
-    .lmb_db$con <- con
+    con <- DBI::dbConnect(duckdb::duckdb(), dbdir = lmb_db_path(league), read_only = TRUE)
+    .lmb_db$con[[league]] <- con
   }
   con
 }
 
 db_close <- function() {
-  con <- .lmb_db$con
-  if (!is.null(con) && DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE)
-  .lmb_db$con <- NULL
-  .lmb_db$snapshot <- NULL
-  .lmb_db$chat <- NULL
+  for (con in .lmb_db$con) {
+    if (!is.null(con) && DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE)
+  }
+  .lmb_db$con <- list()
+  .lmb_db$snapshot <- list()
+  .lmb_db$chat <- list()
   invisible(TRUE)
 }
 
-# Run a parameterised query and return a data.frame.
+# Run a parameterised query on the current league's snapshot.
 db_get <- function(sql, params = NULL) {
   if (length(params)) {
     DBI::dbGetQuery(db_conn(), sql, params = unname(params))
@@ -139,8 +210,14 @@ is_active_filter <- function(x) {
 
 # ---- Startup validation -------------------------------------------------
 
-# Returns a character vector of problems (empty when everything is fine).
-validate_gold <- function(path = lmb_db_path()) {
+# Returns a character vector of problems (empty when everything is fine) for
+# the snapshot of `league`. Legacy files are checked only for the league
+# that uses them.
+validate_gold <- function(league = current_league()) {
+  with_league(league, validate_gold_current())
+}
+
+validate_gold_current <- function(path = lmb_db_path()) {
   if (!file.exists(path)) {
     return(sprintf("No se encontró el archivo de datos '%s'.", path))
   }
@@ -167,7 +244,7 @@ validate_gold <- function(path = lmb_db_path()) {
     }
   }
 
-  for (nm in names(lmb_legacy_files)) {
+  for (nm in if (league_info()$legacy) names(lmb_legacy_files)) {
     if (!file.exists(legacy_path(nm))) {
       problems <- c(problems, sprintf("No se encontró el archivo '%s'.", lmb_legacy_files[[nm]]))
     }
@@ -175,12 +252,25 @@ validate_gold <- function(path = lmb_db_path()) {
   problems
 }
 
+# Leagues whose snapshot passed validation at startup (set by app.R with
+# set_available_leagues()); before that, every league counts as available.
+available_leagues <- function() .lmb_db$available %||% names(LEAGUES)
+set_available_leagues <- function(leagues) .lmb_db$available <- leagues
+
+# League requested in a query string ("?liga=lmp"), if it is available.
+league_from_query <- function(query_string) {
+  q <- shiny::parseQueryString(query_string %||% "")
+  lg <- parse_league(q$liga)
+  if (!is.null(lg) && lg %in% available_leagues()) lg else DEFAULT_LEAGUE
+}
+
 # ---- Snapshot metadata --------------------------------------------------
 
 # Date of the data, model version and calculation time. `key` is used as
 # part of every bindCache() key so a new snapshot invalidates the cache.
 snapshot_info <- function() {
-  if (!is.null(.lmb_db$snapshot)) return(.lmb_db$snapshot)
+  league <- current_league()
+  if (!is.null(.lmb_db$snapshot[[league]])) return(.lmb_db$snapshot[[league]])
   meta <- db_get("
     SELECT
       (SELECT max(game_date) FROM gold.dim_game)                  AS data_through,
@@ -191,9 +281,10 @@ snapshot_info <- function() {
     data_through  = as.Date(meta$data_through),
     model_version = meta$model_version,
     calculated_at = meta$calculated_at,
-    key = paste(meta$model_version, format(meta$calculated_at, "%Y%m%d%H%M%S"), sep = "@")
+    # The league is part of the key, so the cache never mixes snapshots
+    key = paste0(league, ":", meta$model_version, "@", format(meta$calculated_at, "%Y%m%d%H%M%S"))
   )
-  .lmb_db$snapshot <- info
+  .lmb_db$snapshot[[league]] <- info
   info
 }
 
@@ -415,17 +506,20 @@ get_standings <- function(season, scope = c("division", "league")) {
   s
 }
 
-# Head-to-head W-L between teams of one division, as a wide matrix of
-# "W-L" strings (rows = team, columns = opponent abbreviation).
-get_h2h_matrix <- function(season, division_id) {
-  h <- db_get("
+# Head-to-head W-L between teams of one division (or the whole league when
+# division_id is NULL, as in the LMP), as a wide matrix of "W-L" strings
+# (rows = team, columns = opponent abbreviation).
+get_h2h_matrix <- function(season, division_id = NULL) {
+  by_div <- is_active_filter(division_id)
+  h <- db_get(sprintf("
     SELECT ta.abbreviation AS team, tb.abbreviation AS opp, r.w, r.l
     FROM gold.hth_results r
     JOIN gold.dim_team ta ON ta.team_id = r.team_id     AND ta.year = CAST(left(r.season_key, 4) AS INTEGER)
     JOIN gold.dim_team tb ON tb.team_id = r.opp_team_id AND tb.year = ta.year
-    WHERE r.season_key = ? AND ta.division_id = ? AND tb.division_id = ?
-    ORDER BY team, opp",
-    list(as.character(season), as.integer(division_id), as.integer(division_id)))
+    WHERE r.season_key = ? %s
+    ORDER BY team, opp", if (by_div) "AND ta.division_id = ? AND tb.division_id = ?" else ""),
+    c(list(as.character(season)),
+      if (by_div) list(as.integer(division_id), as.integer(division_id))))
   if (!nrow(h)) return(data.frame(Team = character()))
   teams <- sort(unique(c(h$team, h$opp)))
   m <- matrix("-", length(teams), length(teams), dimnames = list(teams, teams))
@@ -433,15 +527,18 @@ get_h2h_matrix <- function(season, division_id) {
   data.frame(Team = teams, m, check.names = FALSE, row.names = NULL)
 }
 
-# Daily division rank, for the standings-evolution chart.
-get_standings_evolution <- function(season, division_id) {
-  db_get("
+# Daily division rank, for the standings-evolution chart. With division_id
+# NULL (LMP, no divisions) every team is returned; there div_rank is already
+# the rank in the whole league.
+get_standings_evolution <- function(season, division_id = NULL) {
+  by_div <- is_active_filter(division_id)
+  db_get(sprintf("
     SELECT d.game_date AS date, t.abbreviation AS team, d.team_id, d.div_rank AS rank
     FROM gold.standings_daily d
     JOIN gold.dim_team t ON t.team_id = d.team_id AND t.year = CAST(left(d.season_key, 4) AS INTEGER)
-    WHERE d.season_key = ? AND d.division_id = ?
-    ORDER BY date, rank",
-    list(as.character(season), as.integer(division_id)))
+    WHERE d.season_key = ? %s
+    ORDER BY date, rank", if (by_div) "AND d.division_id = ?" else ""),
+    c(list(as.character(season)), if (by_div) list(as.integer(division_id))))
 }
 
 # Divisions present in a season (Norte/Sur today; other names in the past).
@@ -604,15 +701,22 @@ legacy_team_ids <- function(full_names) {
   t$team_id[match(full_names, t$full_name)]
 }
 
+# The v3 files exist only for the LMB; other leagues get empty tables with
+# the same columns.
+legacy_rds <- function(name) {
+  df <- as.data.frame(readRDS(legacy_path(name)))
+  if (league_info()$legacy) df else df[0, , drop = FALSE]
+}
+
 get_rosters <- function(team_id = NULL) {
-  r <- as.data.frame(readRDS(legacy_path("rosters")))
+  r <- legacy_rds("rosters")
   r$team_id <- legacy_team_ids(r$Team)
   if (is_active_filter(team_id)) r <- r[r$team_id %in% as.integer(team_id), ]
   r
 }
 
 get_transactions <- function(team_id = NULL) {
-  tr <- as.data.frame(readRDS(legacy_path("trans")))
+  tr <- legacy_rds("trans")
   tr$team_id <- legacy_team_ids(tr$Team)
   if (is_active_filter(team_id)) tr <- tr[tr$team_id %in% as.integer(team_id), ]
   tr[order(tr$Date, decreasing = TRUE), ]
@@ -865,7 +969,7 @@ get_player_trend <- function(player_id, season, kind = c("hitting", "pitching"))
 # ---- Static assets -------------------------------------------------------
 
 get_logos <- function() {
-  l <- as.data.frame(readRDS(legacy_path("logos")))
+  l <- legacy_rds("logos")
   l$team_id <- as.integer(l$team_id)
   l$logo <- lmb_path(l$logo)   # image files live under the app root
   l[, c("team_id", "logo")]
@@ -875,6 +979,7 @@ get_logos <- function() {
 # abbreviation maps to the franchise that used it most recently, so a renamed
 # code (SLT -> SLW) still finds its team.
 get_team_colors <- function() {
+  if (!league_info()$legacy) return(data.frame(team_id = integer(), color = character()))
   cols <- c(readRDS(legacy_path("colors_nte")), readRDS(legacy_path("colors_sur")))
   ids <- db_get("
     SELECT abbreviation, team_id FROM gold.dim_team
@@ -985,9 +1090,10 @@ get_team_catalog <- function() {
 # Tables exposed to the chat assistant. Game logs are limited to the most
 # recent season to keep the prompt context small (as in v3).
 get_chatbot_datasets <- function() {
-  if (!is.null(.lmb_db$chat)) return(.lmb_db$chat)   # built once per process
+  league <- current_league()
+  if (!is.null(.lmb_db$chat[[league]])) return(.lmb_db$chat[[league]])   # once per process
   cur <- get_seasons("games")[1]
-  .lmb_db$chat <- list(
+  .lmb_db$chat[[league]] <- list(
     hitting       = get_player_hitting(),
     pitching      = get_player_pitching(),
     fielding      = get_player_fielding(),
@@ -999,5 +1105,5 @@ get_chatbot_datasets <- function() {
     game_logs     = get_game_logs(cur),
     teams         = get_team_catalog()
   )
-  .lmb_db$chat
+  .lmb_db$chat[[league]]
 }

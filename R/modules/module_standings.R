@@ -1,7 +1,11 @@
 # ======================================================
 # Standings, Head-to-Head y evolución
-# Current season from Gold; zones resolved by division name.
+# Current season from Gold; zones resolved by division name. A league without
+# divisions (LMP) has no zone page, and its head-to-head and evolution cover
+# the whole league (UI and server both check league_info()$divisions).
 # ======================================================
+
+H2H_NOTE <- "Récord de la fila contra la columna (G-P)."
 
 ui_zone_std <- function(id) {
   ns <- NS(id)
@@ -14,22 +18,26 @@ ui_zone_std <- function(id) {
 
 ui_lg_std <- function(id) {
   ns <- NS(id)
-  lmb_card("Tabla general de la liga", reactableOutput(ns("standing_lmb")), standings_note())
+  lmb_card("Tabla general de la liga", reactableOutput(ns("standing_league")), standings_note())
 }
 
 ui_h2h <- function(id) {
   ns <- NS(id)
+  if (!league_info()$divisions) {
+    return(lmb_card("Liga", p(class = "lmb-note", H2H_NOTE), reactableOutput(ns("h2h_league_matrix"))))
+  }
   bslib::layout_columns(
     col_widths = c(12, 12),
-    lmb_card("Zona Norte", p(class = "lmb-note", "Récord de la fila contra la columna (G-P)."),
-             reactableOutput(ns("h2h_nte_matrix"))),
-    lmb_card("Zona Sur", p(class = "lmb-note", "Récord de la fila contra la columna (G-P)."),
-             reactableOutput(ns("h2h_sur_matrix")))
+    lmb_card("Zona Norte", p(class = "lmb-note", H2H_NOTE), reactableOutput(ns("h2h_nte_matrix"))),
+    lmb_card("Zona Sur", p(class = "lmb-note", H2H_NOTE), reactableOutput(ns("h2h_sur_matrix")))
   )
 }
 
 ui_std_evol <- function(id) {
   ns <- NS(id)
+  if (!league_info()$divisions) {
+    return(lmb_card(NULL, plotlyOutput(ns("rank_plot_league"), height = "480px")))
+  }
   bslib::navset_pill(
     id = ns("evol_tabs"),
     bslib::nav_panel("Zona Norte",
@@ -131,6 +139,12 @@ server_h2h <- function(id) {
 
     season <- get_current_season()
 
+    if (!league_info()$divisions) {
+      league <- reactive(get_h2h_matrix(season)) |> bindCache(snapshot_key(), season)
+      output$h2h_league_matrix <- renderReactable(render_h2h_table(league()))
+      return(invisible())
+    }
+
     matrix_for <- function(zone) {
       reactive(get_h2h_matrix(season, get_zone_division(season, zone))) |>
         bindCache(snapshot_key(), season, zone)
@@ -160,7 +174,7 @@ server_std <- function(id, scope = c("division", "league")) {
       output$standing_norte <- renderReactable(render_standings_table(zone_rows("Norte"), pythag = FALSE))
       output$standing_sur   <- renderReactable(render_standings_table(zone_rows("Sur"), pythag = FALSE))
     } else {
-      output$standing_lmb   <- renderReactable(render_standings_table(standings_display(std())))
+      output$standing_league <- renderReactable(render_standings_table(standings_display(std())))
     }
   })
 }
@@ -178,7 +192,9 @@ server_std_evol <- function(id) {
       teams <- unique(data$team)
       ids <- data$team_id[match(teams, data$team)]
       colors <- team_colors$color[match(ids, team_colors$team_id)]
-      colors[is.na(colors)] <- lmb_pal$muted
+      # Teams without a colour (every LMP team) take one from a fixed palette
+      colors[is.na(colors)] <- unname(grDevices::palette.colors(8, "Okabe-Ito"))[-1][
+        (seq_len(sum(is.na(colors))) - 1) %% 7 + 1]
       dashes <- rep(c("solid", "dash", "dot", "dashdot"), length.out = length(teams))
       last <- data[!duplicated(data$team, fromLast = TRUE), ]
       # Teams tied at the end share a rank: spread their labels vertically
@@ -212,6 +228,13 @@ server_std_evol <- function(id) {
         ))
       ) |>
         plotly::config(displayModeBar = FALSE, locale = "es")
+    }
+
+    if (!league_info()$divisions) {
+      league <- reactive(get_standings_evolution(season)) |> bindCache(snapshot_key(), season)
+      output$rank_plot_league <- renderPlotly(
+        evol_plot(league(), paste("Posiciones en el tiempo,", season_label(season))))
+      return(invisible())
     }
 
     evol_for <- function(zone) {

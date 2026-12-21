@@ -114,6 +114,10 @@ lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(
                       labels = NULL, ...) {
   data <- as.data.frame(data, check.names = FALSE)
   labels <- c(labels, col_labels[setdiff(names(col_labels), names(labels))])
+  # Season keys shown with the league's label ("2025" -> "2025-26" in the LMP)
+  for (nm in intersect(c("Year", "Season"), names(data))) {
+    if (!is.numeric(data[[nm]])) data[[nm]] <- season_label(data[[nm]])
+  }
 
   if (is.null(sticky)) sticky <- intersect(c("Name", "Team", "Equipo", "Jugador"), names(data))[1]
   sticky <- intersect(sticky, names(data))
@@ -181,6 +185,13 @@ lmb_table <- function(data, columns = list(), sticky = NULL, hidden = character(
   }
   for (nm in intersect(names(columns), names(data))) {
     defs[[nm]] <- utils::modifyList(defs[[nm]], unclass(columns[[nm]]))
+  }
+  # Two-year season labels ("2025-26") need more room than a year
+  if (league_info()$winter) {
+    for (nm in intersect(c("Year", "Season"), names(data))) {
+      if (isFALSE(defs[[nm]]$show)) next
+      defs[[nm]]$minWidth <- max(defs[[nm]]$minWidth %||% 0, 80)
+    }
   }
   defs <- lapply(defs, function(d) do.call(reactable::colDef, d))
 

@@ -4170,16 +4170,16 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "2e43a29e63af69971fa52459d0c7b425"
+      "checksum": "70cabd60ca30b801b663a5bd0fa6d7d9"
     },
     "app.R": {
-      "checksum": "67d7903824cfc1dbe1fd8a786fa29b46"
+      "checksum": "8a8e8d8d4f6fccaf16a3d1362a68b823"
     },
     "CAMBIOS.md": {
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "e184baac4a979cb1951e6f6a857ac6b2"
+      "checksum": "c1f9c72b8c2e098161a7575c7c2eb646"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4394,6 +4394,9 @@
     "data/lmb_gold.duckdb": {
       "checksum": "85a80286b611b620a1ba32aa37aada58"
     },
+    "data/lmp_gold.duckdb": {
+      "checksum": "4af8fe903cd04632ed575a04529b381d"
+    },
     "data/static/glosario_stats.md": {
       "checksum": "97b28013c936026ae77de8e18d2bf4ec"
     },
@@ -4407,16 +4410,19 @@
       "checksum": "901514ec50ada15477217d77dd0503f9"
     },
     "PROGRESO.md": {
-      "checksum": "4908d30ef798a8441bf55ed60f15bcad"
+      "checksum": "5ca43d6ab07d26faec7eb46803e326d8"
+    },
+    "R/_disable_autoload.R": {
+      "checksum": "eab4dc36d09fa107b262f4cd84b9a568"
     },
     "R/data_access.R": {
-      "checksum": "32b4ac2a99cc1de1f63eb7d33b90f34c"
+      "checksum": "eb425eed13cf7974f165398008e3d0ca"
     },
     "R/helpers/format.R": {
       "checksum": "6f39e1939ecd711aa502a873179173ae"
     },
     "R/helpers/glossary.R": {
-      "checksum": "2e2493b87f26c7da40f2b010c5bd45fc"
+      "checksum": "729eefe491733a7a45e7797318322ff1"
     },
     "R/helpers/inputs.R": {
       "checksum": "d7e9fe5ca56b4684d14e8fbc8c74025f"
@@ -4425,52 +4431,52 @@
       "checksum": "536a35ad6b857c985e0a7fe6c9b1dc73"
     },
     "R/helpers/tables.R": {
-      "checksum": "48a44441e8d9d90e89f10c850e2c3eb3"
+      "checksum": "7966d13a5c7173847643dee82e4de4b7"
     },
     "R/helpers/theme.R": {
       "checksum": "12cd9866933f0a4b077c5a0169ee3c35"
     },
     "R/helpers/url_state.R": {
-      "checksum": "afc2bf846792199f1039f5c46a0c20ea"
+      "checksum": "42c42ae8f4fc3c384cb138d92fc7fb85"
     },
     "R/helpers/views.R": {
-      "checksum": "a912b3711356ea3e2043e0042ab74909"
+      "checksum": "dabaa00f04f9075cd59a7f82056d3f19"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "a3123d2859adeb284c42337619808ab6"
+      "checksum": "f53463772333a60d3e02b154c62eb8ae"
     },
     "R/modules/mod_player_filters.R": {
-      "checksum": "f07ee33f47681e5eaad5ebf44f12229a"
+      "checksum": "8888b750a91b9228eaeff527b256055d"
     },
     "R/modules/mod_team_comparison.R": {
-      "checksum": "651d757992485b6d993d63496b84b362"
+      "checksum": "95dd120ac7dd727cd356b2a0f50bfa3f"
     },
     "R/modules/mod_team_filters.R": {
       "checksum": "3d847eed0b8a2e530b96019585dca320"
     },
     "R/modules/module_att.R": {
-      "checksum": "1f152a7a13fd89f1709b692a20aa040d"
+      "checksum": "8069e31ef73cf6a5ab5394e06aa3378f"
     },
     "R/modules/module_game_logs.R": {
       "checksum": "d9c2b695b03485c991007f33938ca4d2"
     },
     "R/modules/module_guts.R": {
-      "checksum": "838ce19068f7365b6d770e6bdc3769d6"
+      "checksum": "a4639a4ddc06addea4c4f6379f0b372d"
     },
     "R/modules/module_leaders.R": {
-      "checksum": "afc7b1a4913ef1ef386bce84d506314e"
+      "checksum": "12a579fed42db5a7cd5517082a0d7422"
     },
     "R/modules/module_pace_venue.R": {
       "checksum": "4140635248fcd84117965cc88368672c"
     },
     "R/modules/module_profile.R": {
-      "checksum": "dc00c882a2107155ce8e9fcb326f776f"
+      "checksum": "006a96bca47b7df14a4d0879d7ffc661"
     },
     "R/modules/module_reports.R": {
-      "checksum": "06594541cfa0d7c5f6e260098424f9c0"
+      "checksum": "27161ae62fa9eefc3d5665f6563d7476"
     },
     "R/modules/module_standings.R": {
-      "checksum": "966bbe40f94310c0fa2469d0e5efe10b"
+      "checksum": "48622d94a648bbad5162b9b57bd30dc9"
     },
     "R/modules/module_team_rosters.R": {
       "checksum": "5fb14f5044336504307ed138df444df6"
@@ -4479,13 +4485,13 @@
       "checksum": "bc0a4c92f8171d8adc597f16372e0577"
     },
     "R/modules/server_player_comparison.R": {
-      "checksum": "c8e44882748e43cade44ed0696e8974b"
+      "checksum": "e61d7834eb682e91be96b400b01a69fd"
     },
     "R/modules/server_player_stats.R": {
-      "checksum": "cfd5bec7afed09f1c37765827e7ca9ee"
+      "checksum": "5ffaa7bc682682e08da3e8338a8f969d"
     },
     "R/modules/server_team_stats.R": {
-      "checksum": "726bcf508b264c339d0f8759a745c05d"
+      "checksum": "663c5d57768d412e84db958a20cc8139"
     },
     "R/modules/ui_player_comparison.R": {
       "checksum": "fca1a12c7dc9f053351c460251690cd2"
@@ -4500,7 +4506,7 @@
       "checksum": "c5d5af4236091395070af68371a8e8fb"
     },
     "README.md": {
-      "checksum": "1fa3cc772cf508d4f409a9894207191c"
+      "checksum": "cd0a8d0855b474eb0e1257da349c6bb3"
     },
     "renv.lock": {
       "checksum": "ba0b99cbf089690a118556b932041152"
@@ -4569,7 +4575,7 @@
       "checksum": "944ee821aae61634f1d0c0e03b1cdeb9"
     },
     "www/lmb.css": {
-      "checksum": "30bee3f16fe5177ab018d32e9c7afb18"
+      "checksum": "fc4102f2accc619e9adf5dc36bbe4ff5"
     }
   },
   "users": null

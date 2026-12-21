@@ -23,7 +23,7 @@ glossary <- c(
   BatRuns = "Carreras de bateo sobre el promedio", BsR = "Carreras por corrido de bases",
   PosAdj = "Ajuste por posición defensiva (carreras)", TZR = "Carreras defensivas (Total Zone)",
   TZR_final = "Carreras defensivas finales", mWAR_bat = "Victorias sobre reemplazo por bateo",
-  mWAR = "Victorias sobre un jugador de reemplazo (modelo LMB)",
+  mWAR = "Victorias sobre un jugador de reemplazo (modelo propio)",
   RE24 = "Carreras sobre lo esperado según la base-out (RE24)",
   WPA = "Probabilidad de victoria añadida", LI = "Índice de presión promedio (Leverage Index)",
   pLI = "Leverage Index promedio por aparición", `WPA/LI` = "WPA ajustado por presión",

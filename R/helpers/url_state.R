@@ -3,7 +3,9 @@
 # The address bar keeps the open tab, its sub-tab, the shared filters and
 # the player shown in the profile, e.g.
 #   ?tab=players&sub=stats&season=2025&team=502&min=mid
-# Opening that URL restores the same view. Defaults are left out.
+# Opening that URL restores the same view. Defaults are left out. `liga`
+# (league other than LMB) is read once when the session starts (app.R) and
+# is always written back so a shared link opens the same league.
 # ======================================================
 
 # Sub-navigation input for each main tab that has one.
@@ -39,7 +41,8 @@ url_state_server <- function(input, session, state, profile_request, profile) {
     req(restored())
     tab <- input$tabs %||% "home"
     d <- filter_defaults()
-    params <- list(tab = if (tab != "home") tab)
+    league <- current_league()
+    params <- list(liga = if (league != DEFAULT_LEAGUE) league, tab = if (tab != "home") tab)
     if (tab %in% names(URL_SUBNAV)) params$sub <- input[[URL_SUBNAV[[tab]]]]
     if (tab %in% c("players", "teams")) {
       params$season <- if (!identical(state$season, d$season)) state$season

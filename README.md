@@ -1,11 +1,13 @@
 # LMB Analytics
 
 Aplicación Shiny (R) para explorar las estadísticas de la Liga Mexicana de
-Béisbol desde 2005: jugadores, equipos, posiciones, game logs, ritmo de juego,
-asistencia, guts y park factors, reportes y un asistente conversacional.
+Béisbol (LMB, desde 2005) y de la Liga Mexicana del Pacífico (LMP, temporada
+regular desde 2010-11): jugadores, equipos, posiciones, game logs, ritmo de
+juego, asistencia, guts y park factors, reportes y un asistente conversacional.
 
-Lee la capa **Gold** del ETL v4, un archivo DuckDB (`data/lmb_gold.duckdb`)
-que se abre **solo en modo lectura**. La app no modifica los datos.
+Lee la capa **Gold** del ETL v4: un archivo DuckDB por liga
+(`data/lmb_gold.duckdb` y `data/lmp_gold.duckdb`), que se abren **solo en modo
+lectura**. La app no modifica los datos.
 
 Publicada en Posit Cloud (desde este repositorio) y en <https://axelmora.shinyapps.io/lmb_stats/>
 (shinyapps.io se va a descontinuar).
@@ -28,12 +30,26 @@ importar acentos, descarga en CSV de la vista filtrada y definiciones al pasar
 el cursor sobre los encabezados. La dirección del navegador guarda la pestaña
 y los filtros, así que se puede compartir un enlace a una vista concreta.
 
+### Dos ligas
+
+El selector LMB / LMP de la barra superior recarga la app con la otra liga
+(`?liga=lmp`). Cada sesión lee un solo snapshot y nunca mezcla las dos ligas.
+En la LMP cambian algunas cosas (ver `docs/lmp_para_app.md`):
+
+- Las temporadas se muestran como `2025-26`; por dentro la llave sigue siendo `2025`.
+- No hay zonas: Posiciones muestra la tabla de la liga, y cabeza a cabeza y
+  evolución cubren a toda la liga.
+- No hay rosters ni transacciones (esos archivos de v3 son solo de la LMB).
+- Los park factors no están medidos (todos valen 100), así que no se muestran.
+- Solo hay temporada regular; no hay standings por vueltas con puntos.
+
 ## Requisitos
 
 - R 4.4 (probado con 4.4.1).
 - Paquetes: se instalan con renv desde `renv.lock` (incluye `duckdb` 1.5.0).
-- `data/lmb_gold.duckdb`: el snapshot Gold. Está en git (unos 65 MB), así que
-  un clon del repositorio ya lo trae.
+- `data/lmb_gold.duckdb` y `data/lmp_gold.duckdb`: los snapshots Gold. Están
+  en git (unos 70 y 30 MB), así que un clon del repositorio ya los trae. Si
+  falta el de la LMP, la app arranca solo con la LMB.
 - Para la pestaña Asistente: `OPENAI_API_KEY` en `.Renviron`. Opcionales:
   `LMB_CHAT_MODEL` (por defecto `gpt-4o-mini`) y `LMB_CHAT_MAX_QUESTIONS`
   (preguntas por sesión, por defecto 40).
@@ -48,21 +64,24 @@ renv::restore()        # la primera vez; .Rprofile activa renv
 shiny::runApp()
 ```
 
-Si el snapshot está en otra ruta, ejecuta
-`Sys.setenv(LMB_GOLD_PATH = "/ruta/lmb_gold.duckdb")` antes de `runApp()`.
+Si un snapshot está en otra ruta, ejecuta
+`Sys.setenv(LMB_GOLD_PATH = "/ruta/lmb_gold.duckdb")` (o `LMP_GOLD_PATH` para
+la LMP) antes de `runApp()`.
 
-Al arrancar, la app revisa que el archivo exista y que tenga las tablas y
-columnas que usa (`validate_gold()` en `R/data_access.R`). Si falta algo,
-muestra una pantalla con la lista de problemas en lugar de la app.
+Al arrancar, la app revisa que cada archivo exista y que tenga las tablas y
+columnas que usa (`validate_gold()` en `R/data_access.R`). Si falta algo en
+la LMB, muestra una pantalla con la lista de problemas en lugar de la app; si
+falta algo en la LMP, arranca sin el selector de liga y lo anota en el log.
 
 ## Datos
 
 | Origen | Uso |
 |---|---|
-| `data/lmb_gold.duckdb` | Todo lo estadístico: jugadores, equipos, posiciones, game logs, ritmo, asistencia, guts y park factors |
-| `data/cache/rosters.rds`, `trans.rds` | Rosters y transacciones (todavía de v3, decisiones D7 y D8) |
-| `data/cache/logos.rds`, `team_colors_nte.rds`, `team_colors_sur.rds`, `www/img/logos/` | Logos y colores de los equipos |
-| `data/static/venue_capacity.csv` | Capacidad de cada estadio (decisión D9b) |
+| `data/lmb_gold.duckdb` | Todo lo estadístico de la LMB: jugadores, equipos, posiciones, game logs, ritmo, asistencia, guts y park factors |
+| `data/lmp_gold.duckdb` | Lo mismo para la LMP (mismo esquema) |
+| `data/cache/rosters.rds`, `trans.rds` | Rosters y transacciones de la LMB (todavía de v3, decisiones D7 y D8) |
+| `data/cache/logos.rds`, `team_colors_nte.rds`, `team_colors_sur.rds`, `www/img/logos/` | Logos y colores de los equipos de la LMB |
+| `data/static/venue_capacity.csv` | Capacidad de cada estadio (decisión D9b); casi no tiene estadios de la LMP |
 
 Los demás archivos de `data/cache/` ya no los lee la app. Están enlistados en
 `docs/unused_data_files.md` y no se borraron.
@@ -73,11 +92,12 @@ cuándo se calculó el snapshot.
 ## Reemplazar el snapshot
 
 1. Detén la app.
-2. Copia el nuevo archivo sobre `data/lmb_gold.duckdb` (o apunta `LMB_GOLD_PATH` a él).
+2. Copia el nuevo archivo sobre `data/lmb_gold.duckdb` o `data/lmp_gold.duckdb`
+   (o apunta `LMB_GOLD_PATH` / `LMP_GOLD_PATH` a él). Cada liga se reemplaza por separado.
 3. Vuelve a arrancar la app.
 4. Para publicarlo: corre `rsconnect::writeManifest(appPrimaryDoc = "app.R")`
-   (el manifest guarda una suma de verificación del archivo), haz commit de
-   `data/lmb_gold.duckdb` y `manifest.json`, y haz push.
+   (el manifest guarda una suma de verificación del archivo), haz commit del
+   snapshot y de `manifest.json`, y haz push.
 
 **Hay que reiniciar** por dos razones: cada proceso de R abre una sola
 conexión al archivo y la mantiene abierta, y la fecha y versión del snapshot
