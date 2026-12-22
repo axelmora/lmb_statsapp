@@ -144,8 +144,9 @@ GOLD_REQUIRED <- list(
   team_attendance_season = c("season_key", "team_id", "home_games", "games_with_att",
                              "total_attendance", "avg_attendance", "high_attendance",
                              "low_attendance"),
-  venue_pace_season      = c("season_key", "venue_id", "games", "avg_minutes",
-                             "runs_per_game", "pitches_per_game", "sec_per_pitch"),
+  venue_pace_season      = c("season_key", "venue_id", "venue_name", "home_team_id",
+                             "games", "avg_minutes", "runs_per_game", "pitches_per_game",
+                             "sec_per_pitch"),
   weights_master = c("Season", "LgwOBA", "wOBAScale", "wBB", "wHBP", "w1B", "w2B", "w3B",
                      "wHR", "R/PA", "cFIP", "runSB", "runCS", "RpW"),
   park_factors   = c("Team", "team_id", "season_key", "PF"),
@@ -589,22 +590,17 @@ get_game_logs <- function(season, team_id = NULL) {
 
 # ---- Pace of play (decision D5: metrics as published by Gold) ----------------
 
+# venue_pace_season carries the boxscore's venue name and the home team with
+# the most games at the venue that season; dim_team.venue_id would give one
+# venue per team and miss alternate parks.
 get_venue_pace <- function(season) {
   db_get("
-    WITH venues AS (
-      SELECT venue_id, arg_max(venue_name, year) AS venue_name FROM gold.dim_team GROUP BY venue_id
-    ),
-    home AS (
-      SELECT venue_id, string_agg(DISTINCT full_name, ' / ') AS teams
-      FROM gold.dim_team WHERE year = ? GROUP BY venue_id
-    )
-    SELECT p.venue_id, v.venue_name, h.teams, p.games, p.avg_minutes,
-           p.runs_per_game, p.pitches_per_game, p.sec_per_pitch
+    SELECT p.venue_id, p.venue_name, p.home_team_id, t.full_name AS home_team, p.games,
+           p.avg_minutes, p.runs_per_game, p.pitches_per_game, p.sec_per_pitch
     FROM gold.venue_pace_season p
-    LEFT JOIN venues v USING (venue_id)
-    LEFT JOIN home h USING (venue_id)
+    LEFT JOIN gold.dim_team t ON t.team_id = p.home_team_id AND t.year = ?
     WHERE p.season_key = ?
-    ORDER BY p.games DESC, v.venue_name",
+    ORDER BY p.games DESC, p.venue_name",
     list(season_year(season), as.character(season)))
 }
 
@@ -629,6 +625,9 @@ get_venue_capacity <- function() {
   cap[, c("venue_id", "capacity")]
 }
 
+# Venues come from venue_pace_season (home_team_id = the team): a team that
+# played home games in more than one park gets all of them, most games first,
+# and a capacity weighted by games there (NA if any of its parks has none).
 get_attendance <- function(season) {
   a <- db_get("
     WITH away AS (
@@ -636,7 +635,7 @@ get_attendance <- function(season) {
       FROM gold.dim_game WHERE season_key = ? AND attendance IS NOT NULL
       GROUP BY 1
     )
-    SELECT a.team_id, t.full_name, t.venue_id, a.home_games, a.games_with_att,
+    SELECT a.team_id, t.full_name, a.home_games, a.games_with_att,
            a.avg_attendance, a.total_attendance, a.high_attendance, a.low_attendance,
            w.avg_away_attendance
     FROM gold.team_attendance_season a
@@ -645,8 +644,24 @@ get_attendance <- function(season) {
     WHERE a.season_key = ?
     ORDER BY a.avg_attendance DESC",
     list(as.character(season), as.character(season)))
+  v <- db_get("
+    SELECT home_team_id AS team_id, venue_id, venue_name, games
+    FROM gold.venue_pace_season WHERE season_key = ?
+    ORDER BY games DESC, venue_name",
+    list(as.character(season)))
   cap <- get_venue_capacity()
-  a$capacity <- cap$capacity[match(a$venue_id, cap$venue_id)]
+  v$capacity <- cap$capacity[match(v$venue_id, cap$venue_id)]
+  by_team <- split(v, v$team_id)
+  team_venues <- function(id) by_team[[as.character(id)]]
+  a$venue_name <- vapply(a$team_id, function(id) {
+    x <- team_venues(id)
+    if (is.null(x)) NA_character_ else paste(x$venue_name, collapse = " / ")
+  }, character(1))
+  a$capacity <- vapply(a$team_id, function(id) {
+    x <- team_venues(id)
+    if (is.null(x) || anyNA(x$capacity)) NA_real_ else sum(x$capacity * x$games) / sum(x$games)
+  }, numeric(1))
+  a$capacity <- round(a$capacity)
   a$capacity_pct <- round(100 * a$avg_attendance / a$capacity, 1)
   a
 }

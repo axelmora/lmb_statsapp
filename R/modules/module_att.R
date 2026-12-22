@@ -1,5 +1,5 @@
-# Attendance from gold.team_attendance_season; capacity from the hand-kept
-# static file by venue_id (decision D9).
+# Attendance from gold.team_attendance_season; venues from venue_pace_season
+# and capacity from the hand-kept static file by venue_id (decision D9).
 
 ui_att <- function(id) {
   ns <- NS(id)
@@ -14,7 +14,9 @@ ui_att <- function(id) {
     lmb_card("Asistencia por equipo", reactableOutput(ns("game_att_table")),
              p(class = "lmb-note mt-2",
                "Juegos con asistencia: juegos en casa con dato de asistencia. ",
-               "Capacidad: archivo estático por estadio (data/static/venue_capacity.csv)."))
+               "Estadio: parques donde jugó como local (el de más juegos primero). ",
+               "Capacidad: archivo estático por estadio (data/static/venue_capacity.csv), ",
+               "ponderada por juegos si jugó en más de un parque."))
   )
 }
 
@@ -29,6 +31,7 @@ server_att <- function(id) {
       lmb_table(
         data.frame(
           Team         = a$full_name,
+          Estadio      = ifelse(is.na(a$venue_name), "\u2014", a$venue_name),
           games        = a$games_with_att,
           avg_home     = round(a$avg_attendance),
           total_home   = a$total_attendance,
@@ -45,7 +48,7 @@ server_att <- function(id) {
                    avg_away = "Promedio de visita", capacity = "Capacidad",
                    `capacity %` = "% de capacidad"),
         default_sorted = list(avg_home = "desc"),
-        columns = list(Team = list(minWidth = 220), games = list(minWidth = 90),
+        columns = list(Team = list(minWidth = 220), Estadio = list(minWidth = 220), games = list(minWidth = 90),
                        avg_home = list(minWidth = 90), avg_away = list(minWidth = 90),
                        `capacity %` = list(minWidth = 90))
       )

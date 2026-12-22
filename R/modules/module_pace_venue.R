@@ -34,7 +34,7 @@ server_game_pace <- function(id) {
       lmb_table(
         data.frame(
           Estadio                = ifelse(is.na(v$venue_name), "\u2014", v$venue_name),
-          Equipo                 = ifelse(is.na(v$teams), "\u2014", v$teams),
+          Equipo                 = ifelse(is.na(v$home_team), "\u2014", v$home_team),
           Juegos                 = v$games,
           `Duración (h:mm)`      = minutes_to_hm(v$avg_minutes),
           `Carreras por juego`   = v$runs_per_game,

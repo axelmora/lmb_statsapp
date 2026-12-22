@@ -500,7 +500,7 @@ chat_tools <- function(datasets, league = current_league()) {
       function(temporada) {
         res <- get_attendance(temporada)
         if (!nrow(res)) stop("No hay datos de asistencia para la temporada ", temporada, ".", call. = FALSE)
-        cols <- c("full_name", "home_games", "avg_attendance", "total_attendance", "capacity_pct")
+        cols <- c("full_name", "venue_name", "home_games", "avg_attendance", "total_attendance", "capacity_pct")
         chat_tool_result(format_chat_result(res[cols], max_rows = 25), paste("Asistencia", temporada))
       },
       name = "asistencia",

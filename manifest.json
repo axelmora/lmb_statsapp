@@ -4170,7 +4170,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "f83feb20a7645ada211a91ab7a053c22"
+      "checksum": "ecae28d7be23664bfb67ccb98d963f55"
     },
     "app.R": {
       "checksum": "36a2e51492ccde0cd87d639a1a2b1962"
@@ -4392,16 +4392,16 @@
       "checksum": "af5fc0eba17ac1f92763bd6fce8080ee"
     },
     "data/lmb_gold.duckdb": {
-      "checksum": "85a80286b611b620a1ba32aa37aada58"
+      "checksum": "2a4cd06ec485371c9d432908a29273fa"
     },
     "data/lmp_gold.duckdb": {
-      "checksum": "5f1949aa75c401d0c3c32d1c8b38c682"
+      "checksum": "75e70dc7489dcf110fa93df304569e75"
     },
     "data/static/glosario_stats.md": {
       "checksum": "97b28013c936026ae77de8e18d2bf4ec"
     },
     "data/static/venue_capacity.csv": {
-      "checksum": "2d02bf5ecdfba45d80513c09ae21ef41"
+      "checksum": "c41dee8ed83e7c04c43213db6e4abb84"
     },
     "DESCRIPTION": {
       "checksum": "f635ef0d0448adcb16e674cc0803a1f4"
@@ -4410,13 +4410,13 @@
       "checksum": "901514ec50ada15477217d77dd0503f9"
     },
     "PROGRESO.md": {
-      "checksum": "5ca43d6ab07d26faec7eb46803e326d8"
+      "checksum": "9831e7511b3548df1472222db6134437"
     },
     "R/_disable_autoload.R": {
       "checksum": "eab4dc36d09fa107b262f4cd84b9a568"
     },
     "R/data_access.R": {
-      "checksum": "eb425eed13cf7974f165398008e3d0ca"
+      "checksum": "57de166f0196f21d6a6cb5507988f0fd"
     },
     "R/helpers/format.R": {
       "checksum": "6f39e1939ecd711aa502a873179173ae"
@@ -4443,7 +4443,7 @@
       "checksum": "dabaa00f04f9075cd59a7f82056d3f19"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "f68d841c433e278409b7b1014838662e"
+      "checksum": "4502ac2f5ee35438233be7f6f26e9461"
     },
     "R/modules/mod_player_filters.R": {
       "checksum": "8888b750a91b9228eaeff527b256055d"
@@ -4455,7 +4455,7 @@
       "checksum": "3d847eed0b8a2e530b96019585dca320"
     },
     "R/modules/module_att.R": {
-      "checksum": "8069e31ef73cf6a5ab5394e06aa3378f"
+      "checksum": "89c9a1903c6f3630ccc1f40145c014fc"
     },
     "R/modules/module_game_logs.R": {
       "checksum": "d9c2b695b03485c991007f33938ca4d2"
@@ -4467,7 +4467,7 @@
       "checksum": "12a579fed42db5a7cd5517082a0d7422"
     },
     "R/modules/module_pace_venue.R": {
-      "checksum": "4140635248fcd84117965cc88368672c"
+      "checksum": "f9a43253bdaadf2c43908025e9e25054"
     },
     "R/modules/module_profile.R": {
       "checksum": "006a96bca47b7df14a4d0879d7ffc661"
