@@ -1,7 +1,7 @@
 # =============================================================================
 #  mod_team_comparison.R
 #  Module: Team Stats Comparison — X (Pitching) vs Y (Hitting), colored by wPct
-#  Logos are drawn via ggimage from www/img/logos/
+#  Logos are drawn via ggimage from www/img/logos_<league>/ (get_logos())
 # =============================================================================
 
 # ---------------------------------------------------------------------------

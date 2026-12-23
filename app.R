@@ -94,10 +94,14 @@ home_ui <- function(info = league_info()) {
   tagList(
   div(
     class = "lmb-hero",
-    h1("PeloDatero Stats"),
-    p(sprintf("Estadísticas, posiciones y análisis de la %s en un solo lugar.", info$name)),
-    if (!is.na(hs$first)) p(sprintf("Datos desde %s%s.", season_label(hs$first),
-                                    if (info$code == "LMP") ", solo temporada regular" else ""))
+    div(
+      class = "lmb-hero-text",
+      h1("PeloDatero Stats"),
+      p(sprintf("Estadísticas, posiciones y análisis de la %s en un solo lugar.", info$name)),
+      if (!is.na(hs$first)) p(sprintf("Datos desde %s%s.", season_label(hs$first),
+                                      if (info$code == "LMP") ", solo temporada regular" else ""))
+    ),
+    tags$img(class = "lmb-hero-logo", src = info$logo, alt = info$name)
   ),
   bslib::layout_column_wrap(
     width = "180px", fill = FALSE,
@@ -132,7 +136,8 @@ league_switch <- function(league = current_league()) {
       lapply(leagues, function(lg) {
         tags$a(href = paste0("?liga=", lg), class = if (lg == league) "active",
                `aria-current` = if (lg == league) "page",
-               title = LEAGUES[[lg]]$name, LEAGUES[[lg]]$code)
+               title = LEAGUES[[lg]]$name,
+               tags$img(src = LEAGUES[[lg]]$logo, alt = ""), LEAGUES[[lg]]$code)
       })
     )
   )
@@ -162,7 +167,7 @@ lmb_footer <- function() {
 app_ui <- function(info = league_info()) bslib::page_navbar(
   id           = "tabs",
   title        = tags$span(
-    tags$span(class = "lmb-brand-mark", icon("baseball")),
+    tags$img(class = "lmb-brand-mark", src = "img/pelodatero_mark.png", alt = ""),
     "PeloDatero Stats"
   ),
   window_title = "PeloDatero Stats",
@@ -174,7 +179,9 @@ app_ui <- function(info = league_info()) bslib::page_navbar(
     lmb_css_vars(),
     shiny::useBusyIndicators(spinners = TRUE, pulse = TRUE),
     tags$link(rel = "stylesheet", href = paste0("lmb.css?v=", as.integer(Sys.time()))),
-    tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")
+    tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
+    tags$link(rel = "icon", type = "image/png", href = "img/favicon.png"),
+    tags$link(rel = "apple-touch-icon", href = "img/pelodatero_mark.png")
   ),
 
   # ---- Inicio ----

@@ -80,7 +80,9 @@ falta algo en la LMP, arranca sin el selector de liga y lo anota en el log.
 | `data/lmb_gold.duckdb` | Todo lo estadístico de la LMB: jugadores, equipos, posiciones, game logs, ritmo, asistencia, guts y park factors |
 | `data/lmp_gold.duckdb` | Lo mismo para la LMP (mismo esquema) |
 | `data/cache/rosters.rds`, `trans.rds` | Rosters y transacciones de la LMB (todavía de v3, decisiones D7 y D8) |
-| `data/cache/logos.rds`, `team_colors_nte.rds`, `team_colors_sur.rds`, `www/img/logos/` | Logos y colores de los equipos de la LMB |
+| `data/static/team_logos.csv`, `www/img/logos_lmb/`, `www/img/logos_lmp/` | Logos de los equipos y de cada liga (`team_id` → imagen) |
+| `data/cache/team_colors_nte.rds`, `team_colors_sur.rds` | Colores de los equipos de la LMB |
+| `www/img/logo_pelodatero.png` | Logo original de PeloDatero; de él salen `pelodatero_mark.png` (barra) y `favicon.png` |
 | `data/static/venue_capacity.csv` | Capacidad de cada estadio (decisión D9b); casi no tiene estadios de la LMP |
 
 Los demás archivos de `data/cache/` ya no los lee la app. Están enlistados en

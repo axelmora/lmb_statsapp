@@ -70,13 +70,29 @@ test_that("LMB-only files give the LMP empty tables, and its park factors are ne
     expect_length(validate_gold(), 0)                 # no legacy files required
     expect_equal(nrow(get_rosters()), 0)
     expect_equal(nrow(get_transactions()), 0)
-    expect_equal(nrow(get_logos()), 0)
     expect_equal(nrow(get_team_colors()), 0)
     expect_false(league_info()$park_factors_measured)
     pf <- get_park_factors("2025")
     expect_true(all(unlist(pf[grepl("^PF ", names(pf))]) == 100, na.rm = TRUE))
   })
   expect_gt(nrow(get_rosters()), 0)
+})
+
+test_that("each league has its own team logos, and every image file exists", {
+  lmb <- get_logos()
+  expect_equal(nrow(lmb), 20)
+  expect_true(all(file.exists(lmb$logo)))
+  expect_true(all(grepl("logos_lmb/", lmb$logo)))
+  for (lg in names(LEAGUES)) expect_true(file.exists(lmb_path("www", LEAGUES[[lg]]$logo)))
+  skip_if_no_lmp()
+  with_league("lmp", {
+    lmp <- get_logos()
+    expect_equal(nrow(lmp), 10)
+    expect_true(all(file.exists(lmp$logo)))
+    # every team of the latest season has a logo
+    s <- get_standings(get_seasons("team")[1], scope = "league")
+    expect_true(all(s$team_id %in% lmp$team_id))
+  })
 })
 
 test_that("LMP pages render: standings, head-to-head, evolution and guts", {

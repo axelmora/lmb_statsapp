@@ -4,11 +4,14 @@ Generado en la Fase 5 (paso 5.3). **No se borró ninguno**: el encargo pide cons
 Todos están en `data/cache/` y en git. Suman 65 archivos y 3.6 MB.
 
 Desde la migración, la app solo lee de `data/cache/` estos archivos, que no están en Gold:
-`logos.rds`, `team_colors_nte.rds`, `team_colors_sur.rds` (activos visuales), y
+`team_colors_nte.rds`, `team_colors_sur.rds` (activos visuales), y
 `rosters.rds` y `trans.rds` (rosters y transacciones de v3, decisiones D7 y D8).
 Además lee `data/lmb_gold.duckdb` y `data/static/venue_capacity.csv` (D9b).
 
 Las carpetas `data/raw/` y `data/processed/` están vacías.
+
+`logos.rds` dejó de leerse el 2026-12-23: los logos de ambas ligas están en
+`data/static/team_logos.csv` (las rutas viejas apuntaban a `www/img/logos/`).
 
 ## Copias v3 de tablas que ahora vienen de Gold
 

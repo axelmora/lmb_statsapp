@@ -4170,16 +4170,16 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "ecae28d7be23664bfb67ccb98d963f55"
+      "checksum": "e0d6597077dff5a7224d7ab8c8aa135b"
     },
     "app.R": {
-      "checksum": "36a2e51492ccde0cd87d639a1a2b1962"
+      "checksum": "fb8e8d2e698a5397f205a244fe18264a"
     },
     "CAMBIOS.md": {
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "907a981488a66e51e77ac44ac1fdfd8a"
+      "checksum": "615b2c3f9bab00359b09b77e75d0dc9b"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4392,13 +4392,16 @@
       "checksum": "af5fc0eba17ac1f92763bd6fce8080ee"
     },
     "data/lmb_gold.duckdb": {
-      "checksum": "2a4cd06ec485371c9d432908a29273fa"
+      "checksum": "401befdfde9f1c9f508eb0ecc49cabfa"
     },
     "data/lmp_gold.duckdb": {
-      "checksum": "75e70dc7489dcf110fa93df304569e75"
+      "checksum": "eba5a576c3a9981843abae4d2126640b"
     },
     "data/static/glosario_stats.md": {
       "checksum": "97b28013c936026ae77de8e18d2bf4ec"
+    },
+    "data/static/team_logos.csv": {
+      "checksum": "91fdf7e344207e8035832ee4c5127d32"
     },
     "data/static/venue_capacity.csv": {
       "checksum": "c41dee8ed83e7c04c43213db6e4abb84"
@@ -4416,7 +4419,7 @@
       "checksum": "eab4dc36d09fa107b262f4cd84b9a568"
     },
     "R/data_access.R": {
-      "checksum": "57de166f0196f21d6a6cb5507988f0fd"
+      "checksum": "ea0bf504a3e3e034c9acc30a500ebade"
     },
     "R/helpers/format.R": {
       "checksum": "6f39e1939ecd711aa502a873179173ae"
@@ -4449,7 +4452,7 @@
       "checksum": "8888b750a91b9228eaeff527b256055d"
     },
     "R/modules/mod_team_comparison.R": {
-      "checksum": "95dd120ac7dd727cd356b2a0f50bfa3f"
+      "checksum": "3dc3d0880132c97469581eef0e430c58"
     },
     "R/modules/mod_team_filters.R": {
       "checksum": "3d847eed0b8a2e530b96019585dca320"
@@ -4506,76 +4509,118 @@
       "checksum": "2a0467b2409fa6674f9784aca21f569f"
     },
     "README.md": {
-      "checksum": "dab92653a680448fea2bb9bc1d7b8fd6"
+      "checksum": "1f088e1b490c90d89b16d5fb8507fa89"
     },
     "renv.lock": {
       "checksum": "ba0b99cbf089690a118556b932041152"
     },
-    "www/img/logos/acereros.png": {
+    "www/img/favicon.png": {
+      "checksum": "0aac615297138aad26dc0bbadd6eaf9f"
+    },
+    "www/img/logo_pelodatero.png": {
+      "checksum": "ea14c03a56001298860b5cba461aba98"
+    },
+    "www/img/logos_lmb/acereros.png": {
       "checksum": "e2b00387ac040cbea60bd318c9cc3172"
     },
-    "www/img/logos/bravos.png": {
+    "www/img/logos_lmb/bravos.png": {
       "checksum": "8f150aebb45419b1b98946103dff0d59"
     },
-    "www/img/logos/caliente.png": {
+    "www/img/logos_lmb/caliente.png": {
       "checksum": "9ddceaea58e4647b22da1b9cc718a9e5"
     },
-    "www/img/logos/charros.png": {
+    "www/img/logos_lmb/charros.png": {
       "checksum": "a29e2d9ce8e7561a2ba065259fa9055d"
     },
-    "www/img/logos/conspiradores.png": {
+    "www/img/logos_lmb/conspiradores.png": {
       "checksum": "7d3f108084bcf0d6aba1adb8efe874c9"
     },
-    "www/img/logos/dorados.png": {
+    "www/img/logos_lmb/dorados.png": {
       "checksum": "4c9d60f554f159cc7adf83dd124bdae7"
     },
-    "www/img/logos/guerreros.png": {
+    "www/img/logos_lmb/guerreros.png": {
       "checksum": "43d2a2de1cac14cdc670ccc72022c6e1"
     },
-    "www/img/logos/laguna.png": {
+    "www/img/logos_lmb/laguna.png": {
       "checksum": "c67fe6b12b7ccd41d8211242f2c8fd0e"
     },
-    "www/img/logos/leones.png": {
+    "www/img/logos_lmb/leones.png": {
       "checksum": "f2fc0e0b2e8d2ef26576045105dd8366"
     },
-    "www/img/logos/lmb_logo.png": {
+    "www/img/logos_lmb/lmb_logo.png": {
       "checksum": "2db35a6381f1d736582231064e7d1345"
     },
-    "www/img/logos/mexico.png": {
+    "www/img/logos_lmb/mexico.png": {
       "checksum": "ca489c9d451297b25d0b37d8a26b529d"
     },
-    "www/img/logos/olmecas.png": {
+    "www/img/logos_lmb/olmecas.png": {
       "checksum": "787fd26b3c3d2120ec4c27e188b57ed7"
     },
-    "www/img/logos/pericos.png": {
+    "www/img/logos_lmb/pericos.png": {
       "checksum": "ba0b4cee2a6bbc6f63ddaab2d980b634"
     },
-    "www/img/logos/piratas.png": {
+    "www/img/logos_lmb/piratas.png": {
       "checksum": "82321f7d4331d3b3cbc97fd884e2daa1"
     },
-    "www/img/logos/rieleros.png": {
+    "www/img/logos_lmb/rieleros.png": {
       "checksum": "659e5445c63002e50ec7aca3adfec604"
     },
-    "www/img/logos/saltillo.png": {
+    "www/img/logos_lmb/saltillo.png": {
       "checksum": "738fac3baad6f3dd2c32f22e4d7fb80c"
     },
-    "www/img/logos/sultanes.png": {
+    "www/img/logos_lmb/sultanes.png": {
       "checksum": "8b2ad34658351e87871f75cb4d20b723"
     },
-    "www/img/logos/tecos.png": {
+    "www/img/logos_lmb/tecos.png": {
       "checksum": "71f1ded1cd4f99b444a2d20dbdc51f57"
     },
-    "www/img/logos/tigres.png": {
+    "www/img/logos_lmb/tigres.png": {
       "checksum": "15f8ee6df277a6a5d2ecedaa614681af"
     },
-    "www/img/logos/toros.png": {
+    "www/img/logos_lmb/toros.png": {
       "checksum": "8e988ec7a968c3b3ab5e854b0319bbb4"
     },
-    "www/img/logos/veracruz.png": {
+    "www/img/logos_lmb/veracruz.png": {
       "checksum": "944ee821aae61634f1d0c0e03b1cdeb9"
     },
+    "www/img/logos_lmp/lmp_liga_sin_patrocinador.png": {
+      "checksum": "f480a61d3677a275a062f35a9a0f6431"
+    },
+    "www/img/logos_lmp/lmp_monograma_aguilas_mexicali.png": {
+      "checksum": "04de3e9a00b400ede68bcf214516a56f"
+    },
+    "www/img/logos_lmp/lmp_monograma_algodoneros_guasave.png": {
+      "checksum": "30ed05a0bdeb29fab584beacfa326c74"
+    },
+    "www/img/logos_lmp/lmp_monograma_caneros_mochis.png": {
+      "checksum": "2d2565c9807e3591abc093530f025232"
+    },
+    "www/img/logos_lmp/lmp_monograma_charros_jalisco.png": {
+      "checksum": "a29e2d9ce8e7561a2ba065259fa9055d"
+    },
+    "www/img/logos_lmp/lmp_monograma_jaguares_nayarit.png": {
+      "checksum": "da94077fdd3edc62e139b7a7ab3bd762"
+    },
+    "www/img/logos_lmp/lmp_monograma_mayos_navojoa.png": {
+      "checksum": "3387587d81e5a62928e33ab967fc9e91"
+    },
+    "www/img/logos_lmp/lmp_monograma_naranjeros_hermosillo.png": {
+      "checksum": "51a6c842e4e7002fb3fe1f9975ea3b85"
+    },
+    "www/img/logos_lmp/lmp_monograma_tomateros_culiacan.png": {
+      "checksum": "10fca72ac1f50df9d3ee84443750dbb2"
+    },
+    "www/img/logos_lmp/lmp_monograma_venados_mazatlan.png": {
+      "checksum": "1aea2e0b8d82f318af352aed1c40bdff"
+    },
+    "www/img/logos_lmp/lmp_monograma_yaquis_obregon.png": {
+      "checksum": "4bcf4450c6bb82b035cf856baed1992b"
+    },
+    "www/img/pelodatero_mark.png": {
+      "checksum": "d90374e4e0c100b91368d4c8ae741335"
+    },
     "www/lmb.css": {
-      "checksum": "fc4102f2accc619e9adf5dc36bbe4ff5"
+      "checksum": "92c4494bc2d8a3b34f000f6a6dfd5a27"
     }
   },
   "users": null

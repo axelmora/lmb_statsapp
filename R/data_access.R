@@ -35,16 +35,17 @@ lmb_path <- function(...) file.path(getOption("lmb.root", "."), ...)
 # Leagues the app can show. Both Gold snapshots have the same tables and
 # columns; what changes are the values (docs/lmp_para_app.md):
 # - divisions: LMB has zones (Norte/Sur); LMP has none (division_id NULL).
-# - legacy:    the v3 files (rosters, transactions, logos, colors) are LMB only.
+# - legacy:    the v3 files (rosters, transactions, colors) are LMB only.
+# - logo:      league logo, served from www/ (team logos: data/static/team_logos.csv).
 # - winter:    LMP seasons span two years; season_key "2025" is "2025-26".
 # - park_factors_measured: LMP park factors are all 100 by ETL decision (E2).
 LEAGUES <- list(
   lmb = list(code = "LMB", name = "Liga Mexicana de Béisbol", env = "LMB_GOLD_PATH",
              file = "lmb_gold.duckdb", divisions = TRUE, legacy = TRUE, winter = FALSE,
-             park_factors_measured = TRUE),
+             park_factors_measured = TRUE, logo = "img/logos_lmb/lmb_logo.png"),
   lmp = list(code = "LMP", name = "Liga Mexicana del Pacífico", env = "LMP_GOLD_PATH",
              file = "lmp_gold.duckdb", divisions = FALSE, legacy = FALSE, winter = TRUE,
-             park_factors_measured = FALSE)
+             park_factors_measured = FALSE, logo = "img/logos_lmp/lmp_liga_sin_patrocinador.png")
 )
 DEFAULT_LEAGUE <- "lmb"
 
@@ -94,16 +95,19 @@ season_choices <- function(seasons, league = current_league()) {
 }
 
 # Legacy v3 files kept by decision (D7 transactions, D8 rosters) and static
-# assets that are not ETL data (logos, team colors, venue capacity: D9).
+# assets that are not ETL data (team colors, venue capacity: D9).
 lmb_legacy_files <- list(
   rosters      = "data/cache/rosters.rds",
   trans        = "data/cache/trans.rds",
-  logos        = "data/cache/logos.rds",
   colors_nte   = "data/cache/team_colors_nte.rds",
   colors_sur   = "data/cache/team_colors_sur.rds",
   capacity     = "data/static/venue_capacity.csv"
 )
 legacy_path <- function(name) lmb_path(lmb_legacy_files[[name]])
+
+# Team logos of both leagues (league, team_id, team, logo); image paths are
+# relative to the app root, under www/img/logos_<league>/.
+TEAM_LOGOS_FILE <- "data/static/team_logos.csv"
 
 PYTHAG_EXPONENT <- 1.83   # decision D4
 
@@ -983,11 +987,17 @@ get_player_trend <- function(player_id, season, kind = c("hitting", "pitching"))
 
 # ---- Static assets -------------------------------------------------------
 
+# Logos of the current league's teams. Teams without one (defunct
+# franchises) are absent, so a left join leaves their logo NA.
 get_logos <- function() {
-  l <- legacy_rds("logos")
-  l$team_id <- as.integer(l$team_id)
-  l$logo <- lmb_path(l$logo)   # image files live under the app root
-  l[, c("team_id", "logo")]
+  path <- lmb_path(TEAM_LOGOS_FILE)
+  empty <- data.frame(team_id = integer(), logo = character())
+  if (!file.exists(path)) return(empty)
+  l <- utils::read.csv(path, stringsAsFactors = FALSE)
+  l <- l[l$league == league_info()$code, , drop = FALSE]
+  if (!nrow(l)) return(empty)
+  data.frame(team_id = as.integer(l$team_id),
+             logo = lmb_path(l$logo))   # image files live under the app root
 }
 
 # Team colors (static asset keyed by abbreviation) resolved to team_id. An
