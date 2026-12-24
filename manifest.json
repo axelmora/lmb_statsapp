@@ -4170,7 +4170,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "e0d6597077dff5a7224d7ab8c8aa135b"
+      "checksum": "d5b0bb235910727e0e19f01e4ff82413"
     },
     "app.R": {
       "checksum": "fb8e8d2e698a5397f205a244fe18264a"
@@ -4395,7 +4395,7 @@
       "checksum": "401befdfde9f1c9f508eb0ecc49cabfa"
     },
     "data/lmp_gold.duckdb": {
-      "checksum": "eba5a576c3a9981843abae4d2126640b"
+      "checksum": "38e72541cc471ac6b6317e06033525fa"
     },
     "data/static/glosario_stats.md": {
       "checksum": "97b28013c936026ae77de8e18d2bf4ec"
