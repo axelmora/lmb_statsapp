@@ -110,8 +110,7 @@ CHAT_LEAGUE_RULES <- list(
 - La liga no tiene zonas ni divisiones: `standings` da la tabla general (div_rank es el lugar en la liga).
   No hay standings por vueltas ni puntos; si los piden, explica que estos datos solo tienen el récord
   acumulado de la temporada.
-- Los park factors de la LMP no están medidos: todos valen 100 y las métricas \"+\"/\"-\" no llevan
-  ajuste de parque. No hay rosters ni transacciones de la LMP.
+- No hay rosters ni transacciones de la LMP.
 - Las constantes (pesos de wOBA, escala, FIP) son propias de la LMP; nunca compares métricas de la LMP
   con las de la LMB como si fueran la misma escala."
 )

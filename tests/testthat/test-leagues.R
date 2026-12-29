@@ -64,18 +64,35 @@ test_that("LMP standings, head-to-head and evolution work without divisions", {
   expect_equal(nrow(get_h2h_matrix("2026", get_zone_division("2026", "Norte"))), 10)
 })
 
-test_that("LMB-only files give the LMP empty tables, and its park factors are neutral", {
+test_that("LMB-only files give the LMP empty tables", {
   skip_if_no_lmp()
   with_league("lmp", {
     expect_length(validate_gold(), 0)                 # no legacy files required
     expect_equal(nrow(get_rosters()), 0)
     expect_equal(nrow(get_transactions()), 0)
     expect_equal(nrow(get_team_colors()), 0)
-    expect_false(league_info()$park_factors_measured)
-    pf <- get_park_factors("2025")
-    expect_true(all(unlist(pf[grepl("^PF ", names(pf))]) == 100, na.rm = TRUE))
   })
   expect_gt(nrow(get_rosters()), 0)
+})
+
+test_that("LMP park factors are measured, one row per team of the season", {
+  skip_if_no_lmp()
+  with_league("lmp", {
+    pf <- get_park_factors("2025")
+    expect_equal(nrow(pf), nrow(get_standings("2025")))
+    vals <- unlist(pf[grepl("^PF ", names(pf))])
+    expect_gt(length(unique(stats::na.omit(vals))), 1)   # not all 100 any more
+  })
+})
+
+test_that("venue names in game logs and pace come from the venue catalogue", {
+  for (lg in c("lmb", if (file.exists(lmb_db_path("lmp"))) "lmp")) with_league(lg, {
+    season <- get_current_season()
+    expect_false(anyNA(get_game_logs(season)$venue_name))
+    v <- get_venue_pace(season)
+    expect_false(anyNA(v$venue_name))
+    expect_false(anyNA(v$city))
+  })
 })
 
 test_that("each league has its own team logos, and every image file exists", {
@@ -107,9 +124,10 @@ test_that("LMP pages render: standings, head-to-head, evolution and guts", {
     testServer(server_std_evol, {
       expect_type(output$rank_plot_league, "character")
     })
-    ui <- as.character(ui_guts("g"))
-    expect_match(ui, "todavía no se miden", fixed = TRUE)
-    expect_false(grepl("g-pf_dt", ui, fixed = TRUE))
+    expect_match(as.character(ui_guts("g")), "g-pf_dt", fixed = TRUE)
+    testServer(server_guts, {
+      expect_type(output$pf_dt, "character")
+    })
     expect_match(as.character(ui_h2h("h")), "h-h2h_league_matrix", fixed = TRUE)
   })
   expect_match(as.character(ui_h2h("h")), "h-h2h_nte_matrix", fixed = TRUE)

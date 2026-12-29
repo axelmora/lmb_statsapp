@@ -35,14 +35,15 @@ COLUMN_VIEWS <- list(
     basic    = c("Season", "Team", "GP", "PA", "AB", "H", "2B", "3B", "HR", "R", "RBI", "BB",
                  "K", "SB", "CS", "AVG", "OBP", "SLG", "OPS"),
     advanced = c("Season", "Team", "PA", "AVG", "OBP", "SLG", "OPS", "ISO", "BABIP", "K%", "BB%",
-                 "wOBA", "wRAA", "wRC", "wRC+", "BaseRuns", "BaseRuns_diff", "GO/AO"),
+                 "wOBA", "wRAA", "wRC", "wRC+", "BaseRuns", "BaseRuns_diff", "GO/AO", "Swing%",
+                 "Whiff%", "Contact%", "SwStr%", "CSW%", "Pull%", "Center%", "Oppo%"),
     rank     = c("Season", "Team", "Rk_R", "Rk_HR", "Rk_AVG", "Rk_OBP", "Rk_SLG", "Rk_wRC", "Rk_wRCp")
   ),
   team_pitching = list(
     basic    = c("Season", "Team", "GP", "W", "L", "SV", "HLD", "CG", "SHO", "IP", "H", "R", "ER",
                  "HR", "BB", "K", "ERA", "WHIP"),
     advanced = c("Season", "Team", "IP", "ERA", "RA9", "K%", "BB%", "K-BB%", "K/9", "W/9", "HR/9",
-                 "FIP", "pFIP", "ERA-", "RA9-", "FIP-", "pFIP-", "GO/AO"),
+                 "FIP", "pFIP", "ERA-", "RA9-", "FIP-", "pFIP-", "GO/AO", "Whiff%", "CSW%"),
     rank     = c("Season", "Team", "Rk_ERA", "Rk_RA9", "Rk_FIP", "Rk_pFIP", "Rk_K", "Rk_WHIP")
   ),
   team_fielding = list(

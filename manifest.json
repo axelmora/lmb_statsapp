@@ -4170,7 +4170,7 @@
       "checksum": "8878f5f3583fa7610d28d45cedc4f215"
     },
     ".Rprofile": {
-      "checksum": "a3010e30e907229bc6a26a1330b93236"
+      "checksum": "4c73df6f31454a50e27bca1b3693faa5"
     },
     "app.R": {
       "checksum": "fb8e8d2e698a5397f205a244fe18264a"
@@ -4179,7 +4179,7 @@
       "checksum": "0c362044a56b931315bc74416e25bead"
     },
     "CLAUDE.md": {
-      "checksum": "615b2c3f9bab00359b09b77e75d0dc9b"
+      "checksum": "6c09caf0b9878c29276316dcf7bccc47"
     },
     "data/cache/att_2025.rds": {
       "checksum": "4d74da195638bc6685b5ce27546167eb"
@@ -4413,13 +4413,13 @@
       "checksum": "901514ec50ada15477217d77dd0503f9"
     },
     "PROGRESO.md": {
-      "checksum": "9831e7511b3548df1472222db6134437"
+      "checksum": "47a888188f1b795321cdef621d9cf522"
     },
     "R/_disable_autoload.R": {
       "checksum": "eab4dc36d09fa107b262f4cd84b9a568"
     },
     "R/data_access.R": {
-      "checksum": "ea0bf504a3e3e034c9acc30a500ebade"
+      "checksum": "9ed8837075ab45d8a3760b149ed2c0d2"
     },
     "R/helpers/format.R": {
       "checksum": "6f39e1939ecd711aa502a873179173ae"
@@ -4443,10 +4443,10 @@
       "checksum": "42c42ae8f4fc3c384cb138d92fc7fb85"
     },
     "R/helpers/views.R": {
-      "checksum": "dabaa00f04f9075cd59a7f82056d3f19"
+      "checksum": "4799e7ba0fd9fceb21271f320b0c39ea"
     },
     "R/modules/mod_chatbot.R": {
-      "checksum": "4502ac2f5ee35438233be7f6f26e9461"
+      "checksum": "3ac0b4067f580b2c80eef6cd1e7645c9"
     },
     "R/modules/mod_player_filters.R": {
       "checksum": "8888b750a91b9228eaeff527b256055d"
@@ -4464,13 +4464,13 @@
       "checksum": "d9c2b695b03485c991007f33938ca4d2"
     },
     "R/modules/module_guts.R": {
-      "checksum": "a4639a4ddc06addea4c4f6379f0b372d"
+      "checksum": "921d1b4c7098a8554c2ef9338f303da7"
     },
     "R/modules/module_leaders.R": {
       "checksum": "12a579fed42db5a7cd5517082a0d7422"
     },
     "R/modules/module_pace_venue.R": {
-      "checksum": "f9a43253bdaadf2c43908025e9e25054"
+      "checksum": "0b141a26c029d2491175310a8c634eb7"
     },
     "R/modules/module_profile.R": {
       "checksum": "006a96bca47b7df14a4d0879d7ffc661"

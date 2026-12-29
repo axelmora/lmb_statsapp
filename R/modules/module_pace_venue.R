@@ -34,6 +34,7 @@ server_game_pace <- function(id) {
       lmb_table(
         data.frame(
           Estadio                = ifelse(is.na(v$venue_name), "\u2014", v$venue_name),
+          Ciudad                 = ifelse(is.na(v$city), "\u2014", v$city),
           Equipo                 = ifelse(is.na(v$home_team), "\u2014", v$home_team),
           Juegos                 = v$games,
           `Duración (h:mm)`      = minutes_to_hm(v$avg_minutes),
@@ -46,7 +47,7 @@ server_game_pace <- function(id) {
         digits = c(`Carreras por juego` = 1, `Pitcheos por juego` = 1, `Segundos por pitcheo` = 1),
         default_sorted = list(Juegos = "desc"),
         columns = list(
-          Estadio = list(minWidth = 200), Equipo = list(minWidth = 170),
+          Estadio = list(minWidth = 200), Ciudad = list(minWidth = 130), Equipo = list(minWidth = 170),
           `Duración (h:mm)` = list(align = "right", class = "lmb-num")
         )
       )

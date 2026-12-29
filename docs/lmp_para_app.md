@@ -45,7 +45,8 @@ Cualquier consulta de la app que funcione en la LMB corre en la LMP. Lo que camb
 
 ## 6. Valores que la app debe interpretar distinto
 
-- **Park factors:** `gold.park_factors` existe y tiene todas las temporadas y equipos, pero **todos valen 100** por decisión (E2 / E2b = c, neutro hasta retomar la
+- **Park factors (actualizado 2026-12-28):** desde el snapshot del 28/12 los park factors de la LMP están medidos (77 a 137) y la app los muestra como en la LMB. Lo que sigue es la nota original.
+- **Park factors (original):** `gold.park_factors` existe y tiene todas las temporadas y equipos, pero **todos valen 100** por decisión (E2 / E2b = c, neutro hasta retomar la
   regresión multianual). Las métricas ajustadas por parque ("+" / "−") se calculan con ajuste 1, es decir, sin efecto del parque.
   La app no debe presentar esos 100 como park factors medidos (sugerencia: ocultarlos o rotularlos "neutro").
 - **Constantes por liga:** pesos de wOBA, escala, cFIP, RpW, etc. son propios de cada liga y temporada (`gold.weights_*`). Ejemplo 2025: wOBA de liga 0.346 y escala 1.248 (LMB: 0.378 y 1.001).

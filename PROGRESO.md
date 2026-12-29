@@ -263,11 +263,19 @@ Hoja de entrega del ETL: `docs/lmp_para_app.md` (fases L0-L4 del ETL completadas
 - `manifest.json` regenerado (incluye `data/lmp_gold.duckdb`).
 - Archivos: `R/data_access.R`, `R/_disable_autoload.R` (nuevo), `app.R`, `R/modules/{module_standings,module_guts,module_att,mod_chatbot,mod_player_filters,module_profile,module_leaders,module_reports,mod_team_comparison,server_player_comparison,server_player_stats,server_team_stats}.R`, `R/helpers/{tables,views,url_state,glossary}.R`, `www/lmb.css`, `tests/testthat/{test-leagues.R (nuevo),test-chatbot.R,test-modules.R}`, `data/lmp_gold.duckdb` (nuevo), `docs/lmp_para_app.md` (nuevo), `manifest.json`, `README.md`, `CLAUDE.md`, `PROGRESO.md`
 
-**7.2 Nuevo nombre: PeloDatero Stats** (este commit)
+**7.2 Nuevo nombre: PeloDatero Stats** (`bb9f374`)
 - El título de la barra, el de la pestaña del navegador y el de inicio dicen "PeloDatero Stats" en las dos ligas. El nombre de la liga sigue en el texto de inicio y en el selector.
 - También cambian la marca de agua de los PDF, el prompt del asistente, el README y CLAUDE.md.
 - 91 pruebas en verde. `manifest.json` regenerado. Rama `lmp-second-league` unida a `master` y publicada con push.
 - Archivos: `app.R`, `R/modules/{module_reports,mod_chatbot}.R`, `R/templates/report_template.qmd`, `tests/testthat/test-leagues.R`, `README.md`, `CLAUDE.md`, `manifest.json`, `PROGRESO.md`
+
+**7.3 Park factors de la LMP y catálogo de estadios** (este commit)
+- Snapshots Gold del 28/12: la LMP ya trae park factors medidos (77 a 137; antes todos valían 100) y su catálogo de estadios `gold.dim_venue` (16); el de la LMB pasa de 22 a 35 estadios y cubre todos los `venue_id` de `dim_game` en las dos ligas. Las dos traen `gold.discipline_game` y columnas de disciplina en `team_hitting` / `team_pitching`.
+- Se quita el rasgo `park_factors_measured` de `LEAGUES`: Guts > Park Factors muestra la tabla en las dos ligas, y el asistente ya no dice que los park factors de la LMP valen 100.
+- Game Logs, Ritmo y Asistencia toman el nombre del estadio de `gold.dim_venue` (antes `dim_team`, que no tenía nombre para sedes alternas). Ritmo por estadio gana la columna Ciudad. `dim_venue` entra en `GOLD_REQUIRED`.
+- Vistas Avanzadas de equipo: bateo suma Swing%, Whiff%, Contact%, SwStr%, CSW%, Pull%, Center% y Oppo%; pitcheo suma Whiff% y CSW% (como las de jugadores).
+- Pruebas en verde; app arrancada en las dos ligas.
+- Archivos: `R/data_access.R`, `R/modules/{module_guts,module_pace_venue,mod_chatbot}.R`, `R/helpers/views.R`, `tests/testthat/test-leagues.R`, `docs/lmp_para_app.md`, `CLAUDE.md`, `manifest.json`, `PROGRESO.md`
 
 ---
 
@@ -284,7 +292,7 @@ Nada de lo siguiente se hizo, porque requiere tu decisión o un sistema externo.
 - **Detalles visuales conocidos**: logos encimados en la gráfica de comparación de equipos; las gráficas de ggplot usan la fuente del sistema; en teléfono, la gráfica de evolución de posiciones es densa.
 - **LMP, pendientes**:
   - Nombre del equipo 6484 (2025): Gold trae "Tucson Baseball Team" tal como lo da el API. Falta decidir el nombre correcto para un override en la app.
-  - Logos, colores y capacidad de estadios de la LMP (no existen en los archivos estáticos).
+  - Colores y capacidad de estadios de la LMP: `data/static/venue_capacity.csv` solo tiene 3 de sus 16 estadios y `dim_venue` no trae capacidad, así que el % de capacidad sale vacío en la LMP.
   - Perfil con las dos ligas para un mismo `player_id` (habría que abrir los dos snapshots).
   - Standings por vueltas con puntos: primero en Gold, en el ETL (sección 8 de la hoja de entrega).
 - **Archivos sin seguimiento en la raíz**: `app.zip` y `migration_ui_enhancements.md` (el encargo) no se tocaron.

@@ -8,16 +8,7 @@ ui_guts <- function(id) {
   )
 }
 
-# Park factors that Gold has not measured (LMP: all 100 by ETL decision E2)
-# are not shown as if they were measured.
 park_factors_panel <- function(ns) {
-  if (!league_info()$park_factors_measured) {
-    return(lmb_card(NULL, p(
-      class = "lmb-note",
-      sprintf("En la %s los factores de parque todavía no se miden: por ahora todos valen 100 (neutro). ",
-              league_info()$code),
-      "Las métricas ajustadas por parque (wRC+, ERA-, FIP- y similares) se calculan sin ajuste de parque.")))
-  }
   lmb_card(NULL, reactableOutput(ns("pf_dt")),
            p(class = "lmb-note mt-2",
              "100 = neutral. Promedio simple de las últimas 5 temporadas con dato."))

@@ -38,14 +38,11 @@ lmb_path <- function(...) file.path(getOption("lmb.root", "."), ...)
 # - legacy:    the v3 files (rosters, transactions, colors) are LMB only.
 # - logo:      league logo, served from www/ (team logos: data/static/team_logos.csv).
 # - winter:    LMP seasons span two years; season_key "2025" is "2025-26".
-# - park_factors_measured: LMP park factors are all 100 by ETL decision (E2).
 LEAGUES <- list(
   lmb = list(code = "LMB", name = "Liga Mexicana de Béisbol", env = "LMB_GOLD_PATH",
-             file = "lmb_gold.duckdb", divisions = TRUE, legacy = TRUE, winter = FALSE,
-             park_factors_measured = TRUE, logo = "img/logos_lmb/lmb_logo.png"),
+             file = "lmb_gold.duckdb", divisions = TRUE, legacy = TRUE, winter = FALSE, logo = "img/logos_lmb/lmb_logo.png"),
   lmp = list(code = "LMP", name = "Liga Mexicana del Pacífico", env = "LMP_GOLD_PATH",
-             file = "lmp_gold.duckdb", divisions = FALSE, legacy = FALSE, winter = TRUE,
-             park_factors_measured = FALSE, logo = "img/logos_lmp/lmp_liga_sin_patrocinador.png")
+             file = "lmp_gold.duckdb", divisions = FALSE, legacy = FALSE, winter = TRUE, logo = "img/logos_lmp/lmp_liga_sin_patrocinador.png")
 )
 DEFAULT_LEAGUE <- "lmb"
 
@@ -133,6 +130,7 @@ GOLD_REQUIRED <- list(
   team_fielding = c("Season", "Team"),
   dim_team   = c("team_id", "year", "full_name", "abbreviation", "club_name",
                  "division_id", "division_name", "venue_id", "venue_name"),
+  dim_venue  = c("venue_id", "venue_name", "city", "state"),
   dim_player = c("player_id", "full_name", "birth_date", "birth_country", "bat_side",
                  "pitch_hand", "primary_position"),
   dim_game   = c("game_id", "season_key", "year", "game_date", "game_number", "venue_id",
@@ -557,7 +555,7 @@ get_divisions <- function(season) {
 # ---- Game logs -------------------------------------------------------------
 
 # One row per game with each team's record after that game. Venue names come
-# from dim_team (home venues); neutral sites without a name return NA.
+# from the venue catalogue (gold.dim_venue), which covers every venue in dim_game.
 get_game_logs <- function(season, team_id = NULL) {
   team_filter <- if (is_active_filter(team_id)) "AND (g.team_id_away = ? OR g.team_id_home = ?)" else ""
   params <- c(list(as.character(season), as.character(season)),
@@ -572,9 +570,6 @@ get_game_logs <- function(season, team_id = NULL) {
       WHERE r.season_key = ?
       WINDOW w AS (PARTITION BY r.team_id ORDER BY g.game_date, g.game_number, r.game_id
                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
-    ),
-    venues AS (
-      SELECT venue_id, arg_max(venue_name, year) AS venue_name FROM gold.dim_team GROUP BY venue_id
     )
     SELECT g.game_id, g.game_date, g.game_number,
            ta.full_name AS away, ra.wins AS away_w, ra.losses AS away_l, g.score_away,
@@ -586,7 +581,7 @@ get_game_logs <- function(season, team_id = NULL) {
     JOIN gold.dim_team th ON th.team_id = g.team_id_home AND th.year = g.year
     LEFT JOIN rec ra ON ra.game_id = g.game_id AND ra.team_id = g.team_id_away
     LEFT JOIN rec rh ON rh.game_id = g.game_id AND rh.team_id = g.team_id_home
-    LEFT JOIN venues v ON v.venue_id = g.venue_id
+    LEFT JOIN gold.dim_venue v ON v.venue_id = g.venue_id
     WHERE g.season_key = ? %s
     ORDER BY g.game_date DESC, g.game_number DESC, g.game_id DESC", team_filter),
     params)
@@ -594,14 +589,16 @@ get_game_logs <- function(season, team_id = NULL) {
 
 # ---- Pace of play (decision D5: metrics as published by Gold) ----------------
 
-# venue_pace_season carries the boxscore's venue name and the home team with
-# the most games at the venue that season; dim_team.venue_id would give one
-# venue per team and miss alternate parks.
+# venue_pace_season carries the home team with the most games at the venue
+# that season; dim_team.venue_id would give one venue per team and miss
+# alternate parks. Name and city come from the venue catalogue (dim_venue).
 get_venue_pace <- function(season) {
   db_get("
-    SELECT p.venue_id, p.venue_name, p.home_team_id, t.full_name AS home_team, p.games,
+    SELECT p.venue_id, coalesce(v.venue_name, p.venue_name) AS venue_name, v.city,
+           p.home_team_id, t.full_name AS home_team, p.games,
            p.avg_minutes, p.runs_per_game, p.pitches_per_game, p.sec_per_pitch
     FROM gold.venue_pace_season p
+    LEFT JOIN gold.dim_venue v ON v.venue_id = p.venue_id
     LEFT JOIN gold.dim_team t ON t.team_id = p.home_team_id AND t.year = ?
     WHERE p.season_key = ?
     ORDER BY p.games DESC, p.venue_name",
@@ -649,9 +646,12 @@ get_attendance <- function(season) {
     ORDER BY a.avg_attendance DESC",
     list(as.character(season), as.character(season)))
   v <- db_get("
-    SELECT home_team_id AS team_id, venue_id, venue_name, games
-    FROM gold.venue_pace_season WHERE season_key = ?
-    ORDER BY games DESC, venue_name",
+    SELECT p.home_team_id AS team_id, p.venue_id,
+           coalesce(v.venue_name, p.venue_name) AS venue_name, p.games
+    FROM gold.venue_pace_season p
+    LEFT JOIN gold.dim_venue v ON v.venue_id = p.venue_id
+    WHERE p.season_key = ?
+    ORDER BY p.games DESC, venue_name",
     list(as.character(season)))
   cap <- get_venue_capacity()
   v$capacity <- cap$capacity[match(v$venue_id, cap$venue_id)]
